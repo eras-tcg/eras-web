@@ -545,9 +545,6 @@ export class GameStore {
   setBotLevel(level: BotLevel): void {
     this.send('SET_BOT_LEVEL', { level });
   }
-  setStarter(cardId: string): void {
-    this.send('SET_STARTER', { cardId });
-  }
   /** Pre-room (host): who takes the first turn, a player id or "random". */
   setFirstPlayer(choice: string): void {
     this.send('SET_FIRST_PLAYER', { choice });
@@ -555,8 +552,9 @@ export class GameStore {
   setReady(ready: boolean): void {
     this.send('SET_READY', { ready });
   }
-  selectStarter(instanceId: string): void {
-    this.send('SELECT_STARTER', { instanceId });
+  /** In the game, before the mulligan: the Iniciador set aside (rule 3.0.2), by card. */
+  selectStarter(cardId: string): void {
+    this.send('SELECT_STARTER', { cardId });
   }
   confirmMulligan(toBottom: string[]): void {
     this.send('CONFIRM_MULLIGAN', { toBottom });

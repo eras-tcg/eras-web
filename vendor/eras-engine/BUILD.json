@@ -1,8 +1,8 @@
 {
-  "commit": "a5ff705de59b8acf3fe80f9bbbb3f6d2962c439c",
+  "commit": "aec416e76d90245126060be6866daf4da4891734",
   "dirty": false,
-  "subject": "Quitar la palabra clave Celeridad: cada carta mueve a la línea frontal por su efecto",
-  "copiedAt": "2026-11-29T18:41:05.446Z",
+  "subject": "Merge chore/quitar-celeridad en feat/iniciador-mulligan",
+  "copiedAt": "2026-11-29T20:45:13.029Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

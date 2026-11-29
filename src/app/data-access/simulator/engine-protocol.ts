@@ -18,7 +18,7 @@ export interface LocalDeckCard {
 }
 
 /** A deck `SET_DECK {deckId}` finds: its cards, or (a starter deck) the metadata of each (×3, the Iniciador ×1). */
-export type LocalDeckSpec = { deckName: string; cards: LocalDeckCard[] } | { deckName: string; metadata: object[] };
+export type LocalDeckSpec = { deckName: string; deckImage?: string; cards: LocalDeckCard[] } | { deckName: string; metadata: object[] };
 
 /** `new LocalMatch(config)`: every member optional but `decks`. */
 export interface LocalMatchConfig {

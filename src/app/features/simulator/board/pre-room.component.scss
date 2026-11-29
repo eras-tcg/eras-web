@@ -188,7 +188,6 @@
 .picker-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3); }
 .picker-title { margin: 0; padding-inline-start: var(--space-2); border-inline-start: 3px solid var(--color-hub-accent); font-family: var(--font-family-display); font-size: var(--font-size-lg); font-weight: var(--font-weight-regular); letter-spacing: 0.05em; text-transform: uppercase; }
 .search { inline-size: min(100%, 18rem); }
-.starters { --game-card-width: 6rem; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .pick { padding: var(--space-1); border: 2px solid transparent; border-radius: var(--radius-md); background: none; cursor: pointer; }
 .pick:hover { border-color: var(--color-border); }
 .pick:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

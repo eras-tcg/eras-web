@@ -37,6 +37,11 @@ describe('userDeckSpec (as DeckLoader.slots seats a deck list)', () => {
     });
   });
 
+  it('carries the deck\'s cover (the seat shows it in the pre-room) only when it has one', () => {
+    expect(userDeckSpec({ deckName: 'Mío', cards: ['f-hez'], deckImage: 'https://img/hez.jpg' }, images, metas)).toMatchObject({ deckImage: 'https://img/hez.jpg' });
+    expect('deckImage' in userDeckSpec({ deckName: 'Mío', cards: ['f-hez'], deckImage: null }, images, metas)).toBe(false);
+  });
+
   it('counts runs of the same card as copies, keeping the list order', () => {
     const spec = userDeckSpec({ deckName: 'D', cards: ['f-fhalid', 'f-fhalid', 'f-hez', 'f-fhalid'] }, images, metas);
     expect('cards' in spec && spec.cards.map((c) => [c.cardId, c.copies])).toEqual([

@@ -373,6 +373,11 @@ export type PromptPurpose =
   | 'ORDER'
   | 'OPTIONAL'
   | 'PRIORITY'
+  /**
+   * The end phase with delayed effects pending: apply one of yours (effects: each with `delayed`), chain the regular
+   * end-of-turn effects (the offered effect with effectId "regular"), or pass (min 0) until both pass.
+   */
+  | 'END_PHASE_CHOICE'
   /** A card about to leave the field: replace it ("en su lugar", Protección), and the hand card that pays it. */
   | 'REPLACE'
   | 'REPLACE_HAND'

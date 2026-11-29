@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CardMeta, CardRefData, CatalogCard, DriveCard } from './card.model';
 import { EMPTY_FILTERS, filterCards, hasActiveFilters, sortCards } from './card-filters';
-import { cardImageUrl, collapseByName, matchesFileName, mergeCards, nameVariants, renderEffect, renderKeywordEffect, withAltArt, altArtsOf, isGlossyRarity } from './card-rules';
+import { cardCreatureUrl, cardImageUrl, cardShineUrl, collapseByName, matchesFileName, mergeCards, nameVariants, renderEffect, renderKeywordEffect, withAltArt, altArtsOf, isGlossyRarity } from './card-rules';
 
 const drive = (over: Partial<DriveCard> = {}): DriveCard => ({
   id: 'd1',
@@ -85,13 +85,20 @@ describe('mergeCards', () => {
 });
 
 describe('cardImageUrl', () => {
-  it('adds the timestamp as cache-buster', () => {
-    expect(cardImageUrl({ image_url: 'u', time_stamp: '2026-01-01T00:00:00Z' })).toBe('u?v=1767225600000');
-    expect(cardImageUrl({ image_url: 'u', time_stamp: null })).toBe('u');
+  it('takes the address the backend sends, already versioned', () => {
+    const render = 'https://pub.r2.dev/card-render/m1/1795241750532.jpeg';
+    expect(cardImageUrl({ image_url: render, time_stamp: '2026-01-01T00:00:00Z' })).toBe(render);
+    expect(cardImageUrl({ image_url: 'u?v=1767225600', time_stamp: '2026-01-01T00:00:00Z' })).toBe('u?v=1767225600');
     expect(cardImageUrl({ image_url: null, time_stamp: null })).toBeNull();
   });
-  it('keeps the version the backend already put in the URL', () => {
-    expect(cardImageUrl({ image_url: 'u?v=1767225600', time_stamp: '2026-01-01T00:00:00Z' })).toBe('u?v=1767225600');
+});
+
+describe('cardShineUrl / cardCreatureUrl', () => {
+  it('use the public addresses the backend composes, or the cards API of before', () => {
+    const meta = { id: 'm1', shineKey: 'card-shine/m1/2.png', shineUrl: 'https://pub.r2.dev/card-shine/m1/2.png', creatureKey: 'card-creature/m1/3.png', creatureUrl: null };
+    expect(cardShineUrl(meta)).toBe('https://pub.r2.dev/card-shine/m1/2.png');
+    expect(cardCreatureUrl(meta)).toBe('/api/cards/m1/creature?v=card-creature%2Fm1%2F3.png');
+    expect(cardShineUrl({ id: 'm1', shineKey: null })).toBeNull();
   });
 });
 
@@ -193,22 +200,22 @@ describe('collapseByName / nameVariants', () => {
 });
 
 describe('renderEffect', () => {
-  const ref: CardRefData = { keywordEffects: { Celeridad: { displayText: 'puede atacar el turno en que entra' }, Provocar: { displayText: 'nivel {nivel} o menor' } } };
+  const ref: CardRefData = { keywordEffects: { Imbloqueable: { displayText: 'puede atacar el turno en que entra' }, Provocar: { displayText: 'nivel {nivel} o menor' } } };
 
   it('builds text and keyword segments with keyword notes', () => {
     const line = renderEffect(
       {
         instance: 'En Invocación',
         ussageLimit: 'once per turn',
-        effectBlocks: [{ activationCondition: 'por efecto', cost: '', resolution: '[[Celeridad]].' }],
+        effectBlocks: [{ activationCondition: 'por efecto', cost: '', resolution: '[[Imbloqueable]].' }],
         tags: ['ofensivo'],
       },
       ref,
     );
     expect(line.segments.map((s) => s.text).join('')).toBe(
-      '<En Invocación> [una vez por turno] por efecto: Celeridad. (Celeridad: puede atacar el turno en que entra)',
+      '<En Invocación> [una vez por turno] por efecto: Imbloqueable. (Imbloqueable: puede atacar el turno en que entra)',
     );
-    expect(line.segments.find((s) => s.kind === 'keyword')?.text).toBe('Celeridad');
+    expect(line.segments.find((s) => s.kind === 'keyword')?.text).toBe('Imbloqueable');
     expect(line.tags).toEqual(['ofensivo']);
   });
 

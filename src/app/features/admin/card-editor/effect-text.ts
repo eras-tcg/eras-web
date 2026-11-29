@@ -66,7 +66,7 @@ function keywordKey(cat: PieceCatalog, label: string, after: string): string {
 
 // ── Metadata → lines ────────────────────────────────────────────────────────
 
-/** Text with inline keywords ("gana [[Celeridad]]") as segments. */
+/** Text with inline keywords ("gana [[Imbloqueable]]") as segments. */
 function richSegs(text: string, cat: PieceCatalog): Seg[] {
   const out: Seg[] = [];
   let last = 0;
@@ -185,7 +185,7 @@ function labelAt(
 
 /**
  * Turns typed labels into pieces. At the start of a line (before any plain words): momentos, condiciones, efecto
- * definitivo and keywords. Elsewhere only keywords ("gana Celeridad"). A keyword needs its capital: "gana celeridad" and
+ * definitivo and keywords. Elsewhere only keywords ("gana Imbloqueable"). A keyword needs its capital: "gana imbloqueable" and
  * "reactivar esta carta" stay words. A label is replaced once a
  * space or punctuation follows it, or at the end when `final`. "entre copias" after "una vez por turno" stays text and
  * keeps the head open (its colon or comma is the author's: a colon when no other condition follows).

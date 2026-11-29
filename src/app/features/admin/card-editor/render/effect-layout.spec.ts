@@ -19,10 +19,10 @@ const style = {
 const pieces: PieceTable = {
   timings: { 'en invocacion': style },
   conditions: { 'por efecto': style, 'una vez por turno': style },
-  keywords: { celeridad: style },
+  keywords: { imbloqueable: style },
 };
 const ref = {
-  Celeridad: { displayText: 'cuando esta carta es invocada: puede subir a tu línea frontal.' },
+  Imbloqueable: { displayText: 'esta carta no puede ser bloqueada.' },
   'Provocar {nivel}': {
     effect: {
       effectBlocks: [
@@ -59,10 +59,10 @@ describe('effect-layout', () => {
 
   it('explains a keyword once per card: not again in a lower box', () => {
     const card = new EffectTokens(pieces, ref);
-    const upper = text(card.slot([], [{ keyword: 'Celeridad' }]));
-    const lower = text(card.slot([], [{ keyword: 'Celeridad' }]));
-    expect(upper).toContain('(cuando esta carta es invocada');
-    expect(lower).toBe('<Celeridad>');
+    const upper = text(card.slot([], [{ keyword: 'Imbloqueable' }]));
+    const lower = text(card.slot([], [{ keyword: 'Imbloqueable' }]));
+    expect(upper).toContain('(esta carta no puede ser bloqueada');
+    expect(lower).toBe('<Imbloqueable>');
   });
 
   it('writes a keyword reminder from its effect', () => {
@@ -73,8 +73,8 @@ describe('effect-layout', () => {
 
   it('drops the heading of a reference text', () => {
     expect(
-      keywordReminder('Celeridad', null, {
-        Celeridad: {
+      keywordReminder('Imbloqueable', null, {
+        Imbloqueable: {
           displayText:
             '<Todos Los Turnos> [una vez por turno] cuando esta carta es invocada: sube.',
         },
@@ -88,7 +88,7 @@ describe('effect-layout', () => {
         {
           instance: 'En Invocación',
           effectBlocks: [
-            { activationCondition: 'por efecto', cost: '', resolution: '[[Celeridad]].' },
+            { activationCondition: 'por efecto', cost: '', resolution: '[[Imbloqueable]].' },
           ],
         },
       ],
@@ -96,7 +96,7 @@ describe('effect-layout', () => {
     );
     expect(text(t)).toBe(
       '<Provocar 4> (al entrar al paso de bloqueo: puedes elegir 1 enemigo nivel 4 o menor; debe declarar bloqueo si puede.) | ' +
-        '<En Invocación> <por efecto> <Celeridad>. (Celeridad: cuando esta carta es invocada: puede subir a tu línea frontal.)',
+        '<En Invocación> <por efecto> <Imbloqueable>. (Imbloqueable: esta carta no puede ser bloqueada.)',
     );
   });
 

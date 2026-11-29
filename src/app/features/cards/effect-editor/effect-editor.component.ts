@@ -63,7 +63,7 @@ import { CardComponent } from '@ui/surfaces/card/card.component';
             <eras-form-field label="Coste">
               <input [value]="block.cost ?? ''" (input)="setBlock(i, 'cost', $any($event.target).value)" />
             </eras-form-field>
-            <eras-form-field label="Resolución" hint="Keywords entre corchetes dobles: [[Celeridad]] o [[Provocar {nivel}:3]]">
+            <eras-form-field label="Resolución" hint="Keywords entre corchetes dobles: [[Imbloqueable]] o [[Provocar {nivel}:3]]">
               <textarea rows="2" [value]="block.resolution ?? ''" (input)="setBlock(i, 'resolution', $any($event.target).value)"></textarea>
             </eras-form-field>
             @if (keywords().length) {

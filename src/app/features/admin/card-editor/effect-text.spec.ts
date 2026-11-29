@@ -17,7 +17,7 @@ const cat: PieceCatalog = {
     'por efecto o enfrentamiento',
   ],
   keywords: [
-    { label: 'Celeridad', key: 'Celeridad' },
+    { label: 'Imbloqueable', key: 'Imbloqueable' },
     { label: 'Provocar', key: 'Provocar {nivel}' },
     { label: 'Valor', key: 'Valor X' },
     { label: 'Furia', key: 'Furia' },
@@ -51,13 +51,13 @@ describe('effect-text', () => {
   });
 
   it('takes keywords inside the text only when written with their capital', () => {
-    const l = splitPieces([{ t: 'text', text: 'en invocacion gana Celeridad y Valor.' }], cat);
-    expect(show(l)).toBe('<En Invocación> gana <Celeridad> y <Valor>.');
+    const l = splitPieces([{ t: 'text', text: 'en invocacion gana Imbloqueable y Valor.' }], cat);
+    expect(show(l)).toBe('<En Invocación> gana <Imbloqueable> y <Valor>.');
     // In lower case it is a plain word ("reactivar esta carta"), also as the whole line
     expect(
-      show(splitPieces([{ t: 'text', text: 'en invocacion gana celeridad y valor.' }], cat, true)),
-    ).toBe('<En Invocación> gana celeridad y valor.');
-    expect(show(splitPieces([{ t: 'text', text: 'celeridad' }], cat, true))).toBe('celeridad');
+      show(splitPieces([{ t: 'text', text: 'en invocacion gana imbloqueable y valor.' }], cat, true)),
+    ).toBe('<En Invocación> gana imbloqueable y valor.');
+    expect(show(splitPieces([{ t: 'text', text: 'imbloqueable' }], cat, true))).toBe('imbloqueable');
   });
 
   it('joins a condition typed in parts into the longer one', () => {
@@ -101,14 +101,14 @@ describe('effect-text', () => {
       [
         {
           t: 'text',
-          text: 'en invocacion una vez por turno entre copias: gana Celeridad y Furia 1.',
+          text: 'en invocacion una vez por turno entre copias: gana Imbloqueable y Furia 1.',
         },
       ],
       cat,
       true,
     );
     expect(linesToEffects([typed]).effects[0].effectBlocks).toEqual([
-      { resolution: 'gana [[Celeridad]] y [[Furia {gemas}:1]].' },
+      { resolution: 'gana [[Imbloqueable]] y [[Furia {gemas}:1]].' },
     ]);
     const piece = splitPieces(
       [{ t: 'text', text: 'en mano por efecto: roba 1 carta.' }],
@@ -144,7 +144,7 @@ describe('effect-text', () => {
   it('converts lines to effects and keywords', () => {
     const lines = [
       splitPieces([{ t: 'text', text: 'Provocar 4' }], cat, true),
-      splitPieces([{ t: 'text', text: 'en invocacion por efecto gana Celeridad.' }], cat, true),
+      splitPieces([{ t: 'text', text: 'en invocacion por efecto gana Imbloqueable.' }], cat, true),
       splitPieces(
         [
           {
@@ -160,7 +160,7 @@ describe('effect-text', () => {
     expect(keywords).toEqual([{ keyword: 'Provocar {nivel}', number: '4' }]);
     expect(effects[0]).toEqual({
       instance: 'En Invocación',
-      effectBlocks: [{ activationCondition: 'por efecto', resolution: 'gana [[Celeridad]].' }],
+      effectBlocks: [{ activationCondition: 'por efecto', resolution: 'gana [[Imbloqueable]].' }],
     });
     expect(effects[1]).toEqual({
       instance: 'Turno Aliado',

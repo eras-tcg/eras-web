@@ -56,9 +56,9 @@ describe('formFromMeta', () => {
 
 describe('toMetaPayload / validateMeta', () => {
   it('splits sub-editions and sends empty text as null', () => {
-    const p = toMetaPayload({ ...blankMeta('E1.2'), cardName: ' X ', regulation: ' ', keywordEffects: [{ keyword: null }, { keyword: 'Celeridad' }] });
+    const p = toMetaPayload({ ...blankMeta('E1.2'), cardName: ' X ', regulation: ' ', keywordEffects: [{ keyword: null }, { keyword: 'Imbloqueable' }] });
     expect(p).toMatchObject({ cardName: 'X', edition: 'E1', subEdition: '2', regulation: null, colors: null });
-    expect(p.keywordEffects).toEqual([{ keyword: 'Celeridad' }]);
+    expect(p.keywordEffects).toEqual([{ keyword: 'Imbloqueable' }]);
     expect(toMetaPayload(blankMeta('ST1')).subEdition).toBeNull();
   });
 
@@ -71,7 +71,7 @@ describe('toMetaPayload / validateMeta', () => {
 describe('keywordToken', () => {
   it('adds the value only when given', () => {
     expect(keywordToken('Provocar {nivel}', 3)).toBe('[[Provocar {nivel}:3]]');
-    expect(keywordToken('Celeridad', '')).toBe('[[Celeridad]]');
+    expect(keywordToken('Imbloqueable', '')).toBe('[[Imbloqueable]]');
   });
 });
 

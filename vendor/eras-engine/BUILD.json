@@ -1,8 +1,8 @@
 {
-  "commit": "aec416e76d90245126060be6866daf4da4891734",
+  "commit": "2c2602fd0f9f50ec5fe69c59fe51f0a26711f174",
   "dirty": false,
-  "subject": "Merge chore/quitar-celeridad en feat/iniciador-mulligan",
-  "copiedAt": "2026-11-29T20:45:13.029Z",
+  "subject": "feat(engine): fase final en vueltas (protocolo de fin de turno del diseñador)",
+  "copiedAt": "2026-11-29T21:36:33.656Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

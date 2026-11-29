@@ -110,6 +110,13 @@ import { coverFrameStyle } from '@data/editions/edition-rules';
       hyphens: auto;
       overflow-wrap: break-word;
     }
+    // Phones: two tiles per row, so a smaller name (the display face is wide) keeps whole words on each line
+    @media (max-width: 30rem) {
+      .title {
+        font-size: 0.8125rem;
+        letter-spacing: 0.02em;
+      }
+    }
     .hidden-mark {
       position: absolute;
       inset-block-start: var(--space-2);

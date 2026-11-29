@@ -34,6 +34,7 @@ import { FragmentsEditDialogComponent } from './fragments-edit-dialog.component'
   styles: `
     :host, .edit {
       display: flex;
+      flex-wrap: wrap;
       gap: 0;
       color: var(--color-text-muted);
     }

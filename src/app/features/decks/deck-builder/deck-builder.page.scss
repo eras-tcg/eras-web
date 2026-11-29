@@ -275,7 +275,7 @@ eras-card-thumb {
   }
 }
 
-// "Opciones" folds the quick filters only on phones in landscape; elsewhere they are always shown
+// "Opciones" folds the quick filters only on phones; elsewhere they are always shown
 .search-options {
   display: grid;
   gap: var(--space-3);
@@ -288,6 +288,17 @@ eras-card-thumb {
 
 .options-toggle {
   display: none;
+}
+
+// Phones held upright: the quick filters fold behind "Opciones", so the search's own scroll is left to the cards
+@media (max-width: 48rem) {
+  .options-toggle {
+    display: inline-flex;
+  }
+
+  .search-options:not(.open) {
+    display: none;
+  }
 }
 
 // Phones in landscape (after the narrow rules, which it overrides): one screen high again, the three panes side by
@@ -360,4 +371,9 @@ eras-card-thumb {
     inline-size: min(0.8rem, 24cqi);
     block-size: min(0.8rem, 24cqi);
   }
+}
+
+// Brought into sight when a card is tapped on a phone (pick): a little room above it
+[pane-start] {
+  scroll-margin-block-start: var(--space-8);
 }

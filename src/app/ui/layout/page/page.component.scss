@@ -115,6 +115,21 @@
   }
 }
 
+// Phones held upright: the title has the first line to itself beside "back" (see eras-screen-bar); the page's actions
+// follow on the next line, before the quick buttons, and never go wider than the screen
+@media (max-width: 47.99rem) and (orientation: portrait) {
+  .heading {
+    flex: 1 1 calc(100% - 3.25rem);
+  }
+
+  .actions {
+    order: 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin-inline-start: 0;
+  }
+}
+
 // Phones in landscape (the installed app's only orientation): little height to spare, so the top row is one thin
 // line and the content starts right below it. A long title is cut with an ellipsis instead of taking more lines.
 @media (orientation: landscape) and (max-height: 30rem) {

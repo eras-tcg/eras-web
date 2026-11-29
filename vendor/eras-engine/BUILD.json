@@ -1,8 +1,8 @@
 {
-  "commit": "6a9a6bfd2893564de84039d8fcb18e08cc4dae8f",
+  "commit": "a39289685b2c65a88779ba0265daf7f9b3d8ff3d",
   "dirty": false,
-  "subject": "feat(engine): fase final al estilo Yu-Gi-Oh para los diferidos",
-  "copiedAt": "2026-11-29T23:00:21.885Z",
+  "subject": "feat(engine): Antorcha Legionaria «una vez por turno» entre copias",
+  "copiedAt": "2026-11-29T23:21:33.945Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

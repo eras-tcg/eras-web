@@ -200,22 +200,22 @@ describe('collapseByName / nameVariants', () => {
 });
 
 describe('renderEffect', () => {
-  const ref: CardRefData = { keywordEffects: { Celeridad: { displayText: 'puede atacar el turno en que entra' }, Provocar: { displayText: 'nivel {nivel} o menor' } } };
+  const ref: CardRefData = { keywordEffects: { Imbloqueable: { displayText: 'puede atacar el turno en que entra' }, Provocar: { displayText: 'nivel {nivel} o menor' } } };
 
   it('builds text and keyword segments with keyword notes', () => {
     const line = renderEffect(
       {
         instance: 'En Invocación',
         ussageLimit: 'once per turn',
-        effectBlocks: [{ activationCondition: 'por efecto', cost: '', resolution: '[[Celeridad]].' }],
+        effectBlocks: [{ activationCondition: 'por efecto', cost: '', resolution: '[[Imbloqueable]].' }],
         tags: ['ofensivo'],
       },
       ref,
     );
     expect(line.segments.map((s) => s.text).join('')).toBe(
-      '<En Invocación> [una vez por turno] por efecto: Celeridad. (Celeridad: puede atacar el turno en que entra)',
+      '<En Invocación> [una vez por turno] por efecto: Imbloqueable. (Imbloqueable: puede atacar el turno en que entra)',
     );
-    expect(line.segments.find((s) => s.kind === 'keyword')?.text).toBe('Celeridad');
+    expect(line.segments.find((s) => s.kind === 'keyword')?.text).toBe('Imbloqueable');
     expect(line.tags).toEqual(['ofensivo']);
   });
 

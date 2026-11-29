@@ -40,7 +40,7 @@ const STYLES: Record<string, StructureStyle> = {
     color: 'Rojo',
     tagline: 'Primero en cargar, último en caer.',
     philosophy:
-      'Un mazo de velocidad y formación. Los Caballeros llegan al frente con Celeridad o invocados directamente a la vanguardia, se reactivan antes del bloqueo y atacan una y otra vez con aumentos de fuerza y Perforante. Gana quien golpea primero y más veces.',
+      'Un mazo de velocidad y formación. Los Caballeros se mueven al frente al ser invocados o llegan invocados directamente a la vanguardia, se reactivan antes del bloqueo y atacan una y otra vez con aumentos de fuerza y Perforante. Gana quien golpea primero y más veces.',
     tags: ['Velocidad', 'Ataques múltiples', 'Formación'],
   },
 };

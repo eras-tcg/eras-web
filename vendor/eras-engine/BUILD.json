@@ -1,8 +1,8 @@
 {
-  "commit": "290cf0afd9735125963d120fef2b5d4d7d0470b1",
+  "commit": "a5ff705de59b8acf3fe80f9bbbb3f6d2962c439c",
   "dirty": false,
-  "subject": "Merge pull request #106 from eras-tcg/feat/recorte-criatura",
-  "copiedAt": "2026-11-26T21:28:39.715Z",
+  "subject": "Quitar la palabra clave Celeridad: cada carta mueve a la línea frontal por su efecto",
+  "copiedAt": "2026-11-29T18:41:05.446Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

@@ -189,6 +189,8 @@
           class="deck-list"
           [erasFitWidth]="draft.total()"
           [fitRatio]="copyRatio"
+          [fitMin]="copyMin"
+          [fitMax]="128"
           [fitGap]="8"
           [active]="dragOver()"
           (dragover)="dragOverDeck($event)"
@@ -205,7 +207,8 @@
           } @else {
             <!-- Every copy by itself, all types together in the deck's order: each with its finish (the player's finest
                  first), in grey when lacking; its buttons sit over it (− bottom left, + bottom right, cover top left).
-                 Sized so that the whole deck fits in its pane without scrolling (erasFitWidth) -->
+                 Sized so that the whole deck fits in its pane without scrolling (erasFitWidth), at most about as big
+                 as a search thumbnail; a deck too big for that scrolls in its list rather than shrinking past legible -->
             <div class="copies">
               @for (entry of entries(); track entry.card.id) {
                 @for (copy of copies(entry); track $index) {

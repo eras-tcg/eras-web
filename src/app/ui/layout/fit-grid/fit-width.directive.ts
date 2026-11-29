@@ -7,6 +7,11 @@ import { fitItemWidth } from './fit-grid';
  * at that width (`grid-template-columns: repeat(auto-fill, var(--fit-width))`). Never narrower than `fitMin` (then the
  * element scrolls) nor wider than `fitMax`.
  *
+ * Where it is sized by its parent, give it `overflow-y: auto; scrollbar-gutter: stable`: then it scrolls by itself
+ * (never its parent) and its width does not depend on whether a scrollbar shows. Without that, a width that makes the
+ * items overflow brings a scrollbar, the scrollbar a narrower width, that one no scrollbar, and the first width again,
+ * in a loop that makes the list jump.
+ *
  * <div class="scroll" [erasFitWidth]="cards.length" [fitGap]="8"><div class="grid">…</div></div>
  */
 @Directive({

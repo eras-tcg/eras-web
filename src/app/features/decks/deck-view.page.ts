@@ -74,6 +74,9 @@ import { ProxyPrintDialogComponent, ProxyPrintDialogData } from './proxy-print-d
     .fit {
       flex: 1;
       min-block-size: 0;
+      /* Scrolls by itself, its width never changed by a scrollbar (see erasFitWidth) */
+      overflow-y: auto;
+      scrollbar-gutter: stable;
     }
     .copies {
       display: grid;

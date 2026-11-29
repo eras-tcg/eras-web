@@ -230,6 +230,12 @@ export class DeckBuilderPage {
   protected readonly entries = computed(() => this.draft.groups().flatMap((g) => g.entries));
   /** A copy's width / height in the deck's list, its rarity tab above it counted (15 % of its width). */
   protected readonly copyRatio = 1 / (88 / 63 + 0.15);
+  /**
+   * The narrowest a copy gets before the deck's list scrolls instead (px): legible on a computer; on a phone in landscape,
+   * where the list is a few rows high, as small as the builder's other cards there (--copy-column, 3.25rem).
+   */
+  protected readonly copyMin =
+    typeof window !== 'undefined' && window.matchMedia('(orientation: landscape) and (max-height: 30rem)').matches ? 52 : 72;
 
   // ── Messages ──────────────────────────────────────────────────────────
   protected readonly loadError = signal<string | null>(null);

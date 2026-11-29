@@ -198,10 +198,14 @@ eras-card-thumb {
   overscroll-behavior: none;
 }
 
-// The deck's list takes the room left in the column; its copies are as big as lets all of them fit (--fit-width)
+// The deck's list takes the room left in the column; its copies are as big as lets all of them fit (--fit-width). It
+// scrolls by itself, and a scrollbar never changes its width: otherwise the copies' size and the scrollbar feed each
+// other and the list jumps (see erasFitWidth)
 .deck-list {
   flex: 1;
   min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .copies {
@@ -270,6 +274,11 @@ eras-card-thumb {
   }
 
   // The page scrolls as a whole: the copies keep their usual size
+  .deck-list {
+    overflow-y: visible;
+    scrollbar-gutter: auto;
+  }
+
   .copies {
     grid-template-columns: repeat(auto-fill, minmax(min(var(--copy-column, 4.75rem), 100%), 1fr));
   }

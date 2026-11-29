@@ -1,8 +1,8 @@
 {
-  "commit": "2c2602fd0f9f50ec5fe69c59fe51f0a26711f174",
+  "commit": "5224f1a367986a1d6280956c3decee2a12f7e9fd",
   "dirty": false,
-  "subject": "feat(engine): fase final en vueltas (protocolo de fin de turno del diseñador)",
-  "copiedAt": "2026-11-29T21:36:33.656Z",
+  "subject": "feat(engine): sin guarda general; diferidos marcados; Janne en la fase final",
+  "copiedAt": "2026-11-29T22:28:56.779Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

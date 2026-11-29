@@ -341,6 +341,8 @@ export interface PendingEffect {
   inheritedFromImage?: string | null;
   /** Set while it resolves. */
   resolutionId?: string | null;
+  /** A delayed effect: the rest of an earlier one, at the end of the turn ("al final del turno: …"). Shown with a clock. */
+  delayed?: boolean;
 }
 
 export interface Combat {
@@ -438,6 +440,8 @@ export interface EffectPrompt {
   distinctLevels?: boolean;
   /** Exactly `max` cards or none ("puedes enviar 5 de tus tributos…"). */
   exactOrNone?: boolean;
+  /** A choice of a delayed effect (the rest of an earlier one, at the end of the turn): shown with a clock. */
+  delayed?: boolean;
   /**
    * "envíalas al tope o al fondo de tu mazo": order the cards and send them in one answer; choosing a card (any valid one)
    * sends them to the top, none to the bottom, and the order is that of every card.
@@ -456,6 +460,8 @@ export interface OfferedEffect {
   /** An inherited effect: the Recurso that gives it. */
   inheritedFromName?: string | null;
   inheritedFromImage?: string | null;
+  /** A delayed effect (the rest of an earlier one, at the end of the turn): shown with a clock. */
+  delayed?: boolean;
 }
 
 /** GET /api/simulator/rooms/{id} */

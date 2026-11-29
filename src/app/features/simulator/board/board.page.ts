@@ -49,6 +49,7 @@ import { seeThroughPress } from './board-see-through';
 import { timingVars } from './timing';
 import { DamageRevealComponent } from './damage-reveal.component';
 import { ChainLinkRevealComponent } from './chain-link-reveal.component';
+import { DelayedRevealComponent } from './delayed-reveal.component';
 import { BoardFxComponent } from './board-fx.component';
 import { MatchBannerComponent } from './match-banner.component';
 import { PromptSpotlightComponent } from './prompt-spotlight.component';
@@ -71,6 +72,7 @@ import { TestRoomControlsComponent } from './test-room-controls.component';
     CardFlightsComponent,
     DamageRevealComponent,
     ChainLinkRevealComponent,
+    DelayedRevealComponent,
     BoardFxComponent,
     MatchBannerComponent,
     PromptSpotlightComponent,

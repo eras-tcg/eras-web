@@ -116,6 +116,7 @@ import { TestRoomControlsComponent } from './test-room-controls.component';
     '(click)': 'game.selectedId.set(null)',
     '[class.fullscreen]': 'screen.fullView()',
     '[class.in-game]': 'inGame()',
+    '[class.with-sidebar]': 'hasSidebar()',
     // "Brillo de las cartas" off: the table's cards leave out their still shine (game-card)
     '[class.no-card-shine]': 'prefs.shineOff()',
     '[class.arcane]': 'inGame() && prefs.arcane()',
@@ -191,6 +192,9 @@ export class BoardPage {
   protected readonly inGame = computed(
     () => !!this.game.status() && this.game.status() !== 'WAITING',
   );
+  /** The options sidebar has something to offer only in a replay, the Sala de pruebas or edit mode: in a plain game
+   * (online, Modo solo) it would be an empty column, so it is left out and the table takes its width (phones). */
+  protected readonly hasSidebar = computed(() => this.inGame() && (this.game.replayRoom() || this.game.canRevealHidden()));
   protected readonly sharedIndex = computed(() =>
     sharedIndexForValue(this.game.state()?.sharedCounter ?? 0, this.game.isFirstPlayer()),
   );

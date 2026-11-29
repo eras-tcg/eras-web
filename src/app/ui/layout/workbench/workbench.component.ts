@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
  * Three working panes: [pane-start] | main | [pane-end]. Each pane scrolls on its own on wide
- * screens; on medium screens the start pane moves below; on narrow ones they stack.
+ * screens; on medium screens the start pane moves below; on narrow ones they stack (main, start, end), and a
+ * start pane whose content is marked `data-idle` (nothing selected) is left out.
  */
 @Component({
   selector: 'eras-workbench',
@@ -48,9 +49,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         block-size: auto;
       }
       .pane { overflow: visible; }
+      /* The start pane (a selected item's detail) right above the search, so it is in sight of what was picked;
+         with nothing to show (marked data-idle) it is left out */
       .main { order: 1; }
-      .end { order: 2; max-block-size: 80dvh; overflow: auto; }
-      .start { order: 3; max-block-size: none; }
+      .start { order: 2; max-block-size: none; }
+      .start:has(> [data-idle]) { display: none; }
+      .end { order: 3; max-block-size: 80dvh; overflow: auto; }
     }
     /* Phones in landscape (after the width rules, which it overrides): little height, so the three panes stay side
        by side, each scrolling on its own, and nothing goes below the screen */

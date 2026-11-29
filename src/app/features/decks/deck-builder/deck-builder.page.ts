@@ -3,12 +3,14 @@ import { ScreenLink } from '@core/navigation/screens';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { EditModeService } from '@core/auth/edit-mode.service';
@@ -327,7 +329,11 @@ export class DeckBuilderPage {
   protected readonly showMetrics = this.phoneLandscape
     ? signal(false)
     : persistedFlag('eras-deck-builder-metrics-open', true);
-  /** The search's quick filters unfolded (they fold only on phones in landscape, to leave room for the cards). */
+  /** A touch screen (no hover, no right click): the empty deck says how to add cards there. */
+  protected readonly touch = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
+  /** The selected card's pane: on a phone held upright it sits between the deck and the search, out of sight. */
+  private readonly detailPane = viewChild<ElementRef<HTMLElement>>('detailPane');
+  /** The search's quick filters unfolded (they fold on phones, to leave room for the cards). */
   protected readonly searchOptionsOpen = signal(false);
   protected readonly dragOver = signal(false);
 
@@ -394,6 +400,13 @@ export class DeckBuilderPage {
   protected select(card: CatalogCard | null, finish?: Finish | null): void {
     this.selected.set(card);
     this.selectedFinish.set(finish);
+  }
+
+  /** A card tapped in the search: on a phone held upright its detail (with −1 / +1) is brought into sight. */
+  protected pick(card: CatalogCard, finish?: Finish | null): void {
+    this.select(card, finish);
+    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 48rem) and (orientation: portrait)').matches) return;
+    setTimeout(() => this.detailPane()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
   protected add(card: CatalogCard): void {

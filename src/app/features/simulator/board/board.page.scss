@@ -21,8 +21,8 @@
   --side: min(calc(15 * var(--bu)), max(15rem, calc(20 * var(--app-vw, 1vw))));
 }
 
-// In a game: room on the right for the collapsed options sidebar (expanded, it lies over the table)
-:host(.in-game) {
+// In a game with options: room on the right for the collapsed sidebar (expanded, it lies over the table)
+:host(.in-game.with-sidebar) {
   padding-inline-end: calc(var(--sidebar-closed) + var(--space-2) + env(safe-area-inset-right));
 }
 

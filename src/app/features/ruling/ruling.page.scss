@@ -64,6 +64,8 @@
 
 .chapter {
   display: grid;
+  // One column as wide as the chapter: a wide box inside (the info cards' grid) never widens it past the screen
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-4);
   min-block-size: 0;

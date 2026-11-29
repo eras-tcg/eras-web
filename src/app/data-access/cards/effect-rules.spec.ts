@@ -32,6 +32,6 @@ describe('applyPlaceholder', () => {
 
   it('leaves everything as is without a placeholder name', () => {
     const effect = { effectBlocks: [{ resolution: 'paga @' }] };
-    expect(applyPlaceholder(' Celeridad ', effect, '')).toEqual({ keyword: 'Celeridad', effect });
+    expect(applyPlaceholder(' Imbloqueable ', effect, '')).toEqual({ keyword: 'Imbloqueable', effect });
   });
 });

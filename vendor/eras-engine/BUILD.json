@@ -1,8 +1,8 @@
 {
-  "commit": "706cc3d13c1513707678b0bcf9211be33aec9aaf",
+  "commit": "aec416e76d90245126060be6866daf4da4891734",
   "dirty": false,
-  "subject": "feat(simulador): el iniciador se elige en la partida; la sala muestra la portada del mazo",
-  "copiedAt": "2026-11-29T19:21:47.246Z",
+  "subject": "Merge chore/quitar-celeridad en feat/iniciador-mulligan",
+  "copiedAt": "2026-11-29T20:45:13.029Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

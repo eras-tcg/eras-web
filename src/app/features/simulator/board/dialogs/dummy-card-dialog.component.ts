@@ -263,7 +263,7 @@ export class DummyCardDialogComponent {
     const ref = this.cards.ref();
     const classes = ref?.classes?.length ? ref.classes : ['ente', 'bestia', 'dragón', 'caballero'];
     const keywords = Object.keys(ref?.keywordEffects ?? {}).map((k) => k.replace(/\{[^}]*\}/g, String(1 + Math.floor(Math.random() * 3))).replace(/\s+/g, ' ').trim());
-    return { classes, keywords: keywords.length ? keywords : ['Provocar', 'Celeridad', 'Letalidad 1', 'Perforante', 'Imbloqueable', 'Enfrentar 2', 'Furia 1'] };
+    return { classes, keywords: keywords.length ? keywords : ['Provocar', 'Letalidad 1', 'Perforante', 'Imbloqueable', 'Enfrentar 2', 'Furia 1'] };
   }
 
   protected toggleColor(id: string): void {

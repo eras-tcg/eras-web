@@ -1,10 +1,9 @@
 import { InjectionToken } from '@angular/core';
 
 /**
- * Where a card shines, from its image's address: the card editor's render (`/api/cards/<id>/render?v=<key>`, also
- * shown by a Drive image redrawn in the editor) has its shine next to it (`/api/cards/<id>/shine`, a PNG drawn with it:
- * the glossy parts on top, the gold border below, white where it shines). Null for any other image. The render's
- * version goes along, so a new drawing is fetched again.
+ * Where a card shines, from an image address of before: the cards' API render (`/api/cards/<id>/render?v=<key>`, still
+ * kept by old decks or rooms) has its shine next to it (`/api/cards/<id>/shine`, which now redirects to R2). Null for
+ * any other image: the catalog knows the shine of each public render (CARD_SHINE in app.config, Card.shineUrl).
  */
 export function shineUrlOf(imageUrl: string | null | undefined): string | null {
   const m = /^(.*\/api\/cards\/[^/?#]+)\/render(\?.*)?$/.exec(imageUrl ?? '');

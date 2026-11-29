@@ -61,13 +61,12 @@ export function withAltArt(card: CatalogCard, artId: string | null): CatalogCard
   return art ? { ...card, image_url: art.url, time_stamp: null } : card;
 }
 
-/** Image URL with a cache-buster, so a replaced image is not served from cache. */
+/**
+ * The card's image address, as the backend sends it: already versioned (a key of its own version in R2, or `?v=`), so
+ * a replaced image never comes from cache. Taken as it is: decks keep it as their cover and compare it.
+ */
 export function cardImageUrl(card: Pick<DriveCard, 'image_url' | 'time_stamp'>): string | null {
-  if (!card.image_url) return null;
-  // The backend sends it versioned already (?v=upload time)
-  if (card.image_url.includes('?')) return card.image_url;
-  const version = card.time_stamp ? new Date(card.time_stamp).getTime() : 0;
-  return version ? `${card.image_url}?v=${version}` : card.image_url;
+  return card.image_url || null;
 }
 
 /** "E1" or "E1.1" — the id editions use. */
@@ -248,14 +247,15 @@ export function isGlossyRarity(rarity: string | null | undefined): boolean {
   return CARD_RARITIES.indexOf((rarity ?? '').toUpperCase() as (typeof CARD_RARITIES)[number]) >= CARD_RARITIES.indexOf('R');
 }
 
-/** Where a saved card shines (drawn with its render: gloss on top, gold below), or null when it has no shine yet. */
 /** The card's creature cut out of its illustration (for its summon), or null without one. */
-export function cardCreatureUrl(meta: Pick<CardMeta, 'id' | 'creatureKey'> | null | undefined): string | null {
+export function cardCreatureUrl(meta: Pick<CardMeta, 'id' | 'creatureKey' | 'creatureUrl'> | null | undefined): string | null {
   if (!meta?.creatureKey) return null;
-  return `/api/cards/${encodeURIComponent(meta.id)}/creature?v=${encodeURIComponent(meta.creatureKey)}`;
+  // Straight from R2 (the backend composes it); a backend of before only had the cards' API, which now redirects
+  return meta.creatureUrl ?? `/api/cards/${encodeURIComponent(meta.id)}/creature?v=${encodeURIComponent(meta.creatureKey)}`;
 }
 
-export function cardShineUrl(meta: Pick<CardMeta, 'id' | 'shineKey'> | null | undefined): string | null {
+/** Where a saved card shines (drawn with its render: gloss on top, gold below), or null when it has no shine yet. */
+export function cardShineUrl(meta: Pick<CardMeta, 'id' | 'shineKey' | 'shineUrl'> | null | undefined): string | null {
   if (!meta?.shineKey) return null;
-  return `/api/cards/${encodeURIComponent(meta.id)}/shine?v=${encodeURIComponent(meta.shineKey)}`;
+  return meta.shineUrl ?? `/api/cards/${encodeURIComponent(meta.id)}/shine?v=${encodeURIComponent(meta.shineKey)}`;
 }

@@ -1,8 +1,8 @@
 {
-  "commit": "290cf0afd9735125963d120fef2b5d4d7d0470b1",
+  "commit": "3cd8081ef72812333602a70de192f298b26f4d94",
   "dirty": false,
-  "subject": "Merge pull request #106 from eras-tcg/feat/recorte-criatura",
-  "copiedAt": "2026-11-26T21:28:39.715Z",
+  "subject": "feat(simulador): iniciador reservado durante el mulligan",
+  "copiedAt": "2026-11-29T18:19:24.676Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

@@ -114,6 +114,8 @@ export interface PlayerState {
   tributeZone: CardSlot[];
   discardPile: CardSlot[];
   field: CardSlot[];
+  /** The starter set aside and revealed during the mulligan, off the table (both see it); missing otherwise. */
+  starterAside?: CardSlot | null;
   /** Enlace: their formations, each the instance ids of its members (missing when there are none). */
   formations?: string[][];
 }

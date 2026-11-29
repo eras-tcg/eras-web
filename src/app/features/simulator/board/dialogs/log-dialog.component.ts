@@ -101,6 +101,10 @@ interface Group {
   styles: `
     .short { display: flex; align-items: center; gap: var(--space-2); margin-block-end: var(--space-3); font-size: var(--font-size-sm); cursor: pointer; }
     .log { display: grid; gap: var(--space-2); max-block-size: 62vh; overflow: auto; margin: 0; padding: 0 var(--space-1) 0 0; list-style: none; }
+    /* Phones in landscape: the dialog's body scrolls as a whole, the list takes all the height it has */
+    @media (orientation: landscape) and (max-height: 30rem) {
+      .log { max-block-size: none; overflow: visible; }
+    }
     .group {
       display: grid;
       grid-template-columns: 3.4rem minmax(0, 1fr);

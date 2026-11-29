@@ -5,7 +5,7 @@
   }
   <eras-workbench class="bench">
     <!-- ── Left: selected card ─────────────────────────────────────────── -->
-    <div pane-start>
+    <div pane-start #detailPane [attr.data-idle]="selected() ? null : ''">
       @if (selected(); as card) {
         @if (detail(); as v) {
           <!-- Name, printing, copies bar, image and effects (the properties are on the card itself) -->
@@ -200,7 +200,7 @@
           } @else if (draft.total() === 0) {
             <eras-empty-state
               title="El mazo está vacío"
-              description="Arrastra cartas aquí o haz clic derecho en una carta de la búsqueda."
+              [description]="touch ? 'Toca una carta de la búsqueda y añádela con +1.' : 'Arrastra cartas aquí o haz clic derecho en una carta de la búsqueda.'"
             />
           } @else {
             <!-- Every copy by itself, all types together in the deck's order: each with its finish (the player's finest
@@ -342,7 +342,7 @@
         </div>
         <eras-stack direction="row" [gap]="2" align="center" justify="space-between" wrap>
           <span>{{ resultCount() }} {{ resultCount() === 1 ? 'carta' : 'cartas' }}</span>
-          <eras-stack direction="row" [gap]="1">
+          <eras-stack direction="row" [gap]="1" justify="end" wrap>
             <button
               erasButton
               variant="glass"
@@ -407,7 +407,7 @@
                   [dimmed]="!draft.canAdd(card)"
                   [foil]="shineOf(item.finish)"
                   [active]="selected()?.id === card.id"
-                  (selected)="select(card, item.finish)"
+                  (selected)="pick(card, item.finish)"
                 />
               </div>
             }

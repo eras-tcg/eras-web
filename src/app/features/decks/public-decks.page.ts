@@ -176,6 +176,12 @@ const COVER_COLUMN = 'var(--cover-column, min(11rem, 40vw, 34dvh))';
       font-size: var(--font-size-sm);
       cursor: pointer;
     }
+    // Touch screens: the filters are tall enough to tap (about 40 px instead of 29)
+    @media (pointer: coarse) {
+      .chip select {
+        min-block-size: 2.5rem;
+      }
+    }
     .chip select option {
       color: var(--color-text);
       background: var(--color-surface);

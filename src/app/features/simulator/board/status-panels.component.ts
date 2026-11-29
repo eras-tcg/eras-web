@@ -18,17 +18,31 @@ import { mulliganStarters } from './mulligan-starters';
     <!-- A side played by a bot (or a replay) has nothing to choose here -->
     @switch (game.sideByBot() ? null : game.status()) {
       @case ('SELECTING_STARTER') {
-        <section class="box">
+        <!-- In the game, before the mulligan: the Iniciador set aside (rule 3.0.2), when the deck has several -->
+        <section class="box mulligan">
           <eras-card-back-frame notches="top" />
-          <eras-stack [gap]="3">
-            <strong>Elige tu criatura iniciadora</strong>
-            @if (starterChosen()) {
-              <span>Esperando al rival…</span>
+          <div class="panel">
+            <header class="head">
+              <div>
+                <h2 class="title">Iniciador</h2>
+                <p class="subtitle">{{ aside().mine ? 'Esperando al rival…' : 'Elige el Iniciador con el que empiezas.' }}</p>
+              </div>
+            </header>
+            @if (aside().mine; as c) {
+              <div class="cards">
+                <div class="slot starter">
+                  <div class="starter-frame">
+                    <eras-game-card [imageUrl]="c.imageUrl" [foil]="c.finish ?? null" [name]="c.cardName ?? null" />
+                    <span class="starter-tag">Iniciador</span>
+                  </div>
+                  <eras-card-peek [card]="c" [mine]="true" />
+                </div>
+              </div>
             } @else {
               <div class="cards">
-                @for (c of starters(); track c.instanceId) {
+                @for (c of starters(); track c.cardId) {
                   <div class="slot">
-                    <button erasPickCard type="button" class="pick" [attr.aria-label]="'Elegir ' + c.cardName" (click)="game.selectStarter(c.instanceId)">
+                    <button erasPickCard type="button" class="pick" [attr.aria-label]="'Elegir ' + c.cardName" (click)="game.selectStarter(c.cardId)">
                       <eras-game-card [imageUrl]="c.imageUrl" [foil]="c.finish ?? null" [name]="c.cardName ?? null" />
                     </button>
                     <eras-card-peek [card]="c" [mine]="true" />
@@ -38,7 +52,7 @@ import { mulliganStarters } from './mulligan-starters';
                 }
               </div>
             }
-          </eras-stack>
+          </div>
         </section>
       }
       @case ('MULLIGAN') {
@@ -46,19 +60,21 @@ import { mulliganStarters } from './mulligan-starters';
           <eras-card-back-frame notches="top" />
           <div class="panel">
             <header class="head">
-              <h2 class="title">Mulligan</h2>
-              <p class="subtitle">{{ mulliganSent() ? 'Esperando al rival…' : 'Elige las cartas que envías al fondo del mazo.' }}</p>
+              <div>
+                <h2 class="title">Mulligan</h2>
+                <p class="subtitle">{{ mulliganSent() ? 'Esperando al rival…' : 'Elige las cartas que envías al fondo del mazo.' }}</p>
+              </div>
+              <!-- The rival's starter, set aside and revealed (rule 3.0.2): small, at the panel's top right -->
+              @if (aside().rival; as c) {
+                <figure class="rival-starter">
+                  <div class="slot">
+                    <eras-game-card [imageUrl]="c.imageUrl" [foil]="c.finish ?? null" [name]="c.cardName ?? null" />
+                    <eras-card-peek [card]="c" [mine]="false" />
+                  </div>
+                  <figcaption>Iniciador del oponente</figcaption>
+                </figure>
+              }
             </header>
-            <!-- The rival's starter, set aside and revealed (rule 3.0.2): small, at the panel's top right -->
-            @if (aside().rival; as c) {
-              <figure class="rival-starter">
-                <div class="slot">
-                  <eras-game-card [imageUrl]="c.imageUrl" [foil]="c.finish ?? null" [name]="c.cardName ?? null" />
-                  <eras-card-peek [card]="c" [mine]="false" />
-                </div>
-                <figcaption>Rival</figcaption>
-              </figure>
-            }
             @if (!mulliganSent()) {
               <!-- The opening hand: the five to choose from and, at its end, the starter that joins it (rule 3.0.6) -->
               <div class="cards">
@@ -139,14 +155,11 @@ import { mulliganStarters } from './mulligan-starters';
       padding: var(--space-1); border: 2px solid var(--color-primary); border-radius: var(--radius-md);
     }
     .starter-tag { color: var(--color-primary); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); }
-    /* The rival's starter: small, at the panel's top right */
-    .panel { position: relative; }
-    .rival-starter {
-      position: absolute; inset-block-start: 0; inset-inline-end: 0; margin: 0;
-      display: grid; justify-items: center; gap: 2px; --game-card-width: 3.2rem;
-    }
-    .rival-starter figcaption { color: var(--color-text-muted); font-size: var(--font-size-xs); }
-    .panel:has(.rival-starter) .head { padding-inline-end: 4.5rem; }
+    /* The header: title and subtitle on the left, the rival's starter small on the right, the hand below it with room */
+    .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+    .panel:has(.rival-starter) { gap: var(--space-5); }
+    .rival-starter { display: grid; justify-items: center; gap: var(--space-1); margin: 0; --game-card-width: 3.4rem; }
+    .rival-starter figcaption { color: var(--color-text-muted); font-size: var(--font-size-xs); white-space: nowrap; }
     .foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }
     .count { color: var(--color-text-muted); font-size: var(--font-size-sm); }
     /* Phones in landscape: a smaller panel, clear of the game menu's button at the table's top left */
@@ -174,8 +187,11 @@ export class StatusPanelsComponent {
 
   protected readonly link = computed(() => `${siteOrigin()}/simulator/${this.game.roomId() ?? ''}`);
   protected readonly players = computed(() => Object.values(this.game.state()?.players ?? {}));
-  protected readonly starters = computed(() => (this.game.myState()?.deck ?? []).filter((c) => c.starter));
-  protected readonly starterChosen = computed(() => !!this.game.myState()?.starterAside || (this.game.myState()?.field.length ?? 0) > 0);
+  /** The Iniciadores of my deck, one per card: from my deck list (the deck itself comes as backs). */
+  protected readonly starters = computed(() => {
+    const seen = new Set<string>();
+    return (this.game.myState()?.originalDeck ?? []).filter((c) => c.starter && !seen.has(c.cardId) && !!seen.add(c.cardId));
+  });
   protected readonly aside = computed(() => mulliganStarters(this.game.myState(), this.game.opponentState()));
   protected readonly topFive = computed(() => (this.game.myState()?.deck ?? []).slice(0, 5));
 

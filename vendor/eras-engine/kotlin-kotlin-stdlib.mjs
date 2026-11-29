@@ -652,6 +652,9 @@ function toBooleanArray(_this__u8e3s4) {
   }
   return result;
 }
+function distinct(_this__u8e3s4) {
+  return toList_0(toMutableSet(_this__u8e3s4));
+}
 function toList_0(_this__u8e3s4) {
   if (isInterface(_this__u8e3s4, Collection)) {
     var tmp;
@@ -712,9 +715,6 @@ function contains_5(_this__u8e3s4, element) {
   if (isInterface(_this__u8e3s4, Collection))
     return _this__u8e3s4.n(element);
   return indexOf_6(_this__u8e3s4, element) >= 0;
-}
-function distinct(_this__u8e3s4) {
-  return toList_0(toMutableSet(_this__u8e3s4));
 }
 function toSet_0(_this__u8e3s4) {
   if (isInterface(_this__u8e3s4, Collection)) {
@@ -975,6 +975,15 @@ function toCollection_0(_this__u8e3s4, destination) {
   }
   return destination;
 }
+function toMutableSet(_this__u8e3s4) {
+  var tmp;
+  if (isInterface(_this__u8e3s4, Collection)) {
+    tmp = LinkedHashSet_init_$Create$_0(_this__u8e3s4);
+  } else {
+    tmp = toCollection_0(_this__u8e3s4, LinkedHashSet_init_$Create$());
+  }
+  return tmp;
+}
 function toMutableList(_this__u8e3s4) {
   return ArrayList_init_$Create$_1(_this__u8e3s4);
 }
@@ -996,15 +1005,6 @@ function indexOf_6(_this__u8e3s4, element) {
     index = index + 1 | 0;
   }
   return -1;
-}
-function toMutableSet(_this__u8e3s4) {
-  var tmp;
-  if (isInterface(_this__u8e3s4, Collection)) {
-    tmp = LinkedHashSet_init_$Create$_0(_this__u8e3s4);
-  } else {
-    tmp = toCollection_0(_this__u8e3s4, LinkedHashSet_init_$Create$());
-  }
-  return tmp;
 }
 function filterNotNullTo_0(_this__u8e3s4, destination) {
   var _iterator__ex2g4s = _this__u8e3s4.h();

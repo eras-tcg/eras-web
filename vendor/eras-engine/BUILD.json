@@ -1,8 +1,8 @@
 {
-  "commit": "3cd8081ef72812333602a70de192f298b26f4d94",
+  "commit": "706cc3d13c1513707678b0bcf9211be33aec9aaf",
   "dirty": false,
-  "subject": "feat(simulador): iniciador reservado durante el mulligan",
-  "copiedAt": "2026-11-29T18:19:24.676Z",
+  "subject": "feat(simulador): el iniciador se elige en la partida; la sala muestra la portada del mazo",
+  "copiedAt": "2026-11-29T19:21:47.246Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

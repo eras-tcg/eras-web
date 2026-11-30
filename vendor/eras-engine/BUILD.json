@@ -1,8 +1,8 @@
 {
-  "commit": "e26cef756562ccb32067b0fca1596d0279d9026e",
+  "commit": "df01c570fe1effd1c7bd891ad5184eceadbbc222",
   "dirty": false,
-  "subject": "fix(engine): la condición «si…» de los efectos de fin de turno se revisa al resolver",
-  "copiedAt": "2026-11-30T01:33:45.544Z",
+  "subject": "fix(engine): un coste que no realiza ninguna acción no se puede pagar",
+  "copiedAt": "2026-11-30T15:08:05.912Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

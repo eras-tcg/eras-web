@@ -44992,8 +44992,6 @@ protoOf(MoveHandler).m3k = function (ctx, action) {
     return true;
   if (ensureNotNull(selector.k35_1) === 'looked' || selector.g3j())
     return true;
-  if (selector.i3j().equals(Mode_ALL_getInstance()) && ctx.f35(selector.n35_1) <= 0 && !selector.l3k().equals(Self_REQUIRE_getInstance()))
-    return true;
   var tmp;
   var tmp_0 = selector.o35_1;
   if (tmp_0 instanceof Least) {

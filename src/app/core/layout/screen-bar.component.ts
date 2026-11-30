@@ -54,8 +54,8 @@ import { AppToolsComponent } from './app-tools.component';
     .tools {
       flex-shrink: 0;
     }
-    // Phones held upright: the title does not fit beside the quick buttons, so it takes the first line with "back"
-    // and the page's actions and the quick buttons go below it, as on the hub screens (eras-page sets the order)
+    // Phones held upright: "back", the title and the quick buttons on the first line (the title takes the room left);
+    // the page's actions go below (eras-page sets the order)
     @media (max-width: 47.99rem) and (orientation: portrait) {
       :host {
         flex-wrap: wrap;

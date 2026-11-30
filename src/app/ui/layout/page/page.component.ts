@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 import { ScreenBarComponent } from '@core/layout/screen-bar.component';
 import { ScreenLink } from '@core/navigation/screens';
+import { FitWordsDirective } from '../../utilities/fit-words.directive';
 
 /**
  * Standard screen frame, game-like: one top row ("back" to the parent screen, the title and the page's actions,
@@ -9,7 +10,7 @@ import { ScreenLink } from '@core/navigation/screens';
  */
 @Component({
   selector: 'eras-page',
-  imports: [ScreenBarComponent],
+  imports: [ScreenBarComponent, FitWordsDirective],
   template: `
     <!-- Immersive: no top row at all, only the content (it keeps the title for screen readers) -->
     @if (immersive()) {
@@ -17,7 +18,7 @@ import { ScreenLink } from '@core/navigation/screens';
     } @else {
       <eras-screen-bar class="bar" [back]="back()">
         <header class="heading">
-          <h1 class="title">{{ title() }}</h1>
+          <h1 class="title" erasFitWords>{{ title() }}</h1>
         </header>
         <div class="actions"><ng-content select="[page-actions]" /></div>
       </eras-screen-bar>

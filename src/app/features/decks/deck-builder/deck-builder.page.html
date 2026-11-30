@@ -3,11 +3,23 @@
     <!-- The fragments of each rarity, in the top row next to the gems -->
     <eras-fragments-bar page-actions />
   }
-  <eras-workbench class="bench">
+  <eras-workbench class="bench scaled">
     <!-- ── Left: selected card ─────────────────────────────────────────── -->
     <div pane-start #detailPane [attr.data-idle]="selected() ? null : ''">
       @if (selected(); as card) {
         @if (detail(); as v) {
+          <!-- Where the selected card is a drawer over the deck (see eras-workbench), it closes here -->
+          <button
+            erasButton
+            variant="ghost"
+            size="sm"
+            type="button"
+            class="close-detail"
+            aria-label="Cerrar el detalle"
+            (click)="select(null)"
+          >
+            <eras-icon name="x" />
+          </button>
           <!-- Name, printing, copies bar, image and effects (the properties are on the card itself) -->
           <eras-card-detail
             stacked
@@ -43,7 +55,7 @@
               >
                 −1
               </button>
-              <span>{{ draft.countOf(card.id) }} en el mazo</span>
+              <span class="copy-count">{{ draft.countOf(card.id) }} en el mazo</span>
               <button
                 erasButton
                 size="sm"
@@ -187,11 +199,6 @@
 
         <eras-dropzone
           class="deck-list"
-          [erasFitWidth]="draft.total()"
-          [fitRatio]="copyRatio"
-          [fitMin]="copyMin"
-          [fitMax]="128"
-          [fitGap]="8"
           [active]="dragOver()"
           (dragover)="dragOverDeck($event)"
           (dragleave)="dragOver.set(false)"
@@ -308,7 +315,30 @@
     <!-- ── Right: search ───────────────────────────────────────────────── -->
     <div pane-end>
       <eras-stack [gap]="3" class="search">
-        <!-- The quick filters, each kind in its own row (folded behind "Opciones" on phones in landscape) -->
+        <!-- The count, and "Filtros", which unfolds the quick filters (and leads to the rest in its dialog) -->
+        <eras-stack direction="row" [gap]="2" align="center" justify="space-between" wrap>
+          <span>{{ resultCount() }} {{ resultCount() === 1 ? 'carta' : 'cartas' }}</span>
+          <eras-stack direction="row" [gap]="1" justify="end" wrap>
+            @if (filtersActive()) {
+              <button erasButton variant="glass" size="sm" type="button" (click)="clearFilters()">
+                <eras-icon name="x" /> Limpiar
+              </button>
+            }
+            <button
+              erasButton
+              variant="float"
+              size="sm"
+              type="button"
+              [marked]="filtersActive()"
+              aria-controls="search-options"
+              [attr.aria-expanded]="searchOptionsOpen()"
+              (click)="searchOptionsOpen.set(!searchOptionsOpen())"
+            >
+              <eras-icon name="filter" /> Filtros
+              <eras-icon [name]="searchOptionsOpen() ? 'chevron-up' : 'chevron-down'" />
+            </button>
+          </eras-stack>
+        </eras-stack>
         <div id="search-options" class="search-options" [class.open]="searchOptionsOpen()">
           <eras-toggle-group
             label="Mostrar todas las…"
@@ -329,48 +359,29 @@
               [selected]="[ownership() || 'all']"
               (toggled)="ownership.set($event === 'all' ? '' : $any($event))"
             />
-            <button
-              erasButton
-              variant="ghost"
-              size="sm"
-              type="button"
-              class="break-extras"
-              title="Rompe las copias de más de 4 de una misma carta, por fragmentos"
-              [disabled]="collection.extras() === 0 || collection.busy()"
-              (click)="breakExtras()"
-            >
-              Romper sobrantes ({{ collection.extras() }})
-            </button>
           }
-        </div>
-        <eras-stack direction="row" [gap]="2" align="center" justify="space-between" wrap>
-          <span>{{ resultCount() }} {{ resultCount() === 1 ? 'carta' : 'cartas' }}</span>
-          <eras-stack direction="row" [gap]="1" justify="end" wrap>
-            <button
-              erasButton
-              variant="glass"
-              size="sm"
-              type="button"
-              class="options-toggle"
-              aria-controls="search-options"
-              [attr.aria-expanded]="searchOptionsOpen()"
-              (click)="searchOptionsOpen.set(!searchOptionsOpen())"
-            >
-              <eras-icon [name]="searchOptionsOpen() ? 'chevron-up' : 'chevron-down'" /> Opciones
-            </button>
-            @if (filtersActive()) {
-              <button erasButton variant="glass" size="sm" type="button" (click)="clearFilters()">
-                <eras-icon name="x" /> Limpiar
+          <div class="search-options-foot">
+            @if (signedIn()) {
+              <button
+                erasButton
+                variant="ghost"
+                size="sm"
+                type="button"
+                title="Rompe las copias de más de 4 de una misma carta, por fragmentos"
+                [disabled]="collection.extras() === 0 || collection.busy()"
+                (click)="breakExtras()"
+              >
+                Romper sobrantes ({{ collection.extras() }})
               </button>
             }
-            <button erasButton variant="float" size="sm" type="button" [marked]="filtersActive()" (click)="openFilters()">
-              <eras-icon name="filter" /> Filtros
+            <button erasButton variant="secondary" size="sm" type="button" (click)="openFilters()">
+              Más filtros…
             </button>
-          </eras-stack>
-        </eras-stack>
+          </div>
+        </div>
 
         <!-- The text search, last of the options (the type is in the filters' dialog) -->
-        <eras-form-field label="Buscar cartas">
+        <eras-form-field label="Buscar cartas" class="search-field">
           <input
             type="search"
             placeholder="Nombre o edición…"
@@ -384,7 +395,7 @@
         @if (cards.loading() && resultCount() === 0) {
           <eras-empty-state title="Cargando cartas…"><eras-spinner /></eras-empty-state>
         } @else {
-          <eras-grid minColumn="var(--search-column, 6.5rem)" [gap]="2">
+          <div class="thumbs">
             @for (item of visibleResults(); track item.key) {
               @let card = item.card;
               <div
@@ -414,7 +425,7 @@
                 />
               </div>
             }
-          </eras-grid>
+          </div>
           @if (visibleResults().length < resultCount()) {
             <div erasInView (inView)="showMore()"><eras-spinner /></div>
           }

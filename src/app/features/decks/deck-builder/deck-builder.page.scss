@@ -1,3 +1,20 @@
+// One composition, scaled to the window with the page's rem (see the root font size): every card in the search and
+// in the deck is a thumbnail of the same size, never resized by how many there are; the search shows three of them,
+// and the selected card's picture is two thumbnails wide. The side panes are sized from those cards (plus their
+// padding and room for a scrollbar), the deck takes the rest
+.builder {
+  --thumb: 7.25rem;
+  --bench-start: calc(2 * var(--thumb) + 2 * var(--space-4) + 1rem);
+  --bench-end: calc(3 * var(--thumb) + 2 * var(--space-2) + 2 * var(--space-4) + 1rem);
+  --bench-columns: var(--bench-start) minmax(0, 1fr) var(--bench-end);
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, var(--thumb));
+  gap: var(--space-2);
+}
+
 // The page is one screen high (fill): the three panes take what is left below the title
 .bench {
   flex: 1;
@@ -6,7 +23,7 @@
 }
 
 // Narrow screens: the panes stack and the page scrolls
-@media (max-width: 48rem) {
+@media (max-width: 47.99rem) {
   .builder.builder {
     block-size: auto;
   }
@@ -210,8 +227,8 @@ eras-card-thumb {
 
 .copies {
   display: grid;
-  grid-template-columns: repeat(auto-fill, var(--fit-width, var(--copy-column, 4.75rem)));
-  justify-content: center;
+  grid-template-columns: repeat(auto-fill, var(--thumb));
+  justify-content: start;
   gap: var(--space-2);
 }
 
@@ -258,7 +275,7 @@ eras-card-thumb {
 }
 
 // Narrow screens: the panes do not scroll on their own, so the drawer is simply at the end
-@media (max-width: 48rem) {
+@media (max-width: 47.99rem) {
   .deck-column {
     block-size: auto;
     container-type: normal;
@@ -282,32 +299,65 @@ eras-card-thumb {
   .copies {
     grid-template-columns: repeat(auto-fill, minmax(min(var(--copy-column, 4.75rem), 100%), 1fr));
   }
+
+  .thumbs {
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--search-column, 6.5rem), 100%), 1fr));
+  }
 }
 
-// "Opciones" folds the quick filters only on phones; elsewhere they are always shown
+// The quick filters (which printings, which cards, the collection) fold behind "Filtros", on every screen: the search
+// keeps its room for the cards; the type, cost and the rest are in the filters' dialog ("Más filtros")
 .search-options {
   display: grid;
   gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
-// Breaking the extra copies belongs to the collection: under its filter, on the right
-.break-extras {
-  justify-self: end;
-}
-
-.options-toggle {
+.search-options:not(.open) {
   display: none;
 }
 
-// Phones held upright: the quick filters fold behind "Opciones", so the search's own scroll is left to the cards
-@media (max-width: 48rem) {
-  .options-toggle {
-    display: inline-flex;
+// The search field says what it is in its placeholder: its label is left for screen readers, and the cards get the room
+.search-field ::ng-deep .eras-form-field__text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.search-options-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+// The close button of the selected card shows only where that card is a drawer over the deck (see eras-workbench)
+.close-detail {
+  display: none;
+}
+
+@media (min-width: 48rem) and (max-width: 85.37rem) and (min-height: 30.01rem) {
+  [pane-start] {
+    position: relative;
   }
 
-  .search-options:not(.open) {
-    display: none;
+  .close-detail {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(-1 * var(--space-2));
+    inset-inline-end: calc(-1 * var(--space-2));
+    display: inline-flex;
   }
+}
+
+// The count of copies on one line, between −1 and +1
+.copy-count {
+  white-space: nowrap;
 }
 
 // Phones in landscape (after the narrow rules, which it overrides): one screen high again, the three panes side by
@@ -317,6 +367,7 @@ eras-card-thumb {
     --search-column: 4rem;
     --deck-column: 4.75rem;
     --copy-column: 3.25rem;
+    --thumb: 3.75rem;
 
     block-size: calc(var(--app-height, 100dvh) - var(--app-header-height, 0px));
   }
@@ -358,16 +409,8 @@ eras-card-thumb {
     white-space: nowrap;
   }
 
-  .options-toggle {
-    display: inline-flex;
-  }
-
   .search-options {
     gap: var(--space-2);
-  }
-
-  .search-options:not(.open) {
-    display: none;
   }
 
   // The deck's corner buttons, smaller, so they fit on the smaller cards

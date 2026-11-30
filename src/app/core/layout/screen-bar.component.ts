@@ -69,6 +69,13 @@ import { AppToolsComponent } from './app-tools.component';
         margin-inline-start: auto;
       }
     }
+    // The deck builder on a tablet (it keeps its top row on one line): the title takes two lines instead of pushing
+    // the page's actions (the fragments) to a row of their own
+    @media (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 30.01rem) {
+      :host-context(eras-page.builder) .middle {
+        flex-wrap: nowrap;
+      }
+    }
     // Phones in landscape: one thin row ("back", title and page actions on a single line, centered)
     @media (orientation: landscape) and (max-height: 30rem) {
       :host {

@@ -2,6 +2,17 @@ html {
   font-family: var(--font-family-base);
   font-size: 16px;
   line-height: var(--line-height-base);
+
+  // The deck builder is one composition drawn for 1920px and scaled to the window: 1rem is 1/120 of its width (16px at
+  // 1920), so cards, panes, text and spaces keep their proportions. It stops at 1366px, where its small text reaches
+  // 10px; narrower, the builder keeps that size and changes its composition instead (eras-workbench "scaled"). Phones
+  // keep 16px: held upright their layout is a single column, and in landscape (little height) it has its own sizes
+  @media (min-width: 48rem) and (min-height: 30.01rem) {
+    &:has(eras-page.builder) {
+      font-size: max(calc(1366px / 120), calc(100vw / 120));
+    }
+  }
+
   // No light-blue box over what is tapped on Android (the buttons show their own pressed and focus states)
   -webkit-tap-highlight-color: transparent;
 }

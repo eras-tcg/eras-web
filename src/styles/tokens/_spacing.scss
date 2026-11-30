@@ -9,6 +9,17 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
+  // A card's thumbnail, the same wherever a card shows in a grid (search, deck, catalog lists); in rem, so it scales
+  // with the interface (see the root font size)
+  --card-thumb: 7.25rem;
+
   --layout-max-width: 72rem;
   --layout-gutter: var(--space-4);
+}
+
+// Phones held upright: three thumbnails across the screen
+@media (max-width: 47.99rem) and (orientation: portrait) {
+  :root {
+    --card-thumb: 6.25rem;
+  }
 }

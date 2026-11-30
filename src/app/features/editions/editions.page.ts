@@ -15,6 +15,7 @@ import { IconComponent } from '@ui/primitives/icon/icon.component';
 import { SpinnerComponent } from '@ui/primitives/spinner/spinner.component';
 import { ModalService } from '@ui/surfaces/modal/modal.service';
 import { EditionFormDialogComponent } from './edition-form/edition-form-dialog.component';
+import { FitWordsDirective } from '@ui/utilities/fit-words.directive';
 
 /**
  * Editions as a shop with simulated gems (WalletStore): every edition as a card-shaped tile with its prices, the
@@ -24,7 +25,7 @@ import { EditionFormDialogComponent } from './edition-form/edition-form-dialog.c
  */
 @Component({
   selector: 'eras-editions-page',
-  imports: [DecimalPipe, RouterLink, EditDirective, PageComponent, GridComponent, AlertComponent, EmptyStateComponent, ButtonComponent, IconComponent, SpinnerComponent],
+  imports: [DecimalPipe, RouterLink, EditDirective, FitWordsDirective, PageComponent, GridComponent, AlertComponent, EmptyStateComponent, ButtonComponent, IconComponent, SpinnerComponent],
   templateUrl: './editions.page.html',
   styleUrl: './editions.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

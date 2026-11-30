@@ -34,6 +34,7 @@ import { FragmentsEditDialogComponent } from './fragments-edit-dialog.component'
   styles: `
     :host, .edit {
       display: flex;
+      flex-wrap: wrap;
       gap: 0;
       color: var(--color-text-muted);
     }
@@ -61,6 +62,10 @@ import { FragmentsEditDialogComponent } from './fragments-edit-dialog.component'
       cursor: pointer;
     }
     .edit:hover { background: var(--color-surface-muted); }
+    /* From a tablet up, always one line (the title beside them takes two lines if it has to) */
+    @media (min-width: 48rem) {
+      :host, .edit { flex-wrap: nowrap; }
+    }
     // A shard: a broken piece of a gem, in the rarity's color
     .shard {
       inline-size: 1.1rem;

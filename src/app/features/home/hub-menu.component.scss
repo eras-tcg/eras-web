@@ -77,9 +77,16 @@
   gap: var(--space-5);
 }
 
+:host(.sub) {
+  container-type: inline-size;
+}
+
 :host(.sub) .lead .label,
 :host(.sub) .label {
-  font-size: clamp(1.5rem, min(calc(3.6 * var(--app-vw, 1vw)), calc(6 * var(--app-vh, 1vh))), 3rem);
+  // In rem, so it scales with the rest of the screen (the root font size follows the window's width), and never wider
+  // than lets the longest option ("Crear sala amistosa") fit on one line in the column (cqi); never taller than a
+  // short window allows
+  font-size: min(2.1rem, 5cqi, calc(6 * var(--app-vh, 1vh)));
 }
 
 /* Narrow screens held upright (a phone held sideways keeps the words, see below) */

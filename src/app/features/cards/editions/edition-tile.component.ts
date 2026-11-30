@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CoverFrame } from '@data/editions/edition.model';
 import { coverFrameStyle } from '@data/editions/edition-rules';
+import { FitWordsDirective } from '@ui/utilities/fit-words.directive';
 
 /**
  * An edition as a card-shaped tile, as in the shop: its cover behind (placed by its framing), its code, name and
@@ -9,6 +10,7 @@ import { coverFrameStyle } from '@data/editions/edition-rules';
  */
 @Component({
   selector: 'eras-edition-tile',
+  imports: [FitWordsDirective],
   host: { '[class.dimmed]': 'dimmed()' },
   template: `
     @if (image()) {
@@ -29,7 +31,7 @@ import { coverFrameStyle } from '@data/editions/edition-rules';
     }
     <span class="info">
       <span class="code">{{ code() }}</span>
-      <span class="title">{{ name() || code() }}</span>
+      <span class="title" erasFitWords>{{ name() || code() }}</span>
       @if (detail()) {
         <span class="detail">{{ detail() }}</span>
       }
@@ -88,6 +90,7 @@ import { coverFrameStyle } from '@data/editions/edition-rules';
     }
     .info {
       position: relative;
+      container-type: inline-size;
       z-index: 1;
       display: flex;
       flex-direction: column;
@@ -103,12 +106,14 @@ import { coverFrameStyle } from '@data/editions/edition-rules';
     }
     .title {
       font-family: var(--font-family-display);
-      font-size: var(--font-size-md);
+      /* Sized from the tile's width (cqi); it breaks between words only, never inside one, and a word still too wide
+         makes it a bit smaller (erasFitWords) */
+      font-size: calc(min(var(--font-size-md), 9cqi) * var(--fit-words, 1));
       line-height: 1.15;
       letter-spacing: 0.03em;
       text-transform: uppercase;
-      hyphens: auto;
-      overflow-wrap: break-word;
+      overflow-wrap: normal;
+      hyphens: manual;
     }
     .hidden-mark {
       position: absolute;

@@ -35,7 +35,7 @@
                 }
                 <span class="tile-info">
                   <span class="tile-code">{{ edition.editionId }}</span>
-                  <span class="tile-name">{{ edition.editionName || edition.editionId }}</span>
+                  <span class="tile-name" erasFitWords>{{ edition.editionName || edition.editionId }}</span>
                   <span class="tile-prices">
                     @for (product of products(edition); track product.kind) {
                       @if (product.kind === 'structure' && wallet.structures().has(edition.editionId)) {

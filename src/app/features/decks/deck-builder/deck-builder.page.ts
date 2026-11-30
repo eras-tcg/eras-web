@@ -3,12 +3,14 @@ import { ScreenLink } from '@core/navigation/screens';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { EditModeService } from '@core/auth/edit-mode.service';
@@ -61,8 +63,6 @@ import { CardThumbComponent } from '@ui/domain/card-thumb/card-thumb.component';
 import { AlertComponent } from '@ui/feedback/alert/alert.component';
 import { EmptyStateComponent } from '@ui/feedback/empty-state/empty-state.component';
 import { FormFieldComponent } from '@ui/forms/form-field/form-field.component';
-import { GridComponent } from '@ui/layout/grid/grid.component';
-import { FitWidthDirective } from '@ui/layout/fit-grid/fit-width.directive';
 import { StackComponent } from '@ui/layout/stack/stack.component';
 import { PageComponent } from '@ui/layout/page/page.component';
 import { WorkbenchComponent } from '@ui/layout/workbench/workbench.component';
@@ -112,13 +112,16 @@ const DRAG_TYPE = 'application/x-eras-card';
  * only decks whose every copy is in their collection: the cards they lack show in grey (in the search, and the deck's
  * copies beyond what they own), and the card on the left can be broken or crafted.
  */
+/** What a tap may hit without closing the selected card's drawer: the drawer, a card (it shows that one), a
+ * dialog. */
+const DRAWER_KEEPERS = '[pane-start], eras-card-thumb, .entry, eras-modal, [role="dialog"], .cdk-overlay-container';
+
 @Component({
   selector: 'eras-deck-builder-page',
   imports: [
     PageComponent,
     WorkbenchComponent,
     StackComponent,
-    GridComponent,
     CardThumbComponent,
     CardDetailComponent,
     DeckMetricsComponent,
@@ -130,7 +133,6 @@ const DRAG_TYPE = 'application/x-eras-card';
     IconComponent,
     SpinnerComponent,
     InViewDirective,
-    FitWidthDirective,
     CollectionPanelComponent,
     FragmentsBarComponent,
     ToggleGroupComponent,
@@ -140,7 +142,11 @@ const DRAG_TYPE = 'application/x-eras-card';
   templateUrl: './deck-builder.page.html',
   styleUrl: './deck-builder.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(window:beforeunload)': 'warnBeforeLeaving($event)' },
+  host: {
+    '(window:beforeunload)': 'warnBeforeLeaving($event)',
+    '(document:keydown.escape)': 'closeDrawer()',
+    '(document:pointerdown)': 'closeDrawerOutside($event)',
+  },
 })
 export class DeckBuilderPage {
   /** `?id=` deck to edit, `?copy=true` to start a copy of it (bound by the router). */
@@ -226,8 +232,6 @@ export class DeckBuilderPage {
   protected readonly shineOf = shineOf;
   /** The deck's cards in its order (by type, as the groups go), all together in one grid. */
   protected readonly entries = computed(() => this.draft.groups().flatMap((g) => g.entries));
-  /** A copy's width / height in the deck's list, its rarity tab above it counted (15 % of its width). */
-  protected readonly copyRatio = 1 / (88 / 63 + 0.15);
 
   // ── Messages ──────────────────────────────────────────────────────────
   protected readonly loadError = signal<string | null>(null);
@@ -327,7 +331,11 @@ export class DeckBuilderPage {
   protected readonly showMetrics = this.phoneLandscape
     ? signal(false)
     : persistedFlag('eras-deck-builder-metrics-open', true);
-  /** The search's quick filters unfolded (they fold only on phones in landscape, to leave room for the cards). */
+  /** A touch screen (no hover, no right click): the empty deck says how to add cards there. */
+  protected readonly touch = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
+  /** The selected card's pane: on a phone held upright it sits between the deck and the search, out of sight. */
+  private readonly detailPane = viewChild<ElementRef<HTMLElement>>('detailPane');
+  /** The search's quick filters unfolded (they fold on phones, to leave room for the cards). */
   protected readonly searchOptionsOpen = signal(false);
   protected readonly dragOver = signal(false);
 
@@ -394,6 +402,36 @@ export class DeckBuilderPage {
   protected select(card: CatalogCard | null, finish?: Finish | null): void {
     this.selected.set(card);
     this.selectedFinish.set(finish);
+  }
+
+  /** Where the selected card is a drawer over the deck (from a tablet up to 1366px, see eras-workbench). */
+  private drawerShown(): boolean {
+    return (
+      this.selected() !== null &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(min-width: 48rem) and (max-width: 85.37rem) and (min-height: 30.01rem)').matches
+    );
+  }
+
+  /** Esc closes the selected card's drawer (not while a dialog is open: Esc closes that one). */
+  protected closeDrawer(): void {
+    if (this.drawerShown() && !document.querySelector('.cdk-dialog-container')) this.select(null);
+  }
+
+  /** A tap outside the drawer closes it; on another card it shows that one instead, and a dialog opened from the
+   * drawer (the card enlarged, crafting) leaves it as it was. */
+  protected closeDrawerOutside(event: PointerEvent): void {
+    if (!this.drawerShown()) return;
+    const target = event.target as Element | null;
+    if (!target?.closest || target.closest(DRAWER_KEEPERS)) return;
+    this.select(null);
+  }
+
+  /** A card tapped in the search: on a phone held upright its detail (with −1 / +1) is brought into sight. */
+  protected pick(card: CatalogCard, finish?: Finish | null): void {
+    this.select(card, finish);
+    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 48rem) and (orientation: portrait)').matches) return;
+    setTimeout(() => this.detailPane()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
   protected add(card: CatalogCard): void {

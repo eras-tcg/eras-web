@@ -89,3 +89,13 @@
     margin-block-end: var(--space-3);
   }
 }
+
+// Phones held upright: the history link has its own line under the title (eras-page), smaller so its words fit the
+// screen (the repeated class outweighs the button's own floating style)
+@media (max-width: 30rem) {
+  .history-link.history-link.history-link {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-sm);
+    letter-spacing: 0.06em;
+  }
+}

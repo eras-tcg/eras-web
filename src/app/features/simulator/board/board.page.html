@@ -24,7 +24,7 @@
 
   <!-- Options: a sidebar on the right, only icons when collapsed (their name on hover) -->
   @if (inGame()) {
-  @if (prefs.sidebarExpanded() && !prefs.sidebarDynamic()) {
+  @if (hasSidebar() && prefs.sidebarExpanded() && !prefs.sidebarDynamic()) {
     <!-- Expanded by hand it lies over the table, like a modal: a click outside collapses it -->
     <button type="button" class="sidebar-backdrop" aria-label="Contraer el menú" (click)="prefs.toggleSidebar(); $event.stopPropagation()"></button>
   }
@@ -57,6 +57,7 @@
       }
     </eras-menu>
   </ng-template>
+  @if (hasSidebar()) {
   <aside
     class="sidebar"
     [class.open]="prefs.sidebarOpen()"
@@ -102,6 +103,7 @@
       <div erasSidebarItem icon="edit" notice>Sala de pruebas</div>
     }
   </aside>
+  }
   }
 
   @if (game.status() === 'WAITING') {

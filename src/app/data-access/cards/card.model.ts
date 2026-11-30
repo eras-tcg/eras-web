@@ -75,12 +75,16 @@ export interface CardMeta {
   /** Its illustration alone, served by the cards' API (`/api/cards/{id}/art`); null without one. */
   artKey?: string | null;
   artType?: string | null;
-  /** The finished card drawn by the editor (a cache), served by `/api/cards/{id}/render`; null until saved there. */
+  /** The finished card drawn by the editor (a cache): its key in R2; null until saved there. */
   renderKey?: string | null;
-  /** Where the card shines, drawn with its render (gloss on top, gold below): GET /api/cards/{id}/shine. */
+  /** Where the card shines, drawn with its render (gloss on top, gold below): its key in R2. */
   shineKey?: string | null;
-  /** Its creature cut out of the illustration (a PNG), shown big when it is summoned: GET /api/cards/{id}/creature. */
+  /** Its creature cut out of the illustration (a PNG), shown big when it is summoned: its key in R2. */
   creatureKey?: string | null;
+  /** The public addresses of those three (straight from R2, composed by the backend; read-only). */
+  renderUrl?: string | null;
+  shineUrl?: string | null;
+  creatureUrl?: string | null;
   /** In a structure deck (ST…): how many copies of this card the deck brings. */
   deckCopies?: number | null;
 }

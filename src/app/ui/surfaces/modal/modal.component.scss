@@ -97,3 +97,29 @@
 .footer:empty {
   display: none;
 }
+
+// Phones in landscape: little height, so a tighter frame (header, margins and fades) leaves it to the content
+@media (orientation: landscape) and (max-height: 30rem) {
+  :host {
+    --modal-fade: 1.25rem;
+
+    max-block-size: calc(100dvh - 2 * var(--space-2));
+  }
+
+  .header {
+    padding: calc(var(--space-3) + var(--space-3)) var(--space-4) var(--space-2);
+  }
+
+  .subtitle {
+    margin-block-start: var(--space-1);
+  }
+
+  .body {
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4) var(--modal-fade);
+  }
+
+  .footer {
+    padding: 0 var(--space-4) calc(var(--space-3) + var(--space-2));
+  }
+}

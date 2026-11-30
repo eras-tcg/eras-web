@@ -2,6 +2,18 @@ html {
   font-family: var(--font-family-base);
   font-size: 16px;
   line-height: var(--line-height-base);
+
+  // The site is drawn for 1920px and scales to the window: 1rem is 1/120 of its width (16px at 1920), so cards, panes,
+  // text and spaces keep their proportions on every screen. It stops at 1366px, where the small text reaches 10px;
+  // narrower, pages keep that size and change their composition instead (the deck builder's detail becomes a drawer).
+  // Phones keep 16px: held upright their layout is a single column, and in landscape (little height) they have their
+  // own sizes. The simulator's board, in a game, keeps its own sizes too
+  @media (min-width: 48rem) and (min-height: 30.01rem) {
+    &:not(:has(eras-board-page.in-game)) {
+      font-size: max(calc(1366px / 120), calc(100vw / 120));
+    }
+  }
+
   // No light-blue box over what is tapped on Android (the buttons show their own pressed and focus states)
   -webkit-tap-highlight-color: transparent;
 }

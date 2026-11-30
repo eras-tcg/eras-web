@@ -65,6 +65,7 @@ eras-icon[name='gem'] {
 
 .tile-info {
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -96,13 +97,14 @@ eras-icon[name='gem'] {
 
 .tile-name {
   font-family: var(--font-family-display);
-  font-size: var(--font-size-md);
+  // Sized from the tile's width (cqi); it breaks between words only, never inside one, and a word still too wide
+  // ("INTERDIMENSIONALES") makes it a bit smaller (erasFitWords)
+  font-size: calc(min(var(--font-size-md), 9cqi) * var(--fit-words, 1));
   line-height: 1.15;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  // A word wider than the tile ("COMPROMISO" in the display face) is hyphenated (lang="es") instead of cut off
-  hyphens: auto;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  hyphens: manual;
 }
 
 .tile-prices {
@@ -147,7 +149,7 @@ eras-icon[name='gem'] {
   .tile-name {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 0.72rem;
+    font-size: calc(min(0.72rem, 9cqi) * var(--fit-words, 1));
     letter-spacing: 0;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;

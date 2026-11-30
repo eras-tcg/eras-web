@@ -10,7 +10,9 @@ export interface CardView {
   size: number;
 }
 
-export const DEFAULT_VIEW: CardView = { sort: 'number', direction: 'asc', collapse: true, size: 200 };
+/** Size: the cards' width at 1920px (it scales with the interface); by default about a card's thumbnail (--card-thumb,
+ * 116px there), on the slider's steps. */
+export const DEFAULT_VIEW: CardView = { sort: 'number', direction: 'asc', collapse: true, size: 120 };
 
 export const SORT_OPTIONS: { value: CardSortKey; label: string }[] = [
   { value: 'number', label: 'Número' },

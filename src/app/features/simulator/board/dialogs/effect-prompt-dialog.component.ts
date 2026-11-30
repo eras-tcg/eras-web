@@ -151,6 +151,11 @@ export class EffectPromptDialogComponent {
     if (this.prompt.purpose === 'ORDER') return 'Encadenar';
     if (this.prompt.purpose === 'REPLACE') return this.chosen().size > 0 ? 'Usar en su lugar' : 'No evitarlo';
     if (this.prompt.purpose === 'OPTIONAL') return this.chosen().size > 0 ? 'Encadenar' : 'No encadenar más';
+    if (this.prompt.purpose === 'END_PHASE_CHOICE') {
+      // Forced (both passed): a delayed effect must be applied, there is no passing
+      if (this.chosen().size === 0) return this.prompt.min > 0 ? 'Aplicar el diferido' : 'Pasar';
+      return this.chosen().has('regular') ? 'Encadenar los efectos de fin de turno' : 'Aplicar el diferido';
+    }
     if (this.prompt.purpose === 'FORMATION_ENTRY') return this.chosen().size > 0 ? (this.prompt.chosenLabel ?? 'Confirmar') : 'Dejarla donde está';
     // A search: its rest is sent next (with nothing left to order, it goes with this answer)
     if (this.ordering && this.needsOrder()) return 'Continuar';

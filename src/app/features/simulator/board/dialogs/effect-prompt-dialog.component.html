@@ -6,6 +6,9 @@
      blocking…) say it in their title and buttons -->
 <eras-sheet [class.with-panel]="!!panel()" [size]="withSource ? 'xl' : 'lg'" [closable]="false" [fit]="fit()" [title]="prompt.title" [subtitle]="subtitle()">
   <div class="body" [class.fit]="fit()">
+  @if (prompt.delayed && !prompt.effects?.length) {
+    <span class="delayed-clock" title="Efecto diferido: el resto de un efecto anterior, al final del turno" aria-label="Efecto diferido"><eras-icon name="clock" /></span>
+  }
   @if (entry) {
     <!-- Enlace: the Línea frontal, its formations boxed; the entering creature is dragged to its place -->
     <eras-formation-entry [prompt]="prompt" [formations]="formations()" [disabled]="sending()" [choice]="entryChoice()" (choiceChange)="chooseEntry($event)" />
@@ -39,6 +42,10 @@
                 }
               }
             </span>
+            @if (e.delayed) {
+              <!-- A delayed effect: the rest of an earlier one, now at the end of the turn -->
+              <span class="delayed-clock" title="Efecto diferido: el resto de un efecto anterior, al final del turno" aria-label="Efecto diferido"><eras-icon name="clock" /></span>
+            }
           </button>
         </li>
       }

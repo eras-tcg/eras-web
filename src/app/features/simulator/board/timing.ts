@@ -66,6 +66,8 @@ const BASE = {
   /** A chain link joining or resolving shown big; the chain starting to resolve. */
   chainShow: 2100,
   chainResolution: 1500,
+  /** A delayed effect resolving: its card with a clock, on the right. */
+  delayedShow: 1600,
   /** The turn or the phase changing, shown big across the table. */
   phaseShow: 1700,
   /** The players face to face at the start. */
@@ -123,6 +125,7 @@ export function timingVars(factor = pace): Record<string, string> {
     '--sim-phase-show': ms('phaseShow'),
     '--sim-chain-show': ms('chainShow'),
     '--sim-chain-resolution': ms('chainResolution'),
+    '--sim-delayed': ms('delayedShow'),
     '--sim-match-start': ms('matchStart'),
     '--sim-hand-reveal': ms('handReveal'),
   };

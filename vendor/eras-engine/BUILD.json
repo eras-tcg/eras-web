@@ -1,8 +1,8 @@
 {
-  "commit": "aec416e76d90245126060be6866daf4da4891734",
+  "commit": "bd9a26a0a33d60214b99863757837f923095f294",
   "dirty": false,
-  "subject": "Merge chore/quitar-celeridad en feat/iniciador-mulligan",
-  "copiedAt": "2026-11-29T20:45:13.029Z",
+  "subject": "feat(cards): «Una vez por turno: …» en los textos de 15 efectos de fin de turno",
+  "copiedAt": "2026-11-30T15:42:15.898Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

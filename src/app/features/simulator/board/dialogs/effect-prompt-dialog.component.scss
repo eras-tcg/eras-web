@@ -200,3 +200,22 @@ eras-sheet.with-panel {
     --game-card-width: min(4.5rem, calc((100cqh - 1.4rem) * 63 / 88));
   }
 }
+
+/* A delayed effect (the rest of an earlier one, at the end of the turn): a clock at the bottom-right corner */
+.body { position: relative; }
+.offered-effect { position: relative; }
+.delayed-clock {
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--color-warning);
+  color: #1a1206;
+  box-shadow: 0 0 0 2px var(--color-surface), 0 2px 6px rgb(0 0 0 / 35%);
+  pointer-events: none;
+}

@@ -341,6 +341,8 @@ export interface PendingEffect {
   inheritedFromImage?: string | null;
   /** Set while it resolves. */
   resolutionId?: string | null;
+  /** A delayed effect: the rest of an earlier one, at the end of the turn ("al final del turno: …"). Shown with a clock. */
+  delayed?: boolean;
 }
 
 export interface Combat {
@@ -371,6 +373,11 @@ export type PromptPurpose =
   | 'ORDER'
   | 'OPTIONAL'
   | 'PRIORITY'
+  /**
+   * The end phase with delayed effects pending: apply one of yours (effects: each with `delayed`), chain the regular
+   * end-of-turn effects (the offered effect with effectId "regular"), or pass (min 0) until both pass.
+   */
+  | 'END_PHASE_CHOICE'
   /** A card about to leave the field: replace it ("en su lugar", Protección), and the hand card that pays it. */
   | 'REPLACE'
   | 'REPLACE_HAND'
@@ -438,6 +445,8 @@ export interface EffectPrompt {
   distinctLevels?: boolean;
   /** Exactly `max` cards or none ("puedes enviar 5 de tus tributos…"). */
   exactOrNone?: boolean;
+  /** A choice of a delayed effect (the rest of an earlier one, at the end of the turn): shown with a clock. */
+  delayed?: boolean;
   /**
    * "envíalas al tope o al fondo de tu mazo": order the cards and send them in one answer; choosing a card (any valid one)
    * sends them to the top, none to the bottom, and the order is that of every card.
@@ -456,6 +465,8 @@ export interface OfferedEffect {
   /** An inherited effect: the Recurso that gives it. */
   inheritedFromName?: string | null;
   inheritedFromImage?: string | null;
+  /** A delayed effect (the rest of an earlier one, at the end of the turn): shown with a clock. */
+  delayed?: boolean;
 }
 
 /** GET /api/simulator/rooms/{id} */

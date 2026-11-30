@@ -15,7 +15,7 @@ import { DecksStore } from '@data/decks/decks.store';
 import { loadStarterDecks } from '@data/simulator/starter-decks';
 import { DeckBoxTileComponent } from '@features/decks/deckbox-tile.component';
 import { GameStore } from '@data/simulator/game.store';
-import { BotLevel, CardSlot, PlayerState } from '@data/simulator/simulator.model';
+import { BotLevel, PlayerState } from '@data/simulator/simulator.model';
 import { DeckCoverComponent } from '@ui/domain/deck-cover/deck-cover.component';
 import { GameCardComponent } from '@ui/domain/game-card/game-card.component';
 import { EmptyStateComponent } from '@ui/feedback/empty-state/empty-state.component';
@@ -198,12 +198,6 @@ export class PreRoomComponent {
     this.pickingBot.set(false);
   }
 
-  /** The Iniciadores of my deck, one per card. */
-  protected readonly myStarters = computed(() => {
-    const seen = new Set<string>();
-    return (this.mine()?.deck ?? []).filter((c) => c.starter && !seen.has(c.cardId) && !!seen.add(c.cardId));
-  });
-
   protected readonly firstChoice = computed(() => this.game.state()?.firstChoice ?? 'random');
   protected readonly firstOptions = computed(() => [
     ...this.seats().filter((p): p is PlayerState => !!p).map((p) => ({ id: p.userId, label: !this.game.editorRoom() && p.userId === this.me() ? 'Yo' : p.username })),
@@ -310,9 +304,12 @@ export class PreRoomComponent {
       .catch(() => this.starterNames.set(new Set(['ST5', 'ST6', 'ST7', 'ST8'])));
   }
 
-  /** The starter chosen by a player, from their deck list (of the rival's, the server sends only that card). */
-  protected starterOf(p: PlayerState): CardSlot | null {
-    return p.starterCardId ? (p.originalDeck.find((c) => c.cardId === p.starterCardId) ?? null) : null;
+  /**
+   * A seat's deck cover: the card its owner chose for the deck; without one, of my own deck its first card (the rival's
+   * deck list is not sent).
+   */
+  protected coverOf(p: PlayerState): string | null {
+    return p.deckImage ?? p.originalDeck.find((c) => !!c.imageUrl)?.imageUrl ?? null;
   }
 
   /**

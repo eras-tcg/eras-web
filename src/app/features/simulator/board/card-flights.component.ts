@@ -181,6 +181,8 @@ export class CardFlightsComponent {
       p.hand.filter((c) => !replaced(c)).forEach((c) => settled.add(c.instanceId));
       p.lifeStack.forEach((c) => settled.add(c.instanceId));
     }
+    // The starters set aside join the hands once both kept theirs: they just appear there
+    for (const p of Object.values(this.previous?.players ?? {})) if (p.starterAside) settled.add(p.starterAside.instanceId);
     return settled;
   }
 

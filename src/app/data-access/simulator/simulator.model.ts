@@ -98,6 +98,8 @@ export interface PlayerState {
   connected: boolean;
   /** Pre-room: the deck's name, the starter chosen (a card id of the deck) and whether they confirmed. */
   deckName?: string | null;
+  /** Pre-room: the deck's cover (the card its owner chose for it), shown on their seat; missing for none. */
+  deckImage?: string | null;
   starterCardId?: string | null;
   ready?: boolean;
   deckId: string | null;
@@ -114,6 +116,8 @@ export interface PlayerState {
   tributeZone: CardSlot[];
   discardPile: CardSlot[];
   field: CardSlot[];
+  /** The starter set aside and revealed during the mulligan, off the table (both see it); missing otherwise. */
+  starterAside?: CardSlot | null;
   /** Enlace: their formations, each the instance ids of its members (missing when there are none). */
   formations?: string[][];
 }

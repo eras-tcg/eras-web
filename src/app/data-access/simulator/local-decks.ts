@@ -39,7 +39,7 @@ function metaIndex(meta: readonly CardMeta[]): Map<string, CardMeta> {
  * their count). A card with no drive card or no metadata gets a bare metadata (its name only, if any): the server
  * seats it too, with no type, strength or effects.
  */
-export function userDeckSpec(deck: Pick<Deck, 'deckName' | 'cards'>, images: readonly DriveCard[], meta: readonly CardMeta[]): LocalDeckSpec {
+export function userDeckSpec(deck: Pick<Deck, 'deckName' | 'cards' | 'deckImage'>, images: readonly DriveCard[], meta: readonly CardMeta[]): LocalDeckSpec {
   const byId = new Map(images.map((d) => [d.id, d]));
   const index = metaIndex(meta);
   const cards: LocalDeckCard[] = [];
@@ -60,7 +60,8 @@ export function userDeckSpec(deck: Pick<Deck, 'deckName' | 'cards'>, images: rea
       imageUrl: drive ? value(drive.image_url) : null,
     });
   }
-  return { deckName: deck.deckName, cards };
+  // Its cover (the card its owner chose), shown on the seat in the pre-room
+  return deck.deckImage ? { deckName: deck.deckName, deckImage: deck.deckImage, cards } : { deckName: deck.deckName, cards };
 }
 
 /**

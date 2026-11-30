@@ -214,8 +214,7 @@
           } @else {
             <!-- Every copy by itself, all types together in the deck's order: each with its finish (the player's finest
                  first), in grey when lacking; its buttons sit over it (− bottom left, + bottom right, cover top left).
-                 Sized so that the whole deck fits in its pane without scrolling (erasFitWidth), at most about as big
-                 as a search thumbnail; a deck too big for that scrolls in its list rather than shrinking past legible -->
+                 Each a thumbnail, as big as the search's, whatever the count; the list scrolls -->
             <div class="copies">
               @for (entry of entries(); track entry.card.id) {
                 @for (copy of copies(entry); track $index) {

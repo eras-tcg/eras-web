@@ -5,7 +5,7 @@ import { CardsStore } from '@data/cards/cards.store';
 import { entriesFromIds, groupByType, totalCards } from '@data/decks/deck-rules';
 import { CardThumbComponent } from '@ui/domain/card-thumb/card-thumb.component';
 import { EmptyStateComponent } from '@ui/feedback/empty-state/empty-state.component';
-import { FitWidthDirective } from '@ui/layout/fit-grid/fit-width.directive';
+import { GridComponent } from '@ui/layout/grid/grid.component';
 import { PageComponent } from '@ui/layout/page/page.component';
 import { SpinnerComponent } from '@ui/primitives/spinner/spinner.component';
 import { ModalService } from '@ui/surfaces/modal/modal.service';
@@ -19,9 +19,9 @@ import { RivalDeckState } from './rival-deck-link';
  */
 @Component({
   selector: 'eras-rival-deck-page',
-  imports: [PageComponent, CardThumbComponent, EmptyStateComponent, SpinnerComponent, FitWidthDirective],
+  imports: [PageComponent, CardThumbComponent, EmptyStateComponent, SpinnerComponent, GridComponent],
   template: `
-    <eras-page [title]="'Mazo de ' + (deck?.rival ?? 'tu rival')" width="wide" fill>
+    <eras-page [title]="'Mazo de ' + (deck?.rival ?? 'tu rival')" width="wide">
       @if (deck) {
         <p class="sub">{{ deck.deckName ?? 'Mazo' }} · {{ total() }} cartas</p>
       }
@@ -30,14 +30,12 @@ import { RivalDeckState } from './rival-deck-link';
       } @else if (copies().length === 0) {
         <eras-empty-state title="Este mazo no tiene cartas" />
       } @else {
-        <!-- Every copy on its own, side by side (creatures, then structures and utilities), the whole deck in sight -->
-        <div class="fit" [erasFitWidth]="copies().length" [fitGap]="8">
-          <div class="copies">
-            @for (card of copies(); track $index) {
-              <eras-card-thumb [name]="card.name ?? ''" [imageUrl]="imageUrl(card)" (selected)="openCard(card.id)" />
-            }
-          </div>
-        </div>
+        <!-- Every copy on its own, side by side (creatures, then structures and utilities), each a card's thumbnail -->
+        <eras-grid minColumn="var(--card-thumb)" fixed [gap]="2">
+          @for (card of copies(); track $index) {
+            <eras-card-thumb [name]="card.name ?? ''" [imageUrl]="imageUrl(card)" (selected)="openCard(card.id)" />
+          }
+        </eras-grid>
       }
     </eras-page>
   `,
@@ -46,19 +44,6 @@ import { RivalDeckState } from './rival-deck-link';
       margin: 0;
       color: var(--color-text-muted);
       font-size: var(--font-size-sm);
-    }
-    .fit {
-      flex: 1;
-      min-block-size: 0;
-      /* Scrolls by itself, its width never changed by a scrollbar (see erasFitWidth) */
-      overflow-y: auto;
-      scrollbar-gutter: stable;
-    }
-    .copies {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, var(--fit-width, 9rem));
-      justify-content: center;
-      gap: var(--space-2);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

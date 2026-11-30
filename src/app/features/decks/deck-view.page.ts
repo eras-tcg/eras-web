@@ -15,7 +15,7 @@ import { EditionsStore } from '@data/editions/editions.store';
 import { CardThumbComponent } from '@ui/domain/card-thumb/card-thumb.component';
 import { AlertComponent } from '@ui/feedback/alert/alert.component';
 import { EmptyStateComponent } from '@ui/feedback/empty-state/empty-state.component';
-import { FitWidthDirective } from '@ui/layout/fit-grid/fit-width.directive';
+import { GridComponent } from '@ui/layout/grid/grid.component';
 import { PageComponent } from '@ui/layout/page/page.component';
 import { ButtonComponent } from '@ui/primitives/button/button.component';
 import { IconComponent } from '@ui/primitives/icon/icon.component';
@@ -38,7 +38,7 @@ import { ProxyPrintDialogComponent, ProxyPrintDialogData } from './proxy-print-d
   imports: [
     RouterLink,
     PageComponent,
-    FitWidthDirective,
+    GridComponent,
     CardThumbComponent,
     AlertComponent,
     EmptyStateComponent,
@@ -71,19 +71,6 @@ import { ProxyPrintDialogComponent, ProxyPrintDialogData } from './proxy-print-d
     }
     .in-box:hover { color: var(--color-text); }
     .in-box .dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; }
-    .fit {
-      flex: 1;
-      min-block-size: 0;
-      /* Scrolls by itself, its width never changed by a scrollbar (see erasFitWidth) */
-      overflow-y: auto;
-      scrollbar-gutter: stable;
-    }
-    .copies {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, var(--fit-width, 9rem));
-      justify-content: center;
-      gap: var(--space-2);
-    }
     .body {
       display: flex;
       flex: 1;

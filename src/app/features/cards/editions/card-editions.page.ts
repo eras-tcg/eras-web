@@ -275,7 +275,7 @@ interface EditionForm {
         </p>
         @for (g of groups(); track g.color) {
           <eras-section-header [title]="colorLabels[g.color] || g.color" />
-          <eras-grid minColumn="9rem" [gap]="3">
+          <eras-grid minColumn="var(--card-thumb)" fixed [gap]="3">
             <!-- By slot and card: a slot whose card changed (a move) is drawn anew, its menus pointing to the new card -->
             @for (s of g.slots; track s.code + '|' + (s.meta?.id ?? '')) {
               @if (s.meta) {

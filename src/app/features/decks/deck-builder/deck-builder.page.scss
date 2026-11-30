@@ -3,7 +3,7 @@
 // and the selected card's picture is two thumbnails wide. The side panes are sized from those cards (plus their
 // padding and room for a scrollbar), the deck takes the rest
 .builder {
-  --thumb: 7.25rem;
+  --thumb: var(--card-thumb);
   --bench-start: calc(2 * var(--thumb) + 2 * var(--space-4) + 1rem);
   --bench-end: calc(3 * var(--thumb) + 2 * var(--space-2) + 2 * var(--space-4) + 1rem);
   --bench-columns: var(--bench-start) minmax(0, 1fr) var(--bench-end);
@@ -215,9 +215,7 @@ eras-card-thumb {
   overscroll-behavior: none;
 }
 
-// The deck's list takes the room left in the column; its copies are as big as lets all of them fit (--fit-width). It
-// scrolls by itself, and a scrollbar never changes its width: otherwise the copies' size and the scrollbar feed each
-// other and the list jumps (see erasFitWidth)
+// The deck's list takes the room left in the column and scrolls by itself (its copies are thumbnails, see .copies)
 .deck-list {
   flex: 1;
   min-block-size: 0;
@@ -361,7 +359,7 @@ eras-card-thumb {
 }
 
 // Phones in landscape (after the narrow rules, which it overrides): one screen high again, the three panes side by
-// side (see eras-workbench), smaller cards so more fit, and the search's quick filters folded behind "Opciones"
+// side (see eras-workbench), smaller cards so more fit
 @media (orientation: landscape) and (max-height: 30rem) {
   .builder.builder {
     --search-column: 4rem;

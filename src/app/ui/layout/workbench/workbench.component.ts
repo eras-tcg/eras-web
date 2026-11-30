@@ -4,6 +4,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
  * Three working panes: [pane-start] | main | [pane-end]. Each pane scrolls on its own on wide
  * screens; on medium screens the start pane moves below; on narrow ones they stack (main, start, end), and a
  * start pane whose content is marked `data-idle` (nothing selected) is left out.
+ *
+ * A page that scales as a whole (class "scaled") sizes the side panes (--bench-start, --bench-end, --bench-columns)
+ * and keeps the three side by side; under 1366px the start pane becomes a drawer over the main one.
  */
 @Component({
   selector: 'eras-workbench',
@@ -15,7 +18,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styles: `
     :host {
       display: grid;
-      grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr) minmax(18rem, 26rem);
+      grid-template-columns: var(--bench-columns, minmax(16rem, 20rem) minmax(0, 1fr) minmax(18rem, 26rem));
       grid-template-areas: 'start main end';
       gap: var(--space-4);
       block-size: calc(100dvh - 8rem);
@@ -34,15 +37,39 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     .start { grid-area: start; }
     .main { grid-area: main; }
     .end { grid-area: end; }
+    /* A page that scales as a whole (class "scaled") sets its own columns (--bench-columns) and keeps three panes
+       down to a tablet */
     @media (max-width: 75rem) {
-      :host {
+      :host(:not(.scaled)) {
         grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
         grid-template-areas: 'main end' 'start end';
         grid-template-rows: minmax(0, 1fr) auto;
       }
-      .start { max-block-size: 24rem; }
+      :host(:not(.scaled)) .start { max-block-size: 24rem; }
     }
-    @media (max-width: 48rem) {
+    /* A scaled page under 1366px (where it stops scaling): the start pane (a selected item's detail) is a drawer over
+       the main one, shown while something is selected, so the main pane and the end one keep their room. It opens on
+       the main pane's far side, beside the end pane: the main pane fills from its start, so it covers the least */
+    @media (min-width: 48rem) and (max-width: 85.37rem) and (min-height: 30.01rem) {
+      :host(.scaled) {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr) var(--bench-end, 26rem);
+        grid-template-areas: 'main end';
+      }
+      /* Its own layer, so nothing inside it (a card's rarity tab, its buttons) shows through the drawer */
+      :host(.scaled) .main { isolation: isolate; }
+      :host(.scaled) .start {
+        position: absolute;
+        z-index: 3;
+        inset-block: 0;
+        inset-inline-end: calc(var(--bench-end, 26rem) + var(--space-4));
+        inline-size: var(--bench-start, 20rem);
+        background: var(--color-surface);
+        box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.5);
+      }
+      :host(.scaled) .start:has(> [data-idle]) { display: none; }
+    }
+    @media (max-width: 47.99rem) {
       :host {
         display: flex;
         flex-direction: column;

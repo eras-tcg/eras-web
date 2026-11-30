@@ -54,8 +54,8 @@ import { AppToolsComponent } from './app-tools.component';
     .tools {
       flex-shrink: 0;
     }
-    // Phones held upright: the title does not fit beside the quick buttons, so it takes the first line with "back"
-    // and the page's actions and the quick buttons go below it, as on the hub screens (eras-page sets the order)
+    // Phones held upright: "back", the title and the quick buttons on the first line (the title takes the room left);
+    // the page's actions go below (eras-page sets the order)
     @media (max-width: 47.99rem) and (orientation: portrait) {
       :host {
         flex-wrap: wrap;
@@ -67,6 +67,13 @@ import { AppToolsComponent } from './app-tools.component';
       .tools {
         order: 2;
         margin-inline-start: auto;
+      }
+    }
+    // The deck builder on a tablet (it keeps its top row on one line): the title takes two lines instead of pushing
+    // the page's actions (the fragments) to a row of their own
+    @media (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 30.01rem) {
+      :host-context(eras-page.builder) .middle {
+        flex-wrap: nowrap;
       }
     }
     // Phones in landscape: one thin row ("back", title and page actions on a single line, centered)

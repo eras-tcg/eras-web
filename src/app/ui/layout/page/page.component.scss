@@ -64,13 +64,15 @@
   // The accent bar on the title itself, as on the hub screens: the same size, and it travels with the title
   padding-inline-start: var(--space-3);
   border-inline-start: 4px solid var(--color-hub-accent);
-  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  // A word wider than the room makes the title smaller (erasFitWords) instead of breaking inside it
+  font-size: calc(clamp(1.5rem, 2.4vw, 2.1rem) * var(--fit-words, 1));
   font-weight: var(--font-weight-regular);
   line-height: 1.05;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  // A long name takes more lines instead of pushing the buttons around
-  overflow-wrap: anywhere;
+  // A long name takes more lines instead of pushing the buttons around, breaking between words only
+  overflow-wrap: normal;
+  min-inline-size: 0;
   view-transition-name: screen-title;
 }
 
@@ -110,20 +112,27 @@
 // Phones: a smaller title, so long names fit beside the back button and the quick buttons
 @media (max-width: 40rem) {
   .title {
-    font-size: 1.25rem;
+    font-size: calc(1.25rem * var(--fit-words, 1));
     letter-spacing: 0.03em;
   }
 }
 
-// Phones held upright: the title has the first line to itself beside "back" (see eras-screen-bar); the page's actions
-// follow on the next line, before the quick buttons, and never go wider than the screen
+// Phones held upright: one top row, "back", the title and the quick buttons (see eras-screen-bar); the title takes the
+// room left, on more lines or smaller (erasFitWords) if it must. The page's actions follow on the next line, never
+// wider than the screen
 @media (max-width: 47.99rem) and (orientation: portrait) {
   .heading {
-    flex: 1 1 calc(100% - 3.25rem);
+    flex: 1 1 0;
+  }
+
+  .title {
+    font-size: calc(1.05rem * var(--fit-words, 1));
+    letter-spacing: 0.02em;
   }
 
   .actions {
-    order: 1;
+    order: 3;
+    flex-basis: 100%;
     min-inline-size: 0;
     max-inline-size: 100%;
     margin-inline-start: 0;

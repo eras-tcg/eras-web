@@ -48,7 +48,7 @@
         @if (displayed().length === 0) {
           <eras-empty-state [title]="filtersActive() ? 'Ninguna carta coincide con los filtros' : 'No hay cartas'" />
         } @else {
-          <eras-grid [minColumn]="view().size + 'px'" [gap]="3">
+          <eras-grid [minColumn]="view().size / 16 + 'rem'" fixed [gap]="3">
             @for (card of visible(); track card.id) {
               @let finish = showCollection() ? owned(card) : undefined;
               @let alt = showCollection() ? ownedAlt(card) : null;

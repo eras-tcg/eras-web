@@ -25,7 +25,7 @@ import { openCardDetailDialog } from '../cards/card-detail-dialog/card-detail-di
         <eras-empty-state title="Esta edición todavía no tiene cartas con rareza" />
       } @else {
         <!-- One card after another, rarest first -->
-        <eras-grid minColumn="min(8rem, 26vw)" [gap]="3">
+        <eras-grid minColumn="var(--card-thumb)" fixed [gap]="3">
           @for (card of cards(); track card.id) {
             <eras-card-thumb [name]="card.name ?? ''" [imageUrl]="imageUrl(card)" (selected)="open(card)" />
           }

@@ -1,8 +1,8 @@
 {
-  "commit": "a39289685b2c65a88779ba0265daf7f9b3d8ff3d",
+  "commit": "e26cef756562ccb32067b0fca1596d0279d9026e",
   "dirty": false,
-  "subject": "feat(engine): Antorcha Legionaria «una vez por turno» entre copias",
-  "copiedAt": "2026-11-29T23:21:33.945Z",
+  "subject": "fix(engine): la condición «si…» de los efectos de fin de turno se revisa al resolver",
+  "copiedAt": "2026-11-30T01:33:45.544Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

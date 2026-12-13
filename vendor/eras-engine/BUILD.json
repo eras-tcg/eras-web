@@ -1,8 +1,8 @@
 {
-  "commit": "bd9a26a0a33d60214b99863757837f923095f294",
+  "commit": "82c7000d033cfeb88b1786945f2c4bea4f1cfd1c",
   "dirty": false,
-  "subject": "feat(cards): «Una vez por turno: …» en los textos de 15 efectos de fin de turno",
-  "copiedAt": "2026-11-30T15:42:15.898Z",
+  "subject": "feat(engine): cartas vegetación de E2, pago único de modificadores",
+  "copiedAt": "2026-12-13T19:36:04.152Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

@@ -1,8 +1,8 @@
 {
-  "commit": "1824b275bf198bf25c638e8ee33e9b4b00993ac9",
+  "commit": "10834cd332bc18946ad209cf66c03a9dee346dfd",
   "dirty": false,
   "subject": "fix(simulador): el pago «agotar 1 carta» muestra las cartas del campo",
-  "copiedAt": "2026-12-14T18:04:20.595Z",
+  "copiedAt": "2026-12-14T19:36:34.173Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

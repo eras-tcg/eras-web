@@ -1,8 +1,8 @@
 {
-  "commit": "82c7000d033cfeb88b1786945f2c4bea4f1cfd1c",
+  "commit": "1824b275bf198bf25c638e8ee33e9b4b00993ac9",
   "dirty": false,
-  "subject": "feat(engine): cartas vegetación de E2, pago único de modificadores",
-  "copiedAt": "2026-12-13T19:36:04.152Z",
+  "subject": "fix(simulador): el pago «agotar 1 carta» muestra las cartas del campo",
+  "copiedAt": "2026-12-14T18:04:20.595Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

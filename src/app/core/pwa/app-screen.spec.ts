@@ -53,6 +53,23 @@ describe('nextLayoutBox', () => {
     expect(nextLayoutBox({ width: 844, height: 390 }, { width: 390, height: 844 }, touch)).toEqual({ width: 390, height: 844 });
   });
 
+  it('turning the phone, the new width with the old height for an instant does not stay: never larger than the screen', () => {
+    // Opened upright (as the app is installed since 2.25.1) and turned by the landscape lock; the screen says either way
+    for (const screen of [{ width: 393, height: 873 }, { width: 873, height: 393 }]) {
+      const phone = { touch: true, screen };
+      let box = nextLayoutBox(null, { width: 393, height: 825 }, phone);
+      expect(box).toEqual({ width: 393, height: 825 });
+      box = nextLayoutBox(box, { width: 873, height: 825 }, phone);
+      box = nextLayoutBox(box, { width: 873, height: 345 }, phone);
+      expect(box).toEqual({ width: 873, height: 393 });
+      // The bars hidden and shown again: the full height stays
+      box = nextLayoutBox(box, { width: 873, height: 393 }, phone);
+      expect(nextLayoutBox(box, { width: 825, height: 345 }, phone)).toEqual({ width: 873, height: 393 });
+      // And back upright
+      expect(nextLayoutBox(box, { width: 393, height: 825 }, phone)).toEqual({ width: 393, height: 825 });
+    }
+  });
+
   it('a desktop window follows its size', () => {
     expect(nextLayoutBox({ width: 1200, height: 800 }, { width: 1200, height: 600 }, { touch: false })).toEqual({ width: 1200, height: 600 });
   });

@@ -6,6 +6,8 @@ import { NativeApp } from '@core/native/native-app';
 import { AppFullscreen } from '@core/pwa/app-fullscreen';
 import { AppScreen } from '@core/pwa/app-screen';
 import { ConnectionService } from '@core/server/connection.service';
+import { GameServerService } from '@core/server/game-server.service';
+import { GameStartingComponent } from '@core/server/game-starting.component';
 import { ServerWarmupService } from '@core/server/server-warmup.service';
 import { WarmupScreenComponent } from '@core/server/warmup-screen.component';
 import { CardBackService } from '@core/theme/card-back.service';
@@ -13,7 +15,7 @@ import { ThemeService } from '@core/theme/theme.service';
 
 @Component({
   selector: 'eras-root',
-  imports: [RouterOutlet, WarmupScreenComponent, RotateOverlayComponent],
+  imports: [RouterOutlet, WarmupScreenComponent, GameStartingComponent, RotateOverlayComponent],
   // The browser with a backend that sleeps (AWS): nothing loads until it is up (unless there is no connection: then
   // what works offline). The installed app is local-first: it always shows the site, and the warm-up only while it
   // connects (over the site, which stays as it was)
@@ -24,6 +26,9 @@ import { ThemeService } from '@core/theme/theme.service';
     }
     @if (connection.warmupShown()) {
       <eras-warmup-screen class="over" />
+    }
+    @if (gameServer.shown()) {
+      <eras-game-starting />
     }
     @if (connection.notice(); as notice) {
       <p class="notice" role="status">{{ notice }}</p>
@@ -61,6 +66,7 @@ export class App {
   protected readonly cardBack = inject(CardBackService);
   protected readonly warmup = inject(ServerWarmupService);
   protected readonly connection = inject(ConnectionService);
+  protected readonly gameServer = inject(GameServerService);
   protected readonly screen = inject(AppScreen);
   /** The player's preferences kept with their account (read on signing in, saved as they change). */
   private readonly preferences = inject(PreferenceSync);

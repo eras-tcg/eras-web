@@ -140,9 +140,9 @@
   }
 }
 
-@media (orientation: portrait) and (min-width: 48rem) and (max-width: 64rem) {
+@media (orientation: portrait) and (min-width: 30rem) and (max-width: 64rem), (min-width: 30rem) and (max-width: 47.99rem) and (min-height: 30.01rem) {
   :host {
-    --hand-card: 5rem;
+    --hand-card: clamp(3.25rem, 10.4vw, 5rem);
   }
 
   :host-context(.arcane) .mode-toggle.mode-toggle b {

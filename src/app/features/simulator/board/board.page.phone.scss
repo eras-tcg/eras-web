@@ -3,7 +3,7 @@
   display: none;
 }
 
-@media (orientation: portrait) and (max-width: 47.99rem) {
+@media (orientation: portrait) and (max-width: 29.99rem) {
   .rotate-hint {
     position: fixed;
     inset: 0;
@@ -103,11 +103,11 @@
   box-shadow: 0 0 6px var(--color-success);
 }
 
-// Tablets upright: narrower side columns and strip ends, so the field keeps its room
-@media (orientation: portrait) and (min-width: 48rem) and (max-width: 64rem) {
+// Upright or narrow (a tablet, a small window): narrower side columns and strip ends, so the field keeps its room
+@media (orientation: portrait) and (min-width: 30rem) and (max-width: 64rem), (min-width: 30rem) and (max-width: 47.99rem) and (min-height: 30.01rem) {
   :host {
-    --side: 10rem;
-    --strip-side: 10rem;
+    --side: clamp(6rem, 21vw, 10rem);
+    --strip-side: clamp(7rem, 21vw, 10rem);
   }
 
   .strip,

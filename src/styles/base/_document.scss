@@ -179,7 +179,7 @@ body.eras-hub {
 
 // A phone held upright in a game: the table asks to turn it, and its choices and dialogs wait hidden (they are in
 // the top layer, over any z-index) until it is turned
-@media (orientation: portrait) and (max-width: 47.99rem) {
+@media (orientation: portrait) and (max-width: 29.99rem) {
   body.eras-in-game .cdk-overlay-container,
   body.eras-in-game .cdk-overlay-popover {
     display: none !important;

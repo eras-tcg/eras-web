@@ -148,7 +148,7 @@ import { mulliganStarters } from './mulligan-starters';
     .mulligan .cards { flex-wrap: nowrap; }
     .mulligan .pick { --game-card-width: min(7rem, calc((100vw - 8rem) / 5)); }
     /* Six cards in the hand row: the five to choose and the starter */
-    .mulligan:has(.starter) .pick, .starter { --game-card-width: min(6.4rem, calc((100vw - 9rem) / 6)); }
+    .mulligan:has(.starter) .pick, .starter { --game-card-width: min(6.4rem, calc((100vw - 14rem) / 6)); }
     /* Your starter, already in the hand: framed, with its tag under it where the others say "Al fondo" */
     .starter-frame {
       display: grid; justify-items: center; gap: var(--space-1);

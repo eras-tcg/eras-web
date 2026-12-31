@@ -154,7 +154,7 @@
 // "Mesa en perspectiva": the plane leans back on its bottom edge, as seen from your seat. The eye is --depth table
 // heights away; the plane is as much taller than the table as the leaning takes away, so its far edge still reaches
 // the top. Phones keep the flat table (it scrolls there and has no room to lose)
-@media (min-width: 48rem) {
+@media (min-width: 30rem) {
   // --tilt comes from the slider (up to 24deg)
   .table.tilted {
     --depth: 2.2;

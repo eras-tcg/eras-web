@@ -8,7 +8,8 @@
 //
 // eras-web's own build never runs this: it uses what is committed in vendor/eras-engine.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,11 +49,21 @@ const build = { commit, dirty, subject, copiedAt: new Date().toISOString(), file
 writeFileSync(join(vendor, 'BUILD.json'), JSON.stringify(build, null, 2) + '\n');
 
 const id = commit ? commit.slice(0, 12) + (dirty ? '-dirty' : '') : build.copiedAt.replace(/\D/g, '').slice(0, 14);
+/** What published cards are compared with (src/app/data-access/simulator/published-cards.ts). */
+const engine = JSON.parse(readFileSync(join(vendor, 'engine-info.json'), 'utf8')).engine;
+const cardsId = createHash('sha256').update(readFileSync(join(vendor, 'card-bundle.json'), 'utf8').trimEnd()).digest('hex').slice(0, 16);
+// The commit's time, as the server's image numbers its own cards; 0 (a build with changes) never takes published ones
+const cardsNumber = commit && !dirty ? Number(git('log', '-1', '--format=%ct')) : 0;
 writeFileSync(
   join(root, 'src/app/data-access/simulator/engine-build.ts'),
   `// Written by \`npm run engine:update\` (scripts/engine-update.mjs): do not edit.\n` +
     `/** The vendored engine's build (vendor/eras-engine/BUILD.json): it versions the engine's assets (/engine/*.json). */\n` +
-    `export const ENGINE_BUILD = '${id}';\n`,
+    `export const ENGINE_BUILD = '${id}';\n` +
+    `/** The engine itself (its source summed up): published cards name the one they need. */\n` +
+    `export const ENGINE_ID = '${engine}';\n` +
+    `/** The vendored cards: the greater number, the later (0: a local build), and what they are. */\n` +
+    `export const CARDS_NUMBER = ${cardsNumber};\n` +
+    `export const CARDS_ID = '${cardsId}';\n`,
 );
 
 console.log(`Copied ${files.length} files from ${dist}`);

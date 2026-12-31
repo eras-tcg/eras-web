@@ -1,5 +1,5 @@
 import { KeyValueStore, erasStore } from '@core/storage/kv-store';
-import type { FinishedGame } from './engine-protocol';
+import type { CardsVersion, FinishedGame } from './engine-protocol';
 
 /**
  * An offline game kept on the device until the server counts it: the worker's record (offline-record.ts), the id the
@@ -8,12 +8,15 @@ import type { FinishedGame } from './engine-protocol';
 export interface PendingGame extends FinishedGame {
   id: string;
   engineBuild: string;
+  /** The programmed cards it was played with (missing: kept before they were published apart). */
+  cards?: CardsVersion;
 }
 
 /** What `POST /api/simulator/offline-games` takes for one game (DriveManager's OfflineGame). */
 export interface OfflineGameUpload {
   id: string;
   engineBuild: string;
+  cards?: CardsVersion;
   seed: string;
   botLevel: string | null;
   startedAt: number;
@@ -27,6 +30,7 @@ export function toUpload(game: PendingGame): OfflineGameUpload {
   return {
     id: game.id,
     engineBuild: game.engineBuild,
+    ...(game.cards ? { cards: game.cards } : {}),
     seed: game.seed,
     botLevel: game.botLevel,
     startedAt: game.startedAt,

@@ -1,11 +1,12 @@
 {
-  "commit": "10834cd332bc18946ad209cf66c03a9dee346dfd",
-  "dirty": false,
-  "subject": "fix(simulador): el pago «agotar 1 carta» muestra las cartas del campo",
-  "copiedAt": "2026-12-14T19:36:34.173Z",
+  "commit": "ff7d37d5144f2192764945313dd7957be1cf7dd0",
+  "dirty": true,
+  "subject": "Merge pull request #114 from eras-tcg/fix/pago-agotar-carta",
+  "copiedAt": "2026-12-31T20:44:28.378Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",
+    "engine-info.json",
     "eras-engine.d.mts",
     "eras-engine.mjs",
     "kotlin-kotlin-stdlib.mjs",

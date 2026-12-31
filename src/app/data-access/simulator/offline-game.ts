@@ -165,7 +165,7 @@ export class OfflineGame {
     // Only a signed-in player's games, played as them against the bot (a test room counts for nothing)
     if (!userId || game.userId !== userId || this.testRoom) return;
     const { offlineGameQueue, newGameId } = await import('./offline-games');
-    await offlineGameQueue.add(userId, { ...game, id: newGameId(), engineBuild: ENGINE_BUILD });
+    await offlineGameQueue.add(userId, { ...game, id: newGameId(), engineBuild: ENGINE_BUILD, cards: this.engine.cards });
     // Sent now if connected; otherwise the connection gate refuses it at once (nothing reaches the server) and it waits
     const { OfflineGamesUpload } = await import('./offline-games-upload');
     void this.injector.get(OfflineGamesUpload).send(userId);

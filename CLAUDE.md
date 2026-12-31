@@ -9,7 +9,7 @@ Front de ERAS TCG en Angular 22. Se publica de cuatro formas, y las cuatro usan 
 | App Android | `https://www.erastcg.com/app/ERAS.apk` | Capacitor (`android/`), build `capacitor`, origen `https://localhost` |
 | App de Windows | `https://www.erastcg.com/app/ERAS-Setup.exe` | Electron (`desktop/`): una ventana que abre el sitio; sin firma de código (SmartScreen avisa) |
 
-El juego offline usa el motor de DriveManager (`eras-engine`) incluido en `vendor/eras-engine`, que corre en un Web Worker (`data-access/simulator/engine.worker.ts`, `LocalTransport`). Se actualiza con `npm run engine:update`, leyendo de `../DriveManager/eras-engine/build/dist/js/productionLibrary`. Las cartas programadas también llegan sin desplegar la web: `published-cards.ts` toma las publicadas en `/card-data` (workflow «Publicar cartas» de DriveManager) si son más nuevas y del mismo motor (`ENGINE_ID`); si no, usa las de `vendor/`.
+El juego offline usa el motor de eras-server (`eras-engine`) incluido en `vendor/eras-engine`, que corre en un Web Worker (`data-access/simulator/engine.worker.ts`, `LocalTransport`). Se actualiza con `npm run engine:update`, leyendo de `../DriveManager/eras-engine/build/dist/js/productionLibrary`. Las cartas programadas también llegan sin desplegar la web: `published-cards.ts` toma las publicadas en `/card-data` (workflow «Publicar cartas» de eras-server) si son más nuevas y del mismo motor (`ENGINE_ID`); si no, usa las de `vendor/`.
 
 **El README tiene el detalle de cada parte**: modo sin conexión, app instalada local primero (2.5), partidas offline que cuentan (2.6) y la app Android (2.7): actualizaciones, cómo publicar y la clave de firma. `docs/HANDOFF.md` y `docs/PLAN_MIGRACION_FRONT_ANGULAR.md` describen la migración de Vue a Angular, que terminó el 27 de octubre de 2026 (son históricos).
 
@@ -51,7 +51,7 @@ npm run e2e:pwa                      # Playwright contra los builds de producci�
 - Producción **espera la aprobación del dueño**; un agente no puede aprobar.
 - Los despliegues a `main` van de a uno: si uno queda sin aprobar, bloquea los siguientes. Un run viejo superado por otro se puede cancelar.
 - Un cambio en `deploy-site.sh` (repo infra) tiene que mergearse **antes** que el eras-web que lo necesita, porque el despliegue usa infra@main.
-- Si el front depende de un endpoint nuevo de DriveManager, DriveManager se despliega primero.
+- Si el front depende de un endpoint nuevo de eras-server, eras-server se despliega primero.
 
 ## Pendientes del dueño
 
@@ -60,6 +60,6 @@ npm run e2e:pwa                      # Playwright contra los builds de producci�
 
 ## Repos relacionados
 
-- **DriveManager**: servidor y motor (`eras-engine`).
-- **ErasUsersService**: login.
+- **eras-server**: servidor y motor (`eras-engine`).
+- **eras-users**: login.
 - **infra**: AWS y despliegues.

@@ -26,22 +26,25 @@ export function publishedApk(manifest: unknown, base = 'https://www.erastcg.com/
   }
 }
 
-/** "Descargar la app para Android": looked up once, on Android only, when "Jugar" shows. */
+/** "Descargar la app para Android": looked up once, on Android only, when "Jugar" shows.; on any device from the download page. */
 @Injectable({ providedIn: 'root' })
 export class AndroidApp {
   readonly android = typeof navigator !== 'undefined' && isAndroid(navigator.userAgent) && !isNativeApp();
   /** The APK on this site (a path), once known. */
   readonly apk = signal<string | null>(null);
+  /** The lookup ended, whether or not the site publishes it. */
+  readonly checked = signal(false);
   private looked = false;
 
-  lookUp(): void {
-    if (!this.android || this.looked) return;
+  lookUp(anyDevice = false): void {
+    if (!(this.android || anyDevice) || this.looked) return;
     this.looked = true;
     fetch(new URL(ANDROID_APP_MANIFEST, document.baseURI), { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((manifest: unknown) => this.apk.set(publishedApk(manifest)))
       .catch(() => {
         this.looked = false;
-      });
+      })
+      .finally(() => this.checked.set(true));
   }
 }

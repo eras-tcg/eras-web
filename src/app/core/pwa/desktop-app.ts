@@ -29,22 +29,25 @@ export function publishedExe(manifest: unknown, base = 'https://www.erastcg.com/
   }
 }
 
-/** "Descargar para Windows": looked up once, on Windows only, when "Descargar ERAS" opens. */
+/** "Descargar para Windows": looked up once, on Windows only, when "Descargar ERAS" opens.; on any device from the download page. */
 @Injectable({ providedIn: 'root' })
 export class DesktopApp {
   readonly windows = typeof navigator !== 'undefined' && isWindows(navigator.userAgent) && !isDesktopApp();
   /** The installer on this site (a path), once known. */
   readonly exe = signal<string | null>(null);
+  /** The lookup ended, whether or not the site publishes it. */
+  readonly checked = signal(false);
   private looked = false;
 
-  lookUp(): void {
-    if (!this.windows || this.looked) return;
+  lookUp(anyDevice = false): void {
+    if (!(this.windows || anyDevice) || this.looked) return;
     this.looked = true;
     fetch(new URL(DESKTOP_APP_MANIFEST, document.baseURI), { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((manifest: unknown) => this.exe.set(publishedExe(manifest)))
       .catch(() => {
         this.looked = false;
-      });
+      })
+      .finally(() => this.checked.set(true));
   }
 }

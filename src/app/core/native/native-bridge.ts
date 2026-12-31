@@ -2,9 +2,9 @@ import { CapacitorHttp } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { PICTURES_WORKER_URL } from '../pwa/app-offline';
-import { APP_VERSION } from '../version/app-version';
 import {
   type UpdateAttempts,
+  type WebPart,
   mayTry,
   parseManifest,
   pendingBundle,
@@ -20,14 +20,16 @@ import {
  * - The card pictures' service worker (eras-pictures-sw.js): the app's code is in the APK, the pictures come from the
  *   image host and are kept (OfflinePicturesAuto fills the same cache) for playing without the connection.
  * - Updates (app-update.ts): reads the site's /app/app-update.json (a static file on the CDN: it never wakes the
- *   backend) on start and every hour while used; downloads a newer web part (the updater checks its SHA-256) and hands
- *   it to VersionService, which switches to it on a safe screen (never during a game) or on the next start; a web
- *   part that does not start (no notifyAppReady) is rolled back by the updater. An APK too old for the published web
- *   part shows "Hay una nueva versión de la app".
+ *   backend) on start and, at most hourly, on coming back to the app; downloads the web part of a later deploy (the
+ *   updater checks its SHA-256) and hands it to VersionService, which switches to it on a safe screen (never during a
+ *   game) or on the next start; a web part that does not start (no notifyAppReady) is rolled back by the updater. An
+ *   APK too old for the published web part shows the notice to install the new one (the shell's banner).
  */
 export interface NativeHooks {
   /** The public site (https://www.erastcg.com). */
   siteUrl: string;
+  /** The web part running now. */
+  running: WebPart;
   /** Live updates of the web part (environment.liveUpdates); off, it only tells when a new APK is needed. */
   liveUpdates: boolean;
   /** A downloaded web part is ready: `apply` switches to it (reloads the page). */
@@ -46,11 +48,11 @@ export async function startNativeBridge(hooks: NativeHooks): Promise<void> {
   await CapacitorUpdater.notifyAppReady().catch(() => undefined);
   listenBackButton(hooks);
   void navigator.serviceWorker?.register(PICTURES_WORKER_URL).catch(() => undefined);
-  writeAttempts(settleAttempts(readAttempts(), APP_VERSION));
+  writeAttempts(settleAttempts(readAttempts(), hooks.running));
   if (hooks.liveUpdates) await offerDownloaded(hooks);
-  const check = () => void checkForUpdate(hooks).catch(() => undefined);
-  check();
-  void App.addListener('resume', check);
+  const check = (opening: boolean) => void checkForUpdate(hooks, opening).catch(() => undefined);
+  check(true);
+  void App.addListener('resume', () => check(false));
 }
 
 function listenBackButton(hooks: NativeHooks): void {
@@ -69,11 +71,11 @@ function listenBackButton(hooks: NativeHooks): void {
   });
 }
 
-/** A web part downloaded earlier (and not started yet; `version`: only that one): offered at once, without the network. */
-async function offerDownloaded(hooks: NativeHooks, version?: string): Promise<boolean> {
+/** A web part downloaded earlier (and not started yet; `name`: only that one): offered at once, without the network. */
+async function offerDownloaded(hooks: NativeHooks, name?: string): Promise<boolean> {
   const { bundles } = await CapacitorUpdater.list().catch(() => ({ bundles: [] }));
-  const bundle = pendingBundle(bundles, APP_VERSION, readAttempts());
-  if (!bundle || (version && bundle.version !== version)) return false;
+  const bundle = pendingBundle(bundles, hooks.running, readAttempts());
+  if (!bundle || (name && bundle.version !== name)) return false;
   hooks.webUpdateReady(bundle.version, async () => {
     writeAttempts(recordAttempt(readAttempts(), bundle.version));
     await CapacitorUpdater.set({ id: bundle.id });
@@ -83,9 +85,9 @@ async function offerDownloaded(hooks: NativeHooks, version?: string): Promise<bo
 
 let checking = false;
 
-async function checkForUpdate(hooks: NativeHooks): Promise<void> {
+async function checkForUpdate(hooks: NativeHooks, opening: boolean): Promise<void> {
   const now = Date.now();
-  if (checking || !shouldCheck({ online: navigator.onLine !== false, lastCheck: readNumber(LAST_CHECK_KEY), now })) return;
+  if (checking || !shouldCheck({ online: navigator.onLine !== false, lastCheck: readNumber(LAST_CHECK_KEY), now, opening })) return;
   checking = true;
   try {
     // Native HTTP: the CDN's static file needs no CORS this way
@@ -101,13 +103,13 @@ async function checkForUpdate(hooks: NativeHooks): Promise<void> {
     const manifest = parseManifest(typeof response.data === 'string' ? JSON.parse(response.data) : response.data);
     if (!manifest) return;
     const info = await App.getInfo();
-    const plan = planUpdate(manifest, { webVersion: APP_VERSION, nativeVersionCode: Number(info.build) || 0 });
+    const plan = planUpdate(manifest, { web: hooks.running, nativeVersionCode: Number(info.build) || 0 });
     if (plan.kind === 'native') hooks.nativeUpdateNeeded(plan.apk);
-    if (plan.kind !== 'web' || !hooks.liveUpdates || !mayTry(readAttempts(), plan.version)) return;
-    if (await offerDownloaded(hooks, plan.version)) return;
+    if (plan.kind !== 'web' || !hooks.liveUpdates || !mayTry(readAttempts(), plan.name)) return;
+    if (await offerDownloaded(hooks, plan.name)) return;
     // Downloaded and checked natively (SHA-256 of the zip against the manifest's); kept until it is switched to
-    await CapacitorUpdater.download({ url: plan.url, version: plan.version, checksum: plan.sha256 });
-    await offerDownloaded(hooks, plan.version);
+    await CapacitorUpdater.download({ url: plan.url, version: plan.name, checksum: plan.sha256 });
+    await offerDownloaded(hooks, plan.name);
   } finally {
     checking = false;
   }

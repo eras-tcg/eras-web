@@ -4,6 +4,7 @@ import { InstallPrompt } from '@core/pwa/install-prompt';
 import { ButtonComponent } from '@ui/primitives/button/button.component';
 import { IconComponent } from '@ui/primitives/icon/icon.component';
 import { ModalComponent } from '@ui/surfaces/modal/modal.component';
+import { InstallGuideComponent } from './download/install-guide.component';
 
 /**
  * "Descargar ERAS" as the installed page: what it gives, then how. Where the browser can install it (`prompt`: Chrome,
@@ -12,28 +13,10 @@ import { ModalComponent } from '@ui/surfaces/modal/modal.component';
  */
 @Component({
   selector: 'eras-install-app-dialog',
-  imports: [ModalComponent, ButtonComponent, IconComponent],
+  imports: [ModalComponent, ButtonComponent, IconComponent, InstallGuideComponent],
   template: `
     <eras-modal title="Descargar ERAS" (closed)="ref.close()">
-      <p class="lead">
-        ERAS como aplicación: con su propio ícono, en su propia ventana y a pantalla completa, sin la barra del navegador.
-        Se actualiza sola y, una vez descargado, juegas contra el bot sin conexión.
-      </p>
-      <ol class="steps">
-        @if (platform === 'prompt') {
-          <li>Toca <strong>Instalar</strong>.</li>
-          <li>El navegador pide confirmarlo: elige <strong>Instalar</strong> en su ventana.</li>
-          <li>ERAS se abre en su propia ventana y queda con su ícono en el escritorio o el menú de inicio.</li>
-        } @else if (platform === 'android') {
-          <li>Toca el menú <strong>⋮</strong> del navegador, arriba a la derecha.</li>
-          <li>Elige <strong>Instalar app</strong> (en algunos teléfonos, <strong>Agregar a pantalla principal</strong>).</li>
-          <li>Abre ERAS desde su ícono.</li>
-        } @else {
-          <li>Toca <strong>Compartir</strong> <eras-icon name="share" /> en la barra de Safari.</li>
-          <li>Elige <strong>Agregar a inicio</strong> <eras-icon name="square-plus" />.</li>
-          <li>Abre ERAS desde su ícono.</li>
-        }
-      </ol>
+      <eras-install-guide [kind]="platform" />
       <ng-container modal-footer>
         @if (platform === 'prompt') {
           <button erasButton variant="secondary" type="button" (click)="ref.close()">Cerrar</button>
@@ -45,8 +28,6 @@ import { ModalComponent } from '@ui/surfaces/modal/modal.component';
     </eras-modal>
   `,
   styles: `
-    .lead { margin: 0 0 var(--space-3); }
-    .steps { display: grid; gap: var(--space-3); margin: 0; padding-inline-start: 1.25rem; }
     eras-icon { display: inline-block; inline-size: 1rem; block-size: 1rem; vertical-align: -0.15em; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

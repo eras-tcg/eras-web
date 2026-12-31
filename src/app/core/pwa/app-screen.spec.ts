@@ -87,6 +87,28 @@ describe('AppScreen', () => {
     expect(lock).toHaveBeenCalledWith('landscape');
   });
 
+  it('installed on a touch screen: the first tap asks for full screen, then locks landscape (the manifest asks for neither)', async () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes('pointer: coarse'), media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
+    const calls: string[] = [];
+    // The phone refuses the lock until the page is in full screen
+    const lock = vi.fn(() => (calls.includes('fullscreen') ? (calls.push('landscape'), Promise.resolve()) : Promise.reject(new Error('refused'))));
+    const requestFullscreen = vi.fn(() => (calls.push('fullscreen'), Promise.resolve()));
+    Object.defineProperty(window.screen, 'orientation', { configurable: true, value: { lock } });
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
+    Object.defineProperty(document.documentElement, 'requestFullscreen', { configurable: true, value: requestFullscreen });
+    try {
+      screen('app').start();
+      expect(requestFullscreen).not.toHaveBeenCalled();
+      document.dispatchEvent(new Event('pointerup'));
+      await vi.waitFor(() => expect(calls).toEqual(['fullscreen', 'landscape']));
+    } finally {
+      window.matchMedia = matchMedia;
+      Reflect.deleteProperty(document, 'fullscreenEnabled');
+      Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+    }
+  });
+
   it('installed on a touch screen: the system bars shown for a moment do not shrink the layout', () => {
     vi.useFakeTimers();
     const matchMedia = window.matchMedia;

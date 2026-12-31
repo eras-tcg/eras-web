@@ -124,8 +124,9 @@ app: `core/pwa/app-mode.ts`, decided once at start). The browser's tab keeps the
     with a "Conéctate…" error (status 0, as offline) without sending it; the stores that load by themselves wait for
     `ServerAccess.allowed`; the token's expiry never signs out before connecting.
   - Offline (no network) everything is as in 2.4: Jugar as landing, "Sin conexión", the decks kept on the device.
-- **Landscape and full screen** (`core/pwa/app-screen.ts`): the manifest asks for `display: fullscreen`
-  (`display_override` fullscreen, standalone) and `orientation: landscape`. At runtime, on a phone or tablet (a
+- **Landscape and full screen** (`core/pwa/app-screen.ts`): the page asks for both, not the manifest (`display:
+  standalone`, no `orientation`): on some Android phones (Xiaomi's HyperOS/MIUI, as reported) an installed app whose
+  manifest asks for either never opens from its icon (`core/pwa/manifest.spec.ts`). At runtime, on a phone or tablet (a
   coarse pointer), the first tap asks for full screen (`requestFullscreen`, needs a gesture) and
   `screen.orientation.lock('landscape')`; again after coming back from the background or leaving full screen. No
   "Pantalla completa" buttons there. On a computer (an installed window, the Windows app) full screen is a

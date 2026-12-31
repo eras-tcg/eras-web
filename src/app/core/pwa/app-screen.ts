@@ -32,7 +32,7 @@ export function nextLayoutBox(previous: LayoutBox | null, sample: LayoutBox, con
 /**
  * Whether a tap should ask for full screen: the installed app on a phone or tablet (a touch screen: a desktop's
  * installed window is left as the player sizes it), where the browser allows it, unless the page already is (its
- * own full screen). An app opened as "fullscreen" from the manifest still asks: some Android phones keep the status
+ * own full screen). An app installed when the manifest still said "fullscreen" asks too: some Android phones keep the status
  * and navigation bars there, and only the page's full screen hides them (they then show over the game, see-through,
  * on a swipe from the edge, and hide again).
  */
@@ -62,7 +62,8 @@ type LockableOrientation = ScreenOrientation & { lock?: (orientation: string) =>
  * - landscape: screen.orientation.lock('landscape') (Android, in full screen or installed; refused elsewhere: then
  *   "Gira el teléfono" covers the app while it is held upright, see RotateOverlayComponent);
  * - the layout size (--app-width, --app-height): fixed against the bars that show for a moment (nextLayoutBox).
- * The manifest already asks for both (display fullscreen, orientation landscape) where the browser follows it.
+ * The manifest asks for neither (display standalone, no orientation): on some Android phones (Xiaomi's HyperOS/MIUI, as
+ * reported) an installed app whose manifest does never opens from its icon.
  */
 @Injectable({ providedIn: 'root' })
 export class AppScreen {

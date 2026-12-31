@@ -126,9 +126,6 @@ import {
   to2cs3ny02qtbcb as to,
   isWhitespace25occ8z1ed1s9 as isWhitespace,
   plus310ted5e4i90h as plus_0,
-  KProperty1ca4yb4wlo496 as KProperty1,
-  getPropertyCallableRef3hckxc0xueiaj as getPropertyCallableRef,
-  constructCallableReference23y65rf941mch as constructCallableReference,
   lazy2hsh8ze7j6ikd as lazy,
   split2bvyvnrlcifjv as split,
   substringAfter35b3qhto7hchb as substringAfter,
@@ -158,6 +155,9 @@ import {
   UnsupportedOperationException_init_$Create$373yua0igl5ph as UnsupportedOperationException_init_$Create$,
   RandomAccess1jbw8sdogqb8x as RandomAccess,
   AbstractMutableSetthfi6jds1k2h as AbstractMutableSet,
+  KProperty1ca4yb4wlo496 as KProperty1,
+  getPropertyCallableRef3hckxc0xueiaj as getPropertyCallableRef,
+  constructCallableReference23y65rf941mch as constructCallableReference,
   AbstractMutableMapyktux9ubhc1g as AbstractMutableMap,
   Entry2xmjmyutzoq3p as Entry,
   MutableEntry12w2i19w0igk5 as MutableEntry,
@@ -19144,13 +19144,6 @@ protoOf(CardSet).z2q = function (scripts) {
 function CardsInUse(set) {
   this.d2r_1 = set;
 }
-function _get_FIRST__x7xrjz($this) {
-  var tmp0 = $this.y29_1;
-  var tmp = KProperty1;
-  // Inline function 'kotlin.getValue' call
-  getPropertyCallableRef('FIRST', 1, tmp, CardSets$_get_FIRST_$ref_4w7lub(), null);
-  return tmp0.r1();
-}
 function using($this, cards, block) {
   var before = $this.w29_1.x1r();
   if (before === cards)
@@ -19165,13 +19158,8 @@ function using($this, cards, block) {
 function CardSets$current$lambda() {
   return null;
 }
-function CardSets$FIRST$delegate$lambda() {
+function CardSets$FIRST$lambda() {
   return new CardSet(CardSources_instance.f2r());
-}
-function CardSets$_get_FIRST_$ref_4w7lub() {
-  return constructCallableReference(function (p0) {
-    return _get_FIRST__x7xrjz(p0);
-  }, 1, 0, 8);
 }
 function CardSets() {
   CardSets_instance = this;
@@ -19179,11 +19167,21 @@ function CardSets() {
   tmp.w29_1 = new LocalValue(CardSets$current$lambda);
   this.x29_1 = null;
   var tmp_0 = this;
-  tmp_0.y29_1 = lazy(CardSets$FIRST$delegate$lambda);
+  tmp_0.y29_1 = lazy(CardSets$FIRST$lambda);
 }
 protoOf(CardSets).g2r = function () {
   var tmp0_elvis_lhs = this.x29_1;
-  return tmp0_elvis_lhs == null ? _get_FIRST__x7xrjz(this) : tmp0_elvis_lhs;
+  var tmp;
+  if (tmp0_elvis_lhs == null) {
+    // Inline function 'kotlin.also' call
+    var this_0 = this.y29_1.r1();
+    if (CardSets_getInstance().x29_1 == null)
+      CardSets_getInstance().x29_1 = this_0;
+    tmp = this_0;
+  } else {
+    tmp = tmp0_elvis_lhs;
+  }
+  return tmp;
 };
 protoOf(CardSets).q1s = function () {
   var tmp0_safe_receiver = this.w29_1.x1r();
@@ -30797,7 +30795,7 @@ function FrozenMap$entrySet$delegate$lambda(this$0) {
 function FrozenMap$_get_entrySet_$ref_15iq0e() {
   return constructCallableReference(function (p0) {
     return _get_entrySet__gktem3(p0);
-  }, 1, 0, 9);
+  }, 1, 0, 8);
 }
 function FrozenMap(map) {
   AbstractMutableMap.call(this);
@@ -43495,17 +43493,17 @@ function readSummonerSpec($this, o, at) {
 function CardModelReader$amount$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.y3i(p0_0, p1);
-  }, 2, 0, 10, 'amount', [p0]);
+  }, 2, 0, 9, 'amount', [p0]);
 }
 function CardModelReader$selector$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.z3i(p0_0, p1);
-  }, 2, 0, 11, 'selector', [p0]);
+  }, 2, 0, 10, 'selector', [p0]);
 }
 function CardModelReader$cardFilter$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.a3j(p0_0, p1);
-  }, 2, 0, 12, 'cardFilter', [p0]);
+  }, 2, 0, 11, 'cardFilter', [p0]);
 }
 function CardModelReader$readActionSequence$lambda(e, p) {
   return CardModelReader_getInstance().b3j(e, p);
@@ -43513,12 +43511,12 @@ function CardModelReader$readActionSequence$lambda(e, p) {
 function CardModelReader$specialRule$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.c3j(p0_0, p1);
-  }, 2, 0, 13, 'specialRule', [p0]);
+  }, 2, 0, 12, 'specialRule', [p0]);
 }
 function CardModelReader$condition$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.d3j(p0_0, p1);
-  }, 2, 0, 14, 'condition', [p0]);
+  }, 2, 0, 13, 'condition', [p0]);
 }
 function CardModelReader$readAmountLeast$lambda(e, p) {
   return CardModelReader_getInstance().y3i(e, p);
@@ -43541,17 +43539,17 @@ function CardModelReader$readCardDefinition$lambda_3(e, p) {
 function CardModelReader$cardTraits$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.h3j(p0_0, p1);
-  }, 2, 0, 15, 'cardTraits', [p0]);
+  }, 2, 0, 14, 'cardTraits', [p0]);
 }
 function CardModelReader$formationEffects$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.i3j(p0_0, p1);
-  }, 2, 0, 16, 'formationEffects', [p0]);
+  }, 2, 0, 15, 'formationEffects', [p0]);
 }
 function CardModelReader$requirementSpec$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.j3j(p0_0, p1);
-  }, 2, 0, 17, 'requirementSpec', [p0]);
+  }, 2, 0, 16, 'requirementSpec', [p0]);
 }
 function CardModelReader$readCardDefinition$lambda_4(e, p) {
   return CardModelReader_getInstance().f3j(e, p);
@@ -43559,7 +43557,7 @@ function CardModelReader$readCardDefinition$lambda_4(e, p) {
 function CardModelReader$cardEffectsReplacement$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.k3j(p0_0, p1);
-  }, 2, 0, 18, 'cardEffectsReplacement', [p0]);
+  }, 2, 0, 17, 'cardEffectsReplacement', [p0]);
 }
 function CardModelReader$readCardEffectsContinuous$lambda(e, p) {
   return JsonFields_getInstance().l3j(e, p);
@@ -43582,12 +43580,12 @@ function CardModelReader$readCardFilter$lambda_3(e, p) {
 function CardModelReader$cardEffectsAlternativeLevel$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.m3j(p0_0, p1);
-  }, 2, 0, 19, 'cardEffectsAlternativeLevel', [p0]);
+  }, 2, 0, 18, 'cardEffectsAlternativeLevel', [p0]);
 }
 function CardModelReader$cardEffectsFieldPiecesDiscount$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.n3j(p0_0, p1);
-  }, 2, 0, 20, 'cardEffectsFieldPiecesDiscount', [p0]);
+  }, 2, 0, 19, 'cardEffectsFieldPiecesDiscount', [p0]);
 }
 function CardModelReader$readConditionAll$lambda(e, p) {
   return CardModelReader_getInstance().d3j(e, p);
@@ -43604,7 +43602,7 @@ function CardModelReader$readCostModifiersCostModifier$lambda(e, p) {
 function CardModelReader$costModifiersPayment$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.o3j(p0_0, p1);
-  }, 2, 0, 21, 'costModifiersPayment', [p0]);
+  }, 2, 0, 20, 'costModifiersPayment', [p0]);
 }
 function CardModelReader$readEffectScript$lambda(e, p) {
   return CardModelReader_getInstance().p3j(e, p);
@@ -43615,12 +43613,12 @@ function CardModelReader$readEffectScript$lambda_0(e, p) {
 function CardModelReader$action$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.b3j(p0_0, p1);
-  }, 2, 0, 22, 'action', [p0]);
+  }, 2, 0, 21, 'action', [p0]);
 }
 function CardModelReader$effectScript$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.e3j(p0_0, p1);
-  }, 2, 0, 23, 'effectScript', [p0]);
+  }, 2, 0, 22, 'effectScript', [p0]);
 }
 function CardModelReader$readEffectStepRevealFromHand$lambda(e, p) {
   return CardModelReader_getInstance().a3j(e, p);
@@ -43643,17 +43641,17 @@ function CardModelReader$readMaterialSpec$lambda(e, p) {
 function CardModelReader$summonerSpec$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.q3j(p0_0, p1);
-  }, 2, 0, 24, 'summonerSpec', [p0]);
+  }, 2, 0, 23, 'summonerSpec', [p0]);
 }
 function CardModelReader$materialSpec$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.r3j(p0_0, p1);
-  }, 2, 0, 25, 'materialSpec', [p0]);
+  }, 2, 0, 24, 'materialSpec', [p0]);
 }
 function CardModelReader$ritualSpec$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.s3j(p0_0, p1);
-  }, 2, 0, 26, 'ritualSpec', [p0]);
+  }, 2, 0, 25, 'ritualSpec', [p0]);
 }
 function CardModelReader$readRitualSpec$lambda(e, p) {
   return CardModelReader_getInstance().t3j(e, p);
@@ -43661,12 +43659,12 @@ function CardModelReader$readRitualSpec$lambda(e, p) {
 function CardModelReader$selectorRelative$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.u3j(p0_0, p1);
-  }, 2, 0, 27, 'selectorRelative', [p0]);
+  }, 2, 0, 26, 'selectorRelative', [p0]);
 }
 function CardModelReader$selectorSpecial$ref(p0) {
   return constructCallableReference(function (p0_0, p1) {
     return p0.v3j(p0_0, p1);
-  }, 2, 0, 28, 'selectorSpecial', [p0]);
+  }, 2, 0, 27, 'selectorSpecial', [p0]);
 }
 function CardModelReader$readSummonerSpec$lambda(e, p) {
   return JsonFields_getInstance().l3j(e, p);
@@ -50955,68 +50953,68 @@ protoOf(PlayerState).toString = function () {
 function PlayerState$_get_field_$ref_xsaiuq() {
   return constructCallableReference(function (p0) {
     return p0.c1f_1;
-  }, 1, 0, 29);
+  }, 1, 0, 28);
 }
 function PlayerState$_set_field_$ref_4hg2g6() {
   return constructCallableReference(function (p0, p1) {
     p0.c1f_1 = p1;
     return Unit_instance;
-  }, 2, 0, 30);
+  }, 2, 0, 29);
 }
 function PlayerState$_get_hand_$ref_81f41t() {
   return constructCallableReference(function (p0) {
     return p0.w1e_1;
-  }, 1, 0, 31);
+  }, 1, 0, 30);
 }
 function PlayerState$_set_hand_$ref_4rh7ez() {
   return constructCallableReference(function (p0, p1) {
     p0.w1e_1 = p1;
     return Unit_instance;
-  }, 2, 0, 32);
+  }, 2, 0, 31);
 }
 function PlayerState$_get_tributeZone_$ref_7e9l8x() {
   return constructCallableReference(function (p0) {
     return p0.a1f_1;
-  }, 1, 0, 33);
+  }, 1, 0, 32);
 }
 function PlayerState$_set_tributeZone_$ref_2pgm9n() {
   return constructCallableReference(function (p0, p1) {
     p0.a1f_1 = p1;
     return Unit_instance;
-  }, 2, 0, 34);
+  }, 2, 0, 33);
 }
 function PlayerState$_get_discardPile_$ref_haapoc() {
   return constructCallableReference(function (p0) {
     return p0.b1f_1;
-  }, 1, 0, 35);
+  }, 1, 0, 34);
 }
 function PlayerState$_set_discardPile_$ref_76ki5s() {
   return constructCallableReference(function (p0, p1) {
     p0.b1f_1 = p1;
     return Unit_instance;
-  }, 2, 0, 36);
+  }, 2, 0, 35);
 }
 function PlayerState$_get_deck_$ref_2cmybf() {
   return constructCallableReference(function (p0) {
     return p0.x1e_1;
-  }, 1, 0, 37);
+  }, 1, 0, 36);
 }
 function PlayerState$_set_deck_$ref_ag9d5d() {
   return constructCallableReference(function (p0, p1) {
     p0.x1e_1 = p1;
     return Unit_instance;
-  }, 2, 0, 38);
+  }, 2, 0, 37);
 }
 function PlayerState$_get_lifeStack_$ref_q4i3eo() {
   return constructCallableReference(function (p0) {
     return p0.z1e_1;
-  }, 1, 0, 39);
+  }, 1, 0, 38);
 }
 function PlayerState$_set_lifeStack_$ref_toug24() {
   return constructCallableReference(function (p0, p1) {
     p0.z1e_1 = p1;
     return Unit_instance;
-  }, 2, 0, 40);
+  }, 2, 0, 39);
 }
 function setLike($this, o) {
   var tmp0_elvis_lhs = Platform_instance.o3p(o);

@@ -1,8 +1,8 @@
 {
-  "commit": "f2c2855e2f09d42437673d1d5455144bf19db7f7",
+  "commit": "13bce5820ccfc38b2d05d50754674f45a0fc5bee",
   "dirty": false,
-  "subject": "El juego toma las cartas publicadas sin reiniciarse",
-  "copiedAt": "2026-12-31T23:32:14.097Z",
+  "subject": "Cartas por sala: misma velocidad en el navegador y RoomService en su tamaño",
+  "copiedAt": "2026-12-31T23:44:05.874Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

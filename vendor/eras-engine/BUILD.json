@@ -1,8 +1,8 @@
 {
-  "commit": "ff7d37d5144f2192764945313dd7957be1cf7dd0",
-  "dirty": true,
-  "subject": "Merge pull request #114 from eras-tcg/fix/pago-agotar-carta",
-  "copiedAt": "2026-12-31T20:44:28.378Z",
+  "commit": "90083fc665ad19054a72534dbdeced58424ca9d7",
+  "dirty": false,
+  "subject": "Merge branch 'feat/verene-rosilion' into feat/cartas-publicadas",
+  "copiedAt": "2026-12-31T21:05:23.280Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

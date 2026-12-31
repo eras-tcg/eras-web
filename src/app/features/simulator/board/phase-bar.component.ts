@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { GameStore } from '@data/simulator/game.store';
 import { IconComponent } from '@ui/primitives/icon/icon.component';
 import { SheetState } from '@ui/surfaces/sheet/sheet-state';
@@ -8,7 +9,7 @@ import { SheetState } from '@ui/surfaces/sheet/sheet-state';
  * go to is a button.
  * Phones in landscape: one button with the current phase; on your turn, tapping it unfolds over it every phase of
  * the turn (the current one marked, the ones you can go to enabled); choosing one goes there, tapping the button
- * again folds them.
+ * again, anywhere else or Escape folds them.
  */
 @Component({
   selector: 'eras-phase-bar',
@@ -276,6 +277,12 @@ import { SheetState } from '@ui/surfaces/sheet/sheet-state';
       color: var(--arcane-gold-light);
     }
 
+    /* Phones in landscape: big enough for a finger. The button grows into the gaps over and under the strip */
+    @media (orientation: landscape) and (max-height: 30rem) {
+      .current-phase { min-block-size: 2rem; margin-block: calc(-1 * var(--space-1)); }
+      .choice { min-block-size: 2.5rem; }
+    }
+
     /* Wide screens: the phase button and its phases, a size bigger */
     @media not all and (orientation: landscape) and (max-height: 30rem) {
       .current-phase { padding: var(--space-2) var(--space-4); font-size: var(--font-size-md, 1rem); }
@@ -284,9 +291,11 @@ import { SheetState } from '@ui/surfaces/sheet/sheet-state';
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'open.set(false)' },
 })
 export class PhaseBarComponent {
   protected readonly game = inject(GameStore);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** A choice is lowered to look at the table: nothing can be done meanwhile. */
   private readonly lookOnly = inject(SheetState).lowered;
 
@@ -315,6 +324,13 @@ export class PhaseBarComponent {
       this.game.isMyTurn();
       this.open.set(false);
     });
+    // A press outside folds them too. Captured: the table's cards and zones keep some presses to themselves
+    const document = inject(DOCUMENT);
+    const pressed = (event: Event): void => {
+      if (this.open() && !this.host.nativeElement.contains(event.target as Node)) this.open.set(false);
+    };
+    document.addEventListener('pointerdown', pressed, true);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('pointerdown', pressed, true));
   }
 
   /**

@@ -112,8 +112,34 @@
     --strip-side: 9.5rem;
   }
 
-  .table {
+  .table,
+  .plane {
     gap: var(--space-1);
+  }
+
+  // The notices (the chain's button, the rival choosing) lie over the gem marker, between the turn and the phase, so
+  // they do not cover the rival's name and cards. With the chain's list or a choice open they stay at the top
+  .toasts {
+    pointer-events: none;
+  }
+
+  .toasts > * {
+    pointer-events: auto;
+  }
+
+  :host-context(body:not(.eras-sheet-open)) .toasts:not(:has(.chain-panel)) {
+    inset-block-start: 50%;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    inline-size: calc(100% - 2 * var(--strip-side) - 2 * var(--space-2));
+    transform: translate(-50%, -50%);
+  }
+
+  .toasts .engine-notice {
+    padding: 0.2rem var(--space-3);
+    font-size: var(--font-size-xs);
   }
 
   // The strip's letters and the turn's pill, smaller
@@ -124,6 +150,11 @@
 
   .strip .turn {
     padding: 0.15rem var(--space-3) 0.15rem var(--space-2);
+  }
+
+  // The marker's gem goes into the gaps over and under the strip, so the lines of the field get its height
+  .strip .gems {
+    margin-block: calc(-1 * var(--space-1));
   }
 }
 

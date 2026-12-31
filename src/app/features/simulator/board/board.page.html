@@ -167,7 +167,7 @@
       }
       @if (engineNotice(); as notice) {
         @if (!game.myPrompt()) {
-        <eras-alert>
+        <eras-alert class="engine-notice">
           <strong>{{ notice }}</strong>
           @if (opponentChoosing()) {
             — esperando la elección de {{ game.opponentState()?.username ?? 'tu rival' }}

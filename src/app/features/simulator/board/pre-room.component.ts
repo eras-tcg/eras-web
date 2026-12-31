@@ -291,6 +291,8 @@ export class PreRoomComponent {
     void this.cards.load();
     // Offline the list is the engine's (and the server is not there to ask)
     if (this.game.local()) return;
+    // A tab open for a while: a card published since no longer keeps its decks out
+    void this.cards.refreshUnprogrammed();
     void this.ranks.load();
     void this.decks.loadPublic();
     const id = this.auth.user()?.id;

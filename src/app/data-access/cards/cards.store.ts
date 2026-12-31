@@ -61,6 +61,17 @@ export class CardsStore {
     return (card.meta && this.unprogrammed()[card.meta.id]) || null;
   }
 
+  /**
+   * Asks again which cards the simulator does not run: published cards enter the server while the page is open. Without an
+   * answer, the ones known stay.
+   */
+  async refreshUnprogrammed(): Promise<void> {
+    if (!this.access.allowed()) return;
+    await this.load();
+    const now = await firstValueFrom(this.api.listUnprogrammed()).catch(() => null);
+    if (now) this.unprogrammed.set(now);
+  }
+
   /** One card's metadata as saved elsewhere (admin), without loading the whole catalog again. */
   replaceMeta(meta: CardMeta): void {
     this.meta.update((list) => list.map((m) => (m.id === meta.id ? meta : m)));

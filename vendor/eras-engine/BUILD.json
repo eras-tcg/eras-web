@@ -1,8 +1,8 @@
 {
-  "commit": "d91f0de4a23da716f51eee36b22be4fb6b5fc17e",
+  "commit": "f2c2855e2f09d42437673d1d5455144bf19db7f7",
   "dirty": false,
-  "subject": "Merge branch 'feat/cartas-publicadas' into feat/desacople-juego",
-  "copiedAt": "2026-12-31T21:35:04.620Z",
+  "subject": "El juego toma las cartas publicadas sin reiniciarse",
+  "copiedAt": "2026-12-31T23:32:14.097Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

@@ -1,0 +1,25 @@
+// How to install the app (the guides of "Descargar ERAS": the dialogs and the /descargar page)
+:host {
+  display: block;
+}
+.lead,
+.note {
+  margin: 0 0 var(--space-3);
+}
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding-inline-start: 1.25rem;
+}
+eras-icon {
+  display: inline-block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-inline-start: 0.15rem;
+  vertical-align: -0.15em;
+}

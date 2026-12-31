@@ -20,7 +20,7 @@ export function inGame(url: string): boolean {
  * built, no form). Anywhere else the new version waits, with the banner, until the player reaches one of them.
  */
 export function safeToUpdate(url: string): boolean {
-  return /^\/(?:home|play|social|my-decks|public-decks|cards|editions|missions|profile|ranking|tierlist|ruling|login)?(?:[/?#]|$)/.test(url)
+  return /^\/(?:home|play|social|my-decks|public-decks|cards|editions|missions|profile|ranking|tierlist|ruling|login|descargar)?(?:[/?#]|$)/.test(url)
     && !/^\/(?:editions|cards)\/.+\/(?:edit|new)/.test(url);
 }
 

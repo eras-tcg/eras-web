@@ -25,7 +25,7 @@ describe('versionBanner', () => {
 
 describe('safeToUpdate', () => {
   it('reloads by itself on the hub screens, never over a game, the deck builder or a pack opening', () => {
-    for (const url of ['/home', '/play', '/social', '/my-decks', '/cards', '/profile?tab=x', '/', '/missions']) {
+    for (const url of ['/home', '/play', '/social', '/my-decks', '/cards', '/profile?tab=x', '/', '/missions', '/descargar']) {
       expect(safeToUpdate(url), url).toBe(true);
     }
     for (const url of ['/simulator/local/board', '/simulator/abc', '/deck-builder', '/deck/42', '/booster-result', '/admin', '']) {

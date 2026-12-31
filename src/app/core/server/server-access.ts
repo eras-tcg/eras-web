@@ -49,15 +49,31 @@ export function shouldWakeServerOnStart(input: { mode: AppMode; connectedThisSes
 
 /**
  * The screens that work without the server (from what the device keeps): the hub, Jugar, Modo solo sin conexión's
- * table, the tutorial, the player's decks kept on the device, the profile's preferences and the login. Anything else
+ * table, the tutorial, the player's decks kept on the device, the profile's preferences, the login and the download
+ * page. Anything else
  * (Online, ranked, missions, the shop, the catalog, the community, editing decks, administration…) needs it: the
  * installed app connects before opening it. New screens need the server unless they are added here.
  */
-const LOCAL_SCREENS = [/^$/, /^home$/, /^play$/, /^ruling$/, /^profile$/, /^my-decks$/, /^login$/, /^simulator\/local\/board$/, /^dev\//];
+const LOCAL_SCREENS = [/^$/, /^home$/, /^play$/, /^ruling$/, /^profile$/, /^my-decks$/, /^login$/, /^descargar$/, /^simulator\/local\/board$/, /^dev\//];
 
 export function routeNeedsServer(url: string): boolean {
-  const path = url.split(/[?#]/)[0].replace(/^\/+|\/+$/g, '');
+  const path = pathOf(url);
   return !LOCAL_SCREENS.some((screen) => screen.test(path));
+}
+
+/**
+ * Pages that use nothing of the server: opened directly they show at once, in the browser too, and a server that sleeps
+ * is not woken up for them (it is once the player goes on to another screen, ConnectionService.start).
+ */
+const SERVERLESS_PAGES = [/^descargar$/];
+
+export function isServerlessPage(url: string): boolean {
+  const path = pathOf(url);
+  return SERVERLESS_PAGES.some((page) => page.test(path));
+}
+
+function pathOf(url: string): string {
+  return url.split(/[?#]/)[0].replace(/^\/+|\/+$/g, '');
 }
 
 /** An API request or the backend's wake-up: what the installed app does not send before connecting. */

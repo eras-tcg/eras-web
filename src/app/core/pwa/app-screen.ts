@@ -12,21 +12,28 @@ export interface LayoutBox {
   height: number;
 }
 
-/** After turning the phone or entering/leaving full screen, the size the window takes is accepted as it is for this long. */
-
 /**
  * The installed app's layout size (--app-width, --app-height). On a phone or tablet the system bars that show for a
  * moment (a swipe from the edge: the status bar on top, the navigation buttons at the bottom or, in landscape, on a
  * side) and the keyboard shrink the window for an instant, even in full screen, before they turn see-through: the
  * layout must not reflow and jump with them. So on a touch screen it keeps the largest width and height seen while the
  * phone is held the same way (the content is briefly covered at the edge instead), and takes the new size only when
- * the phone is turned (landscape ⇄ portrait). Elsewhere (a desktop window) the window's size, as it is.
+ * the phone is turned (landscape ⇄ portrait). While it turns, the window may measure for an instant the new width with
+ * the old height: the size is never larger than the phone's screen (`screen`, held either way), or that height would
+ * stay and the app would be drawn larger than what is seen. Elsewhere (a desktop window) the window's size, as it is.
  */
-export function nextLayoutBox(previous: LayoutBox | null, sample: LayoutBox, context: { touch: boolean }): LayoutBox {
-  if (!previous || !context.touch) return sample;
+export function nextLayoutBox(previous: LayoutBox | null, sample: LayoutBox, context: { touch: boolean; screen?: LayoutBox }): LayoutBox {
+  if (!context.touch) return sample;
   const landscape = (b: LayoutBox) => b.width > b.height;
-  if (landscape(sample) !== landscape(previous)) return sample;
-  return { width: Math.max(previous.width, sample.width), height: Math.max(previous.height, sample.height) };
+  const turned = !previous || landscape(sample) !== landscape(previous);
+  const box = turned ? sample : { width: Math.max(previous.width, sample.width), height: Math.max(previous.height, sample.height) };
+  const { width, height } = context.screen ?? { width: 0, height: 0 };
+  if (!(width > 0 && height > 0)) return box;
+  const long = Math.max(width, height);
+  const short = Math.min(width, height);
+  return landscape(sample)
+    ? { width: Math.min(box.width, long), height: Math.min(box.height, short) }
+    : { width: Math.min(box.width, short), height: Math.min(box.height, long) };
 }
 
 /**
@@ -93,7 +100,7 @@ export class AppScreen {
     const touch = this.touch;
 
     const measure = () => {
-      this.box = nextLayoutBox(this.box, { width: win.innerWidth, height: win.innerHeight }, { touch });
+      this.box = nextLayoutBox(this.box, { width: win.innerWidth, height: win.innerHeight }, { touch, screen: win.screen });
       root.style.setProperty('--app-height', `${this.box.height}px`);
       root.style.setProperty('--app-width', `${this.box.width}px`);
       // 1vw / 1vh of that size, for what the hub and the board size by the window (they would move with the bars)

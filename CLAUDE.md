@@ -40,7 +40,7 @@ npm run e2e:pwa                      # Playwright contra los builds de producci�
 - La versión vive en `package.json`, `package-lock.json` y `src/app/core/version/app-version.ts`. Sigue semver: fix → patch, funcionalidad → minor.
 - **PWA**: `VersionService` revisa al arrancar y se recarga sola en una pantalla segura, nunca en una partida, el constructor de mazos ni al abrir sobres.
 - **App Android**:
-  - los cambios web llegan por live update (`@capgo/capacitor-updater` autoalojado con `/app/app-update.json` y el zip, con SHA-256 y rollback);
+  - los cambios web llegan por live update (`@capgo/capacitor-updater` autoalojado con `/app/app-update.json` y el zip, con SHA-256 y rollback). Se comparan por `build` (la hora del commit desplegado), así que cada despliegue llega aunque no suba la versión; la app nunca vuelve sola a un despliegue anterior: para retirar un cambio, commit de revert;
   - un cambio nativo (Java, manifiesto o plugins) requiere subir `minNativeVersion` en `android/native-release.json`, y la app avisa que hay un APK nuevo;
   - `versionCode` se deriva de la versión (2.7.0 → 20700).
 - **Firma del APK**: secretos `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`eras`) y `ANDROID_KEY_PASSWORD`. La clave la guarda el dueño; si se pierde, la app no se puede actualizar. Sin secretos, el CI firma con la clave de debug y no publica.

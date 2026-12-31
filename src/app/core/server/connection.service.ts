@@ -1,9 +1,11 @@
+import { Location } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { CanActivateChildFn, Router } from '@angular/router';
+import { CanActivateChildFn, NavigationStart, Router } from '@angular/router';
+import { filter, take } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { ConnectionEvent, ConnectionState, connectionView, nextConnectionState } from './connection';
 import { OnlineStatus } from './online-status';
-import { ServerAccess, routeNeedsServer, shouldWakeServerOnStart } from './server-access';
+import { ServerAccess, isServerlessPage, routeNeedsServer, shouldWakeServerOnStart } from './server-access';
 import { ServerWarmupService, WAKE_URL } from './server-warmup.service';
 
 /** How connecting ended: connected, no internet, the server did not wake up, the player went on without it, or the session had expired (to the login). */
@@ -27,6 +29,7 @@ export class ConnectionService {
   private readonly auth = inject(AuthService);
   private readonly network = inject(OnlineStatus);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   /** The backend sleeps (AWS): connecting shows the warm-up while it wakes up. */
   private readonly sleeps = !!inject(WAKE_URL);
 
@@ -38,8 +41,10 @@ export class ConnectionService {
   readonly view = computed(() => connectionView(this.stateSignal(), this.network.online()));
   /** Not connected yet (the installed app only): what needs the server shows it, and opening it connects first. */
   readonly needsConnect = this.access.needsConnect;
+  /** The visit opened on a page that needs nothing from the server (isServerlessPage): it has not been asked yet. */
+  private readonly serverNotNeeded = signal(false);
   /** The browser hides the site until the server is up (as always); the installed app always shows it. */
-  readonly siteShown = computed(() => this.installed || this.warmup.usable());
+  readonly siteShown = computed(() => this.installed || this.serverNotNeeded() || this.warmup.usable());
   /**
    * The warm-up screen over the installed app: while the server wakes up (or fell asleep again), or when it did not
    * wake up. While it is only being checked (an awake server answers at once) the app stays as it is and "Conectar"
@@ -59,8 +64,25 @@ export class ConnectionService {
   private target: string | null = null;
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** As the site starts (App): the browser wakes the server; the installed app only if shouldWakeServerOnStart. */
+  /**
+   * As the site starts (App): the browser wakes the server; the installed app only if shouldWakeServerOnStart. Opened on
+   * a page that needs nothing from it, that waits until the player leaves the page.
+   */
   start(): void {
+    if (!isServerlessPage(this.location.path())) return this.wakeOnStart();
+    this.serverNotNeeded.set(true);
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationStart && !isServerlessPage(e.url)),
+        take(1),
+      )
+      .subscribe(() => {
+        this.serverNotNeeded.set(false);
+        this.wakeOnStart();
+      });
+  }
+
+  private wakeOnStart(): void {
     const connectedThisSession = this.access.connected() && this.installed;
     const signedIn = this.auth.isAuthenticated();
     if (!shouldWakeServerOnStart({ mode: this.access.mode, connectedThisSession, signedIn })) return;

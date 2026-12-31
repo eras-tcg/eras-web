@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { environment } from '@env';
 import { siteOrigin } from '../http/api-config';
 import { isNativeApp } from '../pwa/app-mode';
+import { APP_BUILD } from '../version/app-build';
+import { APP_VERSION } from '../version/app-version';
 import { VersionService } from '../version/version.service';
 
 /**
@@ -25,6 +27,7 @@ export class NativeApp {
       .then(({ startNativeBridge }) =>
         startNativeBridge({
           siteUrl: siteOrigin(),
+          running: { version: APP_VERSION, build: APP_BUILD },
           liveUpdates: environment.liveUpdates === true,
           webUpdateReady: (_version, apply) => this.version.nativeUpdateReady(apply),
           nativeUpdateNeeded: (apk) => this.version.appUpdate.set(apk),

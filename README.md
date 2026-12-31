@@ -87,6 +87,9 @@ conexión" (profile).
   backend (the AWS warm-up screen is skipped while offline), with a "Sin conexión" notice and the server's modes left
   out. An expired session is kept until the connection is back (and never ends an offline game); it then goes to the
   login as before. Without any session, the login says it needs internet once.
+- **`/descargar`** (`features/home/download`): public page with every app (the APK, the Windows installer, iPhone and
+  iPad, other computers), this device's first; it needs no session and does not wake the server (`isServerlessPage`).
+  Linked from the login. The dialogs below share its guides.
 - **Install:** "Jugar" → **Descargar ERAS** gives the app for the device: the APK on Android and the installer on
   Windows when the site publishes them (each with how to install it), otherwise the browser's prompt
   (`beforeinstallprompt`, caught from the start by `index.html`) or, on iPhone/iPad, how to add it (Compartir →
@@ -169,21 +172,28 @@ an APK (`core/pwa/android-app.ts` reads `/app/app-update.json`; elsewhere it ins
   handling is off. Back button: closes a dialog, goes back a screen, leaves the app from the hub. Icons and splash:
   `python3 scripts/android-icons.py` (from `public/icons`).
 - **Updates without reinstalling** (`core/native`, `@capgo/capacitor-updater` self-hosted: no Capgo cloud, no
-  statistics): the site publishes `/app/web-<version>.zip` (the capacitor build) and `/app/app-update.json`
-  (`{version, url, sha256, minNativeVersion, apk, apkVersion, apkVersionCode}`, `scripts/app-update.mjs`). The app
-  reads the manifest with native HTTP (a file on the CDN: the backend is never woken) on start and at most hourly;
-  a newer `version` is downloaded (the updater checks the SHA-256) and taken as the PWA's new version: by itself on a
+  statistics): the site publishes `/app/web-<version>-<build>.zip` (the capacitor build) and `/app/app-update.json`
+  (`{version, build, url, sha256, minNativeVersion, apk, apkVersion, apkVersionCode}`, `scripts/app-update.mjs`). The
+  app reads the manifest with native HTTP (a file on the CDN: the backend is never woken) on start and, at most hourly,
+  on coming back to it; a later `build` is downloaded (the updater checks the SHA-256) and taken as the PWA's new version: by itself on a
   safe screen or with "Nueva versión disponible – Recargar", never over a game. The new web part must start
-  (`notifyAppReady`) within 15 s or the updater goes back to the previous one; a version is tried twice at most.
+  (`notifyAppReady`) within 15 s or the updater goes back to the previous one; a deploy is tried twice at most.
   `environment.liveUpdates` turns the live updates off (the APK check stays).
+- **Which deploy is later (`build`):** the time of the deployed commit (`git log -1 --format=%ct`), compiled into the web
+  part (`ng build --define`, `core/version/app-build.ts`) and written in the manifest. Every deploy reaches the apps
+  whether or not the version was raised (a new engine, say); running an old commit again does not. The apps before
+  2.26.0 compare `version` alone: any version above theirs takes them to the ones that compare builds.
+- **Rolling back:** re-running an earlier deploy puts the site and the PWA back, but the Android apps that already took (or
+  downloaded) the later one keep it: they only move forward. To take a change back from them too, revert it with a new
+  commit and deploy: a later build, even if the version goes down.
 - **When an APK is needed:** native changes (Java, the manifest, `capacitor.config.ts`, plugins, the Capacitor
   version) only reach players with a new APK. The APK's versionName is `package.json`'s version and its versionCode
   is derived (2.7.0 → 20700, MAIN·10000 + FEATURES·100 + FIXES), so every deploy builds a newer APK; installed apps
   ignore it while their versionCode ≥ `android/native-release.json` `minNativeVersion`, and take the web part live.
-  After a native change set `minNativeVersion` to the new version's code: older apps then show "Hay una nueva versión
-  de la app – Descargar" (the APK) and do not take a web part they cannot run.
-- **Releasing:** web-only change → bump the version as usual (`package.json`, `APP_VERSION`) and deploy: the APK and
-  the live update are published with the site. Native change → the same plus `minNativeVersion`.
+  After a native change set `minNativeVersion` to the new version's code: older apps then say they no longer update
+  by themselves, with "Descargar" (the APK, installed over the app without losing anything), and do not take a web part they cannot run.
+- **Releasing:** web-only change → deploy: the APK and the live update are published with the site (the version is for
+  people; bump it as usual, FEATURES and FIXES below 100). Native change → the same plus `minNativeVersion`.
 - **CI** (`.github/workflows/ci-cd.yml`, job `android`): `ng build -c capacitor`, `npx cap sync android`,
   `./gradlew assembleRelease` (JDK 21, Android SDK), then the zip and the manifest; the job `site` puts them under
   `app/` in the site's artifact (eras-tcg/infra `deploy-site.sh` uploads the APK with its content type and
@@ -202,7 +212,8 @@ an APK (`core/pwa/android-app.ts` reads `/app/app-update.json`; elsewhere it ins
   would have to uninstall it, losing what the app keeps on the phone). Delete the `.b64` file afterwards.
 - **Locally:** `npx ng build -c capacitor && npx cap sync android && (cd android && ./gradlew assembleDebug)` (Android
   SDK with platform 36, JDK 21) → `android/app/build/outputs/apk/debug/app-debug.apk`; `adb install -r` it.
-- **Tests:** `core/native/app-update.spec.ts` (manifest, versions, plan, attempts), `core/pwa/app-mode.spec.ts`,
+- **Tests:** `core/native/app-update.spec.ts` (manifest, versions, builds, plan, attempts), `core/native/native-bridge.spec.ts`
+  (the whole check, with the plugins faked), `npm run test:scripts` (the published manifest), `core/pwa/app-mode.spec.ts`,
   `core/http/api-config.spec.ts` (the app's environment and build), `core/pwa/android-app.spec.ts`, and the Android
   app's part of `version.service.spec.ts`.
 

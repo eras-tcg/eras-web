@@ -1,6 +1,6 @@
 {
   "name": "eras-web",
-  "version": "2.25.1",
+  "version": "2.26.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -9,6 +9,7 @@
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "playwright test",
+    "test:scripts": "node --test scripts/*.test.mjs",
     "engine:update": "node scripts/engine-update.mjs",
     "e2e:pwa": "ng build && ng build -c aws --output-path dist/eras-web-aws && playwright test -c playwright.pwa.config.ts"
   },

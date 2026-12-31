@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PASSWORD_MIN_LENGTH } from '@core/auth/password-rules';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { detectAppMode } from '@core/pwa/app-mode';
 import { OnlineStatus } from '@core/server/online-status';
 import { AuthService } from '@core/auth/auth.service';
 import { VersionTagComponent } from '@core/version/version-tag.component';
@@ -11,11 +12,22 @@ import { FormFieldComponent } from '@ui/forms/form-field/form-field.component';
 import { AuthLayoutComponent } from '@ui/layout/auth-layout/auth-layout.component';
 import { StackComponent } from '@ui/layout/stack/stack.component';
 import { ButtonComponent } from '@ui/primitives/button/button.component';
+import { IconComponent } from '@ui/primitives/icon/icon.component';
 
 @Component({
   selector: 'eras-login-page',
-  imports: [ReactiveFormsModule, AuthLayoutComponent, StackComponent, FormFieldComponent, AlertComponent, ButtonComponent, VersionTagComponent],
+  imports: [ReactiveFormsModule, AuthLayoutComponent, StackComponent, FormFieldComponent, AlertComponent, ButtonComponent, IconComponent, RouterLink, VersionTagComponent],
   templateUrl: './login.page.html',
+  styles: `
+    .download {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-block-end: var(--space-2);
+      color: inherit;
+    }
+    .download eras-icon { flex-shrink: 0; inline-size: 1rem; block-size: 1rem; }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
@@ -26,6 +38,8 @@ export class LoginPage {
   protected readonly network = inject(OnlineStatus);
   private readonly router = inject(Router);
 
+  /** Inside the installed app there is nothing to download. */
+  protected readonly installed = detectAppMode() === 'app';
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 

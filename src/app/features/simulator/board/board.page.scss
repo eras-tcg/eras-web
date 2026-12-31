@@ -458,12 +458,12 @@
   }
 }
 
-// Phones in landscape: over the side column, clear of the hand
+// Phones in landscape: small, over the lives' column only, clear of your plate
 @media (orientation: landscape) and (max-height: 30rem) {
   .inspect {
-    --effect-panel-width: 11.5rem;
+    --effect-panel-width: 8.75rem;
 
     inset-inline-start: max(var(--space-2), env(safe-area-inset-left));
-    max-block-size: calc(100dvh - var(--sim-menu-clear) - var(--space-2));
+    max-block-size: calc(100dvh - var(--sim-menu-clear) - 2.5rem);
   }
 }

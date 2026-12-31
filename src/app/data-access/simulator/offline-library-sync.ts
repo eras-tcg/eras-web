@@ -3,6 +3,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { CardsStore } from '../cards/cards.store';
 import { DecksStore } from '../decks/decks.store';
 import { libraryRecord, offlineLibrary } from './offline-library';
+import { publishedCards } from './published-cards';
 import { loadStarterDecks } from './starter-decks';
 
 /** A burst of changes (a deck saved, the catalog and the decks arriving one after the other) is written once. */
@@ -51,6 +52,8 @@ export class OfflineLibrarySync {
       libraryRecord(userId, { decks: this.decks.myDecks(), images: this.cards.imageList(), meta: this.cards.metaList(), starters }),
     );
     this.sendGames(userId);
+    // The published cards too, so a later start without the connection plays with them
+    void publishedCards.refresh();
     // The pictures for offline, kept by themselves in the installed app or when the player asked (its own chunk)
     import('./offline-pictures-auto')
       .then((m) => this.injector.get(m.OfflinePicturesAuto).run())

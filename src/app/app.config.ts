@@ -17,6 +17,7 @@ import { DataPrefetch } from '@data/prefetch/data-prefetch';
 import { CardsStore } from '@data/cards/cards.store';
 import { CARD_SHINE, imageKey, shineUrlOf } from '@ui/domain/card-image/card-shine';
 import { connectionGateInterceptor } from '@core/server/connection-gate.interceptor';
+import { gameInterceptor } from '@core/server/game-server.service';
 import { serverInterceptor } from '@core/server/server.interceptor';
 import { routes } from './app.routes';
 
@@ -36,8 +37,9 @@ export const appConfig: ApplicationConfig = {
       withPreloading(MainScreensPreloading),
       withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: onScreenTransition }),
     ),
-    // The installed app asks the server nothing before connecting (local-first): the gate goes first
-    provideHttpClient(withFetch(), withInterceptors([connectionGateInterceptor, authInterceptor, serverInterceptor, busyInterceptor, loadingInterceptor])),
+    // The installed app asks the server nothing before connecting (local-first): the gate goes first. The wait for the
+    // rooms to start (gameInterceptor) goes before the ones that hold the buttons, which count each request sent
+    provideHttpClient(withFetch(), withInterceptors([connectionGateInterceptor, authInterceptor, serverInterceptor, gameInterceptor, busyInterceptor, loadingInterceptor])),
     // The buttons hold while a change is on its way: listening from the first click on
     provideAppInitializer(() => void inject(BusyState)),
     // The data most screens use, read in the background after signing in

@@ -17,9 +17,10 @@
       </div>
     }
     @case ('app') {
-      <!-- The Android app: a new APK is needed (native changes); the link opens in the phone's browser -->
+      <!-- The Android app: a new APK is needed (native changes); the link opens in the phone's browser. Until it is
+           installed this app takes no more updates by itself -->
       <div class="update-banner" role="status">
-        <eras-icon name="download" /> Hay una nueva versión de la app.
+        <eras-icon name="download" /> Esta versión de la app ya no se actualiza sola: descarga la nueva e instálala encima, sin borrar esta.
         <a class="update-reload" [href]="version.appUpdate()" target="_blank" rel="noopener">Descargar</a>
       </div>
     }

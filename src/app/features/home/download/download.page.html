@@ -1,0 +1,54 @@
+<header class="head">
+  <img class="logo" src="favicon.svg" alt="" />
+  <h1>Descargar ERAS</h1>
+  @if (inApp) {
+    <p>Ya estás usando la app: no hay nada que descargar. Se actualiza sola cuando hay una versión nueva.</p>
+  } @else {
+    <p>Elige tu dispositivo. La app se actualiza sola y permite jugar contra el bot sin conexión.</p>
+  }
+  <a erasButton variant="secondary" size="sm" [routerLink]="signedIn() ? '/home' : '/login'">
+    {{ signedIn() ? 'Ir al inicio' : 'Iniciar sesión' }}
+  </a>
+</header>
+
+@if (!inApp) {
+  <div class="options">
+    @for (option of options; track option) {
+      <section class="option" [class.mine]="option === device" [attr.aria-labelledby]="'descargar-' + option">
+        <h2 [id]="'descargar-' + option">
+          <eras-icon [name]="titles[option].icon" /> {{ titles[option].title }}
+          @if (option === device) {
+            <span class="tag">Tu dispositivo</span>
+          }
+        </h2>
+        <!-- The button before the steps: on a phone it shows without scrolling -->
+        @if (option === 'android' || option === 'windows') {
+          @let file = files()[option];
+          @if (file.href; as href) {
+            <a erasButton [variant]="option === device ? 'primary' : 'secondary'" [href]="href" [download]="file.name">
+              <eras-icon name="download" /> Descargar
+            </a>
+          } @else if (file.checked) {
+            <p class="missing" role="status">La descarga no está disponible en este momento. Vuelve a intentarlo más tarde.</p>
+          }
+        } @else if (option === 'browser' && option === device && canInstall()) {
+          <button erasButton type="button" [loading]="installing()" (click)="install()"><eras-icon name="download" /> Instalar</button>
+        }
+        @switch (option) {
+          @case ('android') {
+            <eras-android-guide />
+          }
+          @case ('windows') {
+            <eras-windows-guide />
+          }
+          @case ('ios') {
+            <eras-install-guide kind="ios" />
+          }
+          @case ('browser') {
+            <eras-install-guide [kind]="option === device && canInstall() ? 'prompt' : 'manual'" />
+          }
+        }
+      </section>
+    }
+  </div>
+}

@@ -4,7 +4,7 @@ import { Permission } from './auth.model';
 import { AuthService } from './auth.service';
 
 /** Pages reachable without a session; everything else needs one. */
-export const PUBLIC_PATHS = ['login', 'validate'];
+export const PUBLIC_PATHS = ['login', 'validate', 'descargar'];
 
 /** Route only for signed-in users; others go to /login and come back after signing in. */
 export const authGuard: CanMatchFn = (_route, segments) => {
@@ -14,7 +14,7 @@ export const authGuard: CanMatchFn = (_route, segments) => {
   return inject(Router).createUrlTree(['/login'], { queryParams: returnUrl !== '/' ? { returnUrl } : {} });
 };
 
-/** Whole-site guard (on the shell's children): the site needs a session except for the account pages. */
+/** Whole-site guard (on the shell's children): the site needs a session except for the account pages and the download page. */
 export const loginRequiredGuard: CanActivateChildFn = (_route, state) => {
   const path = state.url.split(/[?#]/)[0].replace(/^\//, '').split('/')[0];
   if (PUBLIC_PATHS.includes(path) || inject(AuthService).isAuthenticated()) return true;

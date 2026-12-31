@@ -6,7 +6,10 @@
 #                   erastcg.com (waits for approval). No staging step since 2026-11-22: staging.erastcg.com keeps
 #                   the last site deployed there
 #   Rollback     -> re-run the deploy job of an earlier run (its build artifact is kept 90 days)
-# The Android app ships with the site: /app/ERAS.apk, /app/web-<version>.zip (its live update) and /app/app-update.json.
+#                   (the Android apps that already took the later deploy keep it: they only move forward; to take a
+#                   change back from them too, revert it with a new commit, which is a later deploy)
+# The Android app ships with the site: /app/ERAS.apk, /app/web-<version>-<build>.zip (its live update) and
+# /app/app-update.json. <build> is the commit's time: every deploy reaches the installed apps, version raised or not.
 # Only with the release signing key (secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
 # ANDROID_KEY_PASSWORD; README, "The Android app"): without it the APK is signed with a debug key, kept only as this
 # run's artifact (NOT for distribution) and nothing is published under /app (the site keeps what it had).
@@ -40,6 +43,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test -- --watch=false
+      - run: npm run test:scripts
 
   build:
     runs-on: ubuntu-latest
@@ -78,8 +82,13 @@ jobs:
         with:
           packages: platform-tools platforms;android-36
       - run: npm ci
+      # Which deploy this is: what the installed apps compare. The commit's time and not the run's number or the clock:
+      # running an old commit again never looks like a later deploy, and it survives renaming the repository or this file
+      - run: echo "ERAS_APP_BUILD=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
       # The app's web part: the site's code with the app's environment (the API at https://www.erastcg.com), no ngsw
-      - run: npx ng build --configuration capacitor
+      - run: npx ng build --configuration capacitor --define "ERAS_APP_BUILD=\"$ERAS_APP_BUILD\""
+      # Without its build inside, the app could not tell the next deploys from its own
+      - run: grep -rqF "$ERAS_APP_BUILD" dist/eras-web-capacitor/browser --include='*.js'
       - run: npx cap sync android
       - name: Signing key
         id: key
@@ -107,8 +116,8 @@ jobs:
           version=$(node -p "require('./package.json').version")
           mkdir -p out/app
           cp android/app/build/outputs/apk/release/app-release.apk out/app/ERAS.apk
-          (cd dist/eras-web-capacitor/browser && zip -qr -X "$GITHUB_WORKSPACE/out/app/web-$version.zip" .)
-          node scripts/app-update.mjs "out/app/web-$version.zip" out/app
+          (cd dist/eras-web-capacitor/browser && zip -qr -X "$GITHUB_WORKSPACE/out/app/web-$version-$ERAS_APP_BUILD.zip" .)
+          node scripts/app-update.mjs "out/app/web-$version-$ERAS_APP_BUILD.zip" out/app
           rm -f "$RUNNER_TEMP/eras-release.jks"
       - name: APK for testing (debug key, not for distribution)
         if: steps.key.outputs.signed != 'true'

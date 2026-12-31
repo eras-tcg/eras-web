@@ -28,5 +28,8 @@
       <button erasButton type="submit" [loading]="loading()">Entrar</button>
     </eras-stack>
   </form>
+  @if (!installed) {
+    <a auth-footer class="download" routerLink="/descargar"><eras-icon name="download" /> Descargar la app</a>
+  }
   <eras-version-tag auth-footer />
 </eras-auth-layout>

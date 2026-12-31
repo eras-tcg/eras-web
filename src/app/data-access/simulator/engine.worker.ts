@@ -29,11 +29,24 @@ function recordEnd(id: number, game: LocalMatch): void {
 /** The cards and the bot's resources, installed once (the engine reads them before its first game). */
 function install(assets: EngineAssets): Promise<void> {
   installed ??= (async () => {
-    const [bundle, resources] = await Promise.all([text(assets.cardBundleUrl), text(assets.botResourcesUrl)]);
     const api = EngineApi.getInstance();
-    const cards = api.installCards(bundle);
+    const own = async () => api.installCards(await text(assets.cardBundleUrl));
+    let published = false;
+    const installCards = async () => {
+      if (!assets.publishedBundle) return own();
+      try {
+        const count = api.installCards(assets.publishedBundle);
+        published = true;
+        return count;
+      } catch (e) {
+        // Every card is read before any is installed: the site's own take their place whole
+        console.warn('[cartas publicadas]', e);
+        return own();
+      }
+    };
+    const [cards, resources] = await Promise.all([installCards(), text(assets.botResourcesUrl)]);
     const botResources = api.installBotResources(resources);
-    post({ kind: 'ready', cards, botResources });
+    post({ kind: 'ready', cards, botResources, published });
   })();
   // A failed load may be tried again (the connection came back)
   installed.catch(() => (installed = null));

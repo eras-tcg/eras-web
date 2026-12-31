@@ -5,7 +5,7 @@ import { ADMIN_PERMISSIONS } from '@core/navigation/admin-tools';
 import { offlineLaunchGuard } from '@core/pwa/offline-launch';
 import { connectionGuard } from '@core/server/connection.service';
 
-/** Each feature is lazy-loaded. The whole site needs a session except login and validate (accounts are created privately). */
+/** Each feature is lazy-loaded. The whole site needs a session except login, validate and descargar (accounts are created privately). */
 export const routes: Routes = [
   // Development only, without a session: the pack break, again and again, to tune it. ngDevMode is false in a
   // production build, so the build drops the page altogether
@@ -113,6 +113,12 @@ export const routes: Routes = [
         path: 'validate',
         title: 'Validar cuenta · ERAS',
         loadComponent: () => import('@features/auth/validate.page').then((m) => m.ValidatePage),
+      },
+      {
+        // Public, and shown without waiting for the server (SERVERLESS_PAGES)
+        path: 'descargar',
+        title: 'Descargar · ERAS',
+        loadComponent: () => import('@features/home/download/download.page').then((m) => m.DownloadPage),
       },
       {
         path: 'profile',

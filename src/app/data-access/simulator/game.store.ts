@@ -6,7 +6,7 @@ import { Deck } from '../decks/deck.model';
 import { LOCAL_ROOM_ID, LocalMatchConfig } from './engine-protocol';
 import { GameTransport, TransportEvents } from './game-transport';
 import { GameTransports } from './game-transports';
-import { applyLocalMove } from './game-rules';
+import { applyLocalMove, isMatchActive } from './game-rules';
 import { optionalModePreference } from './optional-mode';
 import { GameNotices } from './game-notices';
 import { rulesView } from './legal-actions';
@@ -51,6 +51,11 @@ export class GameStore {
    * shows it; it outlives disconnect() for that.
    */
   readonly removed = signal<string | null>(null);
+  /**
+   * The server closed the rooms for maintenance (a deploy): what was cut, for the notice of it. A game cut like this
+   * counts for nobody. Null otherwise; like `removed`, it outlives disconnect().
+   */
+  readonly maintenance = signal<{ playing: boolean; ranked: boolean } | null>(null);
   readonly revealed = this.notices.revealed;
   readonly targetedId = this.notices.targetedId;
   readonly targetingSourceId = this.notices.targetingSourceId;
@@ -263,6 +268,7 @@ export class GameStore {
     this.local.set(transport.local);
     this.roomId.set(roomId);
     this.removed.set(null);
+    this.maintenance.set(null);
     // What a transport replaced (or closed) still says is not this room's
     const current = () => this.transport === transport;
     const events: TransportEvents = {
@@ -318,12 +324,26 @@ export class GameStore {
 
   private onMessage(body: string): void {
     const update = JSON.parse(body) as GameState;
+    if (update.event === 'MAINTENANCE') {
+      this.closedForMaintenance();
+      return;
+    }
     if (update.error) {
       this.apply(update);
       return;
     }
     this.incoming.push(update);
     this.drain();
+  }
+
+  /** At once, without waiting for the updates in line; the socket too, or it would go on trying to come back to a room that is gone. */
+  private closedForMaintenance(): void {
+    const s = this.state();
+    this.maintenance.set({ playing: isMatchActive(s?.status) && !s?.editor && !s?.replay, ranked: !!s?.ranked });
+    this.transport?.close();
+    this.transport = null;
+    this.connected.set(false);
+    this.removed.set('Las salas se cerraron por mantenimiento');
   }
 
   private apply(update: GameState): void {

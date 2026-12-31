@@ -20,6 +20,7 @@
     "./card-bundle.json": "./card-bundle.json",
     "./bot-resources.json": "./bot-resources.json",
     "./starter-decks.json": "./starter-decks.json",
+    "./engine-info.json": "./engine-info.json",
     "./package.json": "./package.json"
   }
 }

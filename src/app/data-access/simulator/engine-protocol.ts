@@ -43,6 +43,14 @@ export interface LocalMatchConfig {
 export interface EngineAssets {
   cardBundleUrl: string;
   botResourcesUrl: string;
+  /** The published cards to use instead of `cardBundleUrl`'s (published-cards.ts), when there are any. */
+  publishedBundle?: string;
+}
+
+/** Which programmed cards: their number (the greater, the later) and what they are (the same id, the same cards). */
+export interface CardsVersion {
+  number: number;
+  id: string;
 }
 
 /** Page → worker. */
@@ -96,7 +104,7 @@ export interface FinishedGame {
 export type FromEngine =
   /** A game of the room reached its post-game: its record, for the rewards once connected. */
   | { kind: 'finished'; id: number; game: FinishedGame }
-  | { kind: 'ready'; cards: number; botResources: number }
+  | { kind: 'ready'; cards: number; botResources: number; /** The published cards were installed. */ published?: boolean }
   | { kind: 'created'; id: number; roomId: string; userId: string }
   /** A message the server would push to /user/queue/room/{id}, byte for byte. */
   | { kind: 'message'; id: number; body: string }

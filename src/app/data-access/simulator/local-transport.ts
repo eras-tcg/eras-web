@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ENGINE_BUILD } from './engine-build';
-import type { EngineAssets, FromEngine, LocalMatchConfig, ToEngine } from './engine-protocol';
+import type { CardsVersion, EngineAssets, FromEngine, LocalMatchConfig, ToEngine } from './engine-protocol';
 import { GameTransport, TransportEvents } from './game-transport';
+import { OWN_CARDS, publishedCards } from './published-cards';
 
 /** Where the worker finds the engine's data (served from vendor/eras-engine, angular.json assets), versioned by its build. */
 export function engineAssets(base: string = document.baseURI): EngineAssets {
@@ -27,19 +28,27 @@ export class LocalEngine {
   private ready: Promise<void> | null = null;
   private nextId = 1;
   private readonly listeners = new Set<(message: FromEngine) => void>();
+  /** The cards the worker runs (the same for the whole visit). */
+  cards: CardsVersion = { number: OWN_CARDS.number, id: OWN_CARDS.id };
+  /** The published cards (a test gives its own). */
+  protected readonly published: Pick<typeof publishedCards, 'refresh' | 'kept'> = publishedCards;
 
   /** Makes the worker; the bundler gives the worker (and the engine it imports) a chunk of its own. */
   protected spawn(): EngineWorker {
     return new Worker(new URL('./engine.worker', import.meta.url), { type: 'module', name: 'eras-engine' }) as EngineWorker;
   }
 
-  /** Starts the worker and loads the engine (once; a failure may be tried again). */
-  prepare(assets: EngineAssets = engineAssets()): Promise<void> {
+  /** Starts the worker and loads the engine (once; a failure may be tried again), with the newest cards there are. */
+  prepare(assets?: EngineAssets): Promise<void> {
     if (this.ready) return this.ready;
     const worker = (this.worker ??= this.listen(this.spawn()));
+    let version: CardsVersion | null = null;
     const ready = new Promise<void>((resolve, reject) => {
       const off = this.on((m) => {
-        if (m.kind === 'ready') resolve();
+        if (m.kind === 'ready') {
+          if (m.published && version) this.cards = version;
+          resolve();
+        }
         else if (m.kind === 'error' && m.id === null) reject(new Error(m.message));
         else return;
         off();
@@ -49,7 +58,16 @@ export class LocalEngine {
     ready.catch(() => {
       if (this.ready === ready) this.ready = null;
     });
-    worker.postMessage({ kind: 'init', assets });
+    if (assets) worker.postMessage({ kind: 'init', assets });
+    else
+      void this.published
+        .refresh()
+        .then(() => this.published.kept())
+        .catch(() => null)
+        .then((kept) => {
+          if (kept) version = { number: kept.number, id: kept.sha256.slice(0, 16) };
+          worker.postMessage({ kind: 'init', assets: { ...engineAssets(), ...(kept ? { publishedBundle: kept.bundle } : {}) } });
+        });
     return ready;
   }
 

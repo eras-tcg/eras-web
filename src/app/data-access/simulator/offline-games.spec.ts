@@ -66,4 +66,9 @@ describe('toUpload', () => {
     expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(newGameId()).not.toBe(a);
   });
+
+  it('says which cards the game was played with, when it is known', () => {
+    expect(toUpload({ ...game(), cards: { number: 200, id: 'b'.repeat(16) } }).cards).toEqual({ number: 200, id: 'b'.repeat(16) });
+    expect('cards' in toUpload(game())).toBe(false);
+  });
 });

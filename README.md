@@ -244,6 +244,11 @@ cd ../DriveManager/eras-engine && ./gradlew jsBrowserProductionLibraryDistributi
 cd ../../eras-web && npm run engine:update   # copies the package, writes BUILD.json and engine-build.ts
 ```
 
+The programmed cards also arrive without a deploy: `published-cards.ts` takes the ones published at `/card-data`
+(DriveManager's workflow "Publicar cartas") when they are newer than the vendored ones and made for the same engine
+(`ENGINE_ID`), keeps them on the device and falls back to `vendor/eras-engine`. Run `engine:update` from a clean
+DriveManager checkout: a build with uncommitted changes gets `CARDS_NUMBER = 0` and never takes published cards.
+
 Then update the "Built from" line of `vendor/eras-engine/README.md` and commit the folder with
 `src/app/data-access/simulator/engine-build.ts`.
 

@@ -248,6 +248,29 @@ describe('LocalTransport and the engine worker', () => {
     expect(transport.isOpen).toBe(false);
   });
 
+  it('gives the worker the published cards kept here, and says which ones play', async () => {
+    class PublishedEngine extends TestEngine {
+      protected override readonly published = {
+        refresh: () => Promise.resolve(),
+        kept: () => Promise.resolve({ number: 200, engine: 'e', file: 'f', sha256: 'b'.repeat(64), bundle: 'the cards' }),
+      };
+    }
+    const engine = new PublishedEngine();
+    const own = engine.cards;
+    const ready = engine.prepare();
+    await vi.waitFor(() => expect(engine.workers[0].sent).toHaveLength(1));
+    expect(engine.workers[0].sent[0]).toMatchObject({ kind: 'init', assets: { publishedBundle: 'the cards' } });
+    await ready;
+    // The worker could not read them (it said nothing of published ones): the site's own play
+    expect(engine.cards).toEqual(own);
+
+    const other = new PublishedEngine();
+    const done = other.prepare();
+    other.workers[0].postMessage = (m) => other.workers[0].say({ kind: 'ready', cards: 1, botResources: 1, published: m.kind === 'init' });
+    await done;
+    expect(other.cards).toEqual({ number: 200, id: 'b'.repeat(16) });
+  });
+
   it('a worker that could not load (offline before it was fetched) is replaced on the next try', async () => {
     const engine = new TestEngine();
     const first = engine.workers;

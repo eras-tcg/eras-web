@@ -214,6 +214,8 @@ export class LobbyPage {
       this.search.set(status);
       this.queueTimer = setTimeout(() => void this.pollSearch(gen), QUEUE_POLL_MS);
     } else {
+      // The server does not know of it any more (it was started again, or this page slept too long)
+      if (this.search()) this.error.set('La búsqueda de rival se interrumpió. Vuelve a buscar.');
       this.stopPolling();
       this.search.set(null);
     }

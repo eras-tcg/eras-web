@@ -9,6 +9,8 @@ export interface ConfirmDialogData {
   confirmLabel?: string;
   /** Styles the confirm button as destructive. */
   danger?: boolean;
+  /** Something to know, not a question: only the confirm button. */
+  notice?: boolean;
 }
 
 /** Yes/no question. Closes with `true` when confirmed. Open it with `ModalService.confirm()`. */
@@ -19,7 +21,9 @@ export interface ConfirmDialogData {
     <eras-modal [title]="data.title" (closed)="ref.close(false)">
       <p>{{ data.message }}</p>
       <ng-container modal-footer>
-        <button erasButton variant="secondary" type="button" (click)="ref.close(false)">Cancelar</button>
+        @if (!data.notice) {
+          <button erasButton variant="secondary" type="button" (click)="ref.close(false)">Cancelar</button>
+        }
         <button erasButton [variant]="data.danger ? 'danger' : 'primary'" type="button" (click)="ref.close(true)">
           {{ data.confirmLabel ?? 'Aceptar' }}
         </button>

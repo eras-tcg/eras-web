@@ -21,6 +21,7 @@ import {
   isMatchActive,
 } from '@data/simulator/game-rules';
 import { GameStore } from '@data/simulator/game.store';
+import { maintenanceNotice } from './maintenance-notice';
 import { CardBackFrameComponent } from '@ui/surfaces/card-back-frame/card-back-frame.component';
 import { ChainListComponent } from './chain-list.component';
 import { SharedBarComponent } from '@ui/domain/game-counters/shared-bar.component';
@@ -276,7 +277,10 @@ export class BoardPage {
       if (!this.game.removed()) return;
       untracked(() => {
         this.leaving = true;
-        void this.router.navigateByUrl(this.backTo(), { replaceUrl: true });
+        const cut = this.game.maintenance();
+        void this.router.navigateByUrl(this.backTo(), { replaceUrl: true }).then(() => {
+          if (cut) void this.modal.confirm(maintenanceNotice(cut));
+        });
       });
     });
 

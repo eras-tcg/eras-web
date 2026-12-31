@@ -1,8 +1,8 @@
 {
-  "commit": "90083fc665ad19054a72534dbdeced58424ca9d7",
+  "commit": "d91f0de4a23da716f51eee36b22be4fb6b5fc17e",
   "dirty": false,
-  "subject": "Merge branch 'feat/verene-rosilion' into feat/cartas-publicadas",
-  "copiedAt": "2026-12-31T21:05:23.280Z",
+  "subject": "Merge branch 'feat/cartas-publicadas' into feat/desacople-juego",
+  "copiedAt": "2026-12-31T21:35:04.620Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

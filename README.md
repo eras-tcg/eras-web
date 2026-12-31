@@ -16,7 +16,7 @@ Once the server is running, open your browser and navigate to `http://localhost:
 
 ## Modo solo sin conexión (offline game against the bot)
 
-"Jugar" → **Modo solo sin conexión** plays against the bot entirely in the browser: DriveManager's own engine
+"Jugar" → **Modo solo sin conexión** plays against the bot entirely in the browser: eras-server's own engine
 (rules and bot, Kotlin/JS) runs in a Web Worker and answers the board's actions with the same messages the server
 would push, so the board and `GameStore` are the same as online. The option is always listed and moves to the top
 (with a notice) when the browser is offline or the server cannot be reached.
@@ -55,7 +55,7 @@ legal and the player owns its cards, even if the saved deck was edited or delete
   or not sent (no connection): kept, and sending stops until the next time. A notice sums it up ("2 partidas sin
   conexión registradas · 1 victoria · tus misiones avanzaron"), drawn by the chunk itself with the look of the app's
   notice (importing ConnectionService there would split the first screen's code).
-- **What the server checks and grants:** DriveManager `eras-engine/README.md`, "Offline games and rewards".
+- **What the server checks and grants:** eras-server `eras-engine/README.md`, "Offline games and rewards".
 - **Tests:** `offline-record.spec.ts`, `offline-games.spec.ts`, `offline-games-upload.spec.ts`; the installed app's
   e2e (`e2e/pwa/local-first.spec.ts`) plays a game without the connection, connects, and checks the upload's body
   and the device's queue emptied.
@@ -156,7 +156,7 @@ an APK (`core/pwa/android-app.ts` reads `/app/app-update.json`; elsewhere it ins
   (appId `com.erastcg.eras`, the page served at `https://localhost` from the APK). The web part is the build
   `capacitor` (`ng build -c capacitor` → `dist/eras-web-capacitor/browser`): the AWS build with
   `environment.capacitor.ts`, whose API, socket and `/wake` are `https://www.erastcg.com/...` by full address (the
-  servers allow the origin `https://localhost`: DriveManager and UsersService `cors.app-origins`; `/wake` is sent
+  servers allow the origin `https://localhost`: eras-server and eras-users `cors.app-origins`; `/wake` is sent
   `no-cors`, its answer is never read), and without ngsw (the code is in the APK).
 - **The installed app's behaviour** (`AppMode` `'app'`, `core/pwa/app-mode.ts`: `isNativeApp()` reads the bridge
   Capacitor puts on the page): local-first, offline games, the card pictures kept automatically; the pictures are
@@ -235,11 +235,11 @@ installer (with how to get past SmartScreen) once the site publishes it (`core/p
 
 ### Updating the vendored engine
 
-The engine lives in [`vendor/eras-engine`](vendor/eras-engine/README.md) (built from DriveManager/eras-engine; the
+The engine lives in [`vendor/eras-engine`](vendor/eras-engine/README.md) (built from eras-server/eras-engine; the
 README there and `BUILD.json` say which commit). eras-web's build only reads that folder. To update it:
 
 ```bash
-cd ../DriveManager/eras-engine && ./gradlew jsBrowserProductionLibraryDistribution
+cd ../local-dev/src/eras-server/eras-engine && ./gradlew jsBrowserProductionLibraryDistribution
 cd ../../eras-web && npm run engine:update   # copies the package, writes BUILD.json and engine-build.ts
 ```
 

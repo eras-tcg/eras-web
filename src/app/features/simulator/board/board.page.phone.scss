@@ -103,6 +103,19 @@
   box-shadow: 0 0 6px var(--color-success);
 }
 
+// Tablets upright: narrower side columns and strip ends, so the field keeps its room
+@media (orientation: portrait) and (min-width: 48rem) and (max-width: 64rem) {
+  :host {
+    --side: 10rem;
+    --strip-side: 10rem;
+  }
+
+  .strip,
+  .strip.with-gems {
+    font-size: var(--font-size-sm);
+  }
+}
+
 // Phones in landscape (little height): narrow side columns and smaller letters in the strip, so the field gets the room
 @media (orientation: landscape) and (max-height: 30rem) {
   :host {

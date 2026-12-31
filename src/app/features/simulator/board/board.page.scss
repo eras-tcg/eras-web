@@ -26,8 +26,7 @@
   padding-inline-end: calc(var(--sidebar-closed) + var(--space-2) + env(safe-area-inset-right));
 }
 
-// Menú de partida: a round button at the table's top left, over everything on it (the rival's plate moves aside,
-// --menu-clear)
+// Menú de partida: a round button at the table's top left, over everything on it
 // Where the game menu's button ends, from the top of the screen (the app header, its offset, its 2.5rem and a gap): side
 // panels stop under it
 :host {
@@ -36,7 +35,7 @@
 
 .game-menu-btn {
   position: absolute;
-  // In line with the rival's plate beside it
+  // In line with the rival's plate, at the other end
   inset-block-start: calc(var(--space-4) + 0.2rem);
   inset-inline-start: max(var(--space-2), env(safe-area-inset-left));
   z-index: var(--z-sim-menu);
@@ -452,7 +451,19 @@
   max-block-size: calc(100dvh - var(--sim-menu-clear) - var(--space-3));
 }
 
-// On a narrow screen there is no room beside the board: double click (or "Ver") opens it in a dialog
+// On a narrower screen it lies over the table's left side: as narrow as it can be read
 @media (max-width: 64rem) {
-  .inspect { display: none; }
+  .inspect {
+    --effect-panel-width: 14rem;
+  }
+}
+
+// Phones in landscape: over the side column, clear of the hand
+@media (orientation: landscape) and (max-height: 30rem) {
+  .inspect {
+    --effect-panel-width: 11.5rem;
+
+    inset-inline-start: max(var(--space-2), env(safe-area-inset-left));
+    max-block-size: calc(100dvh - var(--sim-menu-clear) - var(--space-2));
+  }
 }

@@ -73,11 +73,15 @@ eras-player-plate {
   margin-block: var(--space-4) 0;
 }
 
-// The rival's plate at the table's top left: beside the game menu's round button, not under it
-:host(.opponent:not(.mirrored)) eras-player-plate {
-  margin-inline-start: var(--menu-clear, 0);
+// The rival's plate at the table's top right, facing yours: over their piles, or over their lives when mirrored
+:host(.opponent) eras-player-plate {
+  grid-area: piles;
+  place-self: start end;
 }
 
+:host(.opponent.mirrored) eras-player-plate {
+  grid-area: lives;
+}
 
 // The rival's side is mirrored: their name and gems sit next to the center of the table, like yours
 :host(.opponent) .lives {
@@ -632,7 +636,8 @@ eras-player-plate {
   translate: 0 calc(var(--edge, 0px) * -0.5);
 }
 
-@media (max-width: 48rem) {
+// (Up to where the table shows whole: a tablet upright, 48rem wide, has it already)
+@media (max-width: 47.99rem) {
   :host,
   :host(.opponent) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

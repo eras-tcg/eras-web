@@ -41,7 +41,7 @@
 // Beside the field, the side columns line up with its lines: the Mazo and the Tributos as tall as the Línea frontal,
 // the Descarte as the Retaguardia, the lives' zone down to the Retaguardia's edge (its lives centered in it); the
 // hand's strip under them holds the player's plate
-@media (min-width: 48.0625rem) {
+@media (min-width: 48rem) {
   // (.piles twice: as specific as the half's own rule, which loads after this file)
   .piles.piles {
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) var(--hand-peek);
@@ -85,11 +85,6 @@
 
   :host(.opponent) .lives > eras-resource-pips { grid-row: 3; }
   :host(.opponent) .lives > .life-zone { grid-row: 2; }
-
-  :host(.opponent) .lives > eras-player-plate {
-    grid-row: 1;
-    align-self: start;
-  }
 }
 
 // How much the zones show (the game's preferences): "suave" only their outlines, "nula" only the line between the

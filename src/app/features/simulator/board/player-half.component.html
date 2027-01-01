@@ -31,8 +31,10 @@
     </div>
     <eras-chain-marks ring [links]="pileLinks().lifeStack" [me]="game.myState()?.userId" />
   </eras-game-zone>
-  <!-- The player's plate: their icon and name, under their lives (over them on the rival's side) -->
-  <eras-player-plate [username]="p.username" [avatar]="p.avatar" [connected]="p.connected" [flipped]="opponent()" />
+  <!-- Your plate: your icon and name, under your lives -->
+  @if (!opponent()) {
+    <eras-player-plate [username]="p.username" [avatar]="p.avatar" [connected]="p.connected" />
+  }
   <ng-template #lifeMenu>
     <eras-menu>
       <button erasMenuItem (triggered)="viewLives()">Ver vidas</button>
@@ -45,6 +47,11 @@
     </eras-menu>
   </ng-template>
 </div>
+
+<!-- The rival's plate: at the table's top right, whichever of their zones is there -->
+@if (opponent()) {
+  <eras-player-plate [username]="p.username" [avatar]="p.avatar" [connected]="p.connected" flipped />
+}
 
 <!-- Field: the Línea frontal (nearer the rival) and the Retaguardia, cards side by side -->
 <div

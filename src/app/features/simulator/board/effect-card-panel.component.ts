@@ -121,6 +121,13 @@ import { CardFaceComponent } from '@ui/domain/card-face/card-face.component';
         filter: brightness(1.18);
       }
     }
+    /* Phones in landscape: small, less room around it and no scrollbar (it scrolls with the finger) */
+    @media (orientation: landscape) and (max-height: 30rem) {
+      .scroll { --panel-fade: var(--space-3); gap: var(--space-2); margin: var(--space-2) 0; padding-inline: var(--space-2); scrollbar-width: none; }
+      .scroll::-webkit-scrollbar { display: none; }
+      .art { inline-size: 3.75rem; margin-inline: auto; }
+      .effect { padding: var(--space-1) var(--space-2); --font-size-xs: 0.55rem; font-size: 0.6rem; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .effect.active {
         animation: none;

@@ -19,7 +19,7 @@ import { mulliganStarters } from './mulligan-starters';
     @switch (game.sideByBot() ? null : game.status()) {
       @case ('SELECTING_STARTER') {
         <!-- In the game, before the mulligan: the Iniciador set aside (rule 3.0.2), when the deck has several -->
-        <section class="box mulligan">
+        <section class="box mulligan starter-choice">
           <eras-card-back-frame notches="top" />
           <div class="panel">
             <header class="head">
@@ -148,7 +148,7 @@ import { mulliganStarters } from './mulligan-starters';
     .mulligan .cards { flex-wrap: nowrap; }
     .mulligan .pick { --game-card-width: min(7rem, calc((100vw - 8rem) / 5)); }
     /* Six cards in the hand row: the five to choose and the starter */
-    .mulligan:has(.starter) .pick, .starter { --game-card-width: min(6.4rem, calc((100vw - 9rem) / 6)); }
+    .mulligan:has(.starter) .pick, .starter { --game-card-width: min(6.4rem, calc((100vw - 14rem) / 6)); }
     /* Your starter, already in the hand: framed, with its tag under it where the others say "Al fondo" */
     .starter-frame {
       display: grid; justify-items: center; gap: var(--space-1);
@@ -171,8 +171,11 @@ import { mulliganStarters } from './mulligan-starters';
       .subtitle { font-size: var(--font-size-xs); }
       .mulligan .pick { --game-card-width: min(4.6rem, calc((62vw - 5rem) / 5)); padding: 2px; }
       .tag { min-block-size: 0; }
-      .mulligan:has(.starter) .pick, .starter { --game-card-width: min(4rem, calc((62vw - 6rem) / 6)); }
+      .mulligan:has(.starter) .pick, .starter { --game-card-width: min(4rem, calc((62vw - 8.5rem) / 6)); }
       .rival-starter { --game-card-width: 2.2rem; }
+      /* The choice of the starter: a few cards, with room to read them */
+      .mulligan.starter-choice .cards { flex-wrap: wrap; }
+      .mulligan.starter-choice .pick, .starter-choice .starter { --game-card-width: 6.5rem; }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -142,7 +142,7 @@
     inset-block-start: calc(var(--space-4) + 0.2rem);
     inset-inline-end: max(var(--space-2), env(safe-area-inset-right));
     z-index: var(--z-sim-menu);
-    display: inline-flex;
+    display: inline-grid;
   }
 
   .table,

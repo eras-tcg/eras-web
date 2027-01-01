@@ -5,7 +5,10 @@ export interface Column {
   value: number;
 }
 
-/** Small single-series column chart: one bar per bucket, count above, bucket label below. */
+/**
+ * Small single-series column chart: one bar per bucket, count above, bucket label below.
+ * `--column-chart-height` sets the plot's height where there is little room.
+ */
 @Component({
   selector: 'eras-column-chart',
   // `title` is an input: without this, a static title="…" also stays on the host as the browser's tooltip
@@ -25,7 +28,7 @@ export interface Column {
   styles: `
     :host { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
     .title { color: var(--color-text-muted); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; }
-    .plot { display: flex; align-items: stretch; gap: 2px; block-size: 7rem; }
+    .plot { display: flex; align-items: stretch; gap: 2px; block-size: var(--column-chart-height, 7rem); }
     .col { display: flex; flex: 1; flex-direction: column; align-items: center; gap: var(--space-1); min-inline-size: 0; }
     .count, .axis { color: var(--color-text-muted); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; line-height: 1; }
     .count { min-block-size: 1em; }

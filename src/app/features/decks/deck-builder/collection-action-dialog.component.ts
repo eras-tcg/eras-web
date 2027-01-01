@@ -6,6 +6,7 @@ import { Finish } from '@data/collection/collection.model';
 import { CollectionStore } from '@data/collection/collection.store';
 import { AlertComponent } from '@ui/feedback/alert/alert.component';
 import { FormFieldComponent } from '@ui/forms/form-field/form-field.component';
+import { StepperComponent } from '@ui/forms/stepper/stepper.component';
 import { ToggleGroupComponent, ToggleOption } from '@ui/forms/toggle-group/toggle-group.component';
 import { ButtonComponent } from '@ui/primitives/button/button.component';
 import { ModalComponent } from '@ui/surfaces/modal/modal.component';
@@ -27,7 +28,7 @@ const TARGETS: ToggleOption[] = [
 /** Crafting or breaking copies of a card from the deck builder's collection panel; it shows what came out. */
 @Component({
   selector: 'eras-collection-action-dialog',
-  imports: [ModalComponent, ButtonComponent, FormFieldComponent, ToggleGroupComponent, AlertComponent],
+  imports: [ModalComponent, ButtonComponent, FormFieldComponent, StepperComponent, ToggleGroupComponent, AlertComponent],
   template: `
     <eras-modal [title]="title + ' · ' + (data.card.name ?? '')" (closed)="ref.close()">
       @if (result(); as text) {
@@ -40,9 +41,8 @@ const TARGETS: ToggleOption[] = [
               <input type="number" min="30" [step]="cost" [max]="fragments()" [value]="amount()" (input)="setAmount($event)" />
             </eras-form-field>
           } @else {
-            <eras-form-field label="Copias">
-              <input type="number" min="1" [max]="max()" [value]="amount()" (input)="setAmount($event)" />
-            </eras-form-field>
+            <!-- Never many: until a finish comes out, "Fabricar acabado" has its own limit to spend -->
+            <eras-stepper label="Copias" [max]="max()" [(value)]="amount" />
           }
           <p class="hint">{{ summary() }}</p>
         </div>

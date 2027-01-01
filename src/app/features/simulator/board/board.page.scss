@@ -153,7 +153,7 @@
   --table-card: min(
     var(--field-card-max, calc(9 * var(--bu))),
     calc((var(--line-block, 8rem) - var(--card-clear)) * 63 / 88),
-    calc(var(--table-inline, 100vw) * 0.11)
+    calc(var(--table-inline, 100vw) * var(--card-share, 0.11))
   );
   --table-side: max(var(--side), calc(2 * (var(--table-card) + var(--pile-clear)) + var(--space-2)));
 
@@ -174,9 +174,14 @@
     container-type: size;
   }
 
+  // Wider than the table, so the field gets the room: the lives and the piles go out to the sides (the leaning leaves
+  // the far corners empty) and nearest you they may slip a little past the edge. The cards keep their size
   .table.tilted .plane {
+    --spread: 5.5cqw;
+    --card-share: 0.1;
+
     position: absolute;
-    inset-inline: 0;
+    inset-inline: calc(-1 * var(--spread));
     inset-block-end: 0;
     block-size: calc(100% * var(--depth) / (var(--depth) * cos(var(--tilt)) - sin(var(--tilt))));
     transform-origin: 50% 100%;

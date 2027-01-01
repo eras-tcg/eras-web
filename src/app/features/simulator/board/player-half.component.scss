@@ -52,6 +52,11 @@ eras-player-plate {
   transition: opacity var(--duration-fast) var(--easing-standard);
 }
 
+// On the leaning table, wider than the screen (--spread, from the board), your plate stays inside it
+:host(.tilted:not(.opponent)) eras-player-plate {
+  margin-inline-start: var(--spread, 0px);
+}
+
 // The table's information on: the plates fade away so the zones under them can be read
 :host(.info) eras-player-plate {
   opacity: 0.15;

@@ -305,6 +305,52 @@ eras-card-thumb {
   }
 }
 
+// The fragments and, next to them and looking the same (an icon over its name), the dismantler
+.fragments {
+  display: flex;
+  align-items: flex-start;
+}
+
+.dismantle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.dismantle:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.dismantle eras-icon {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+  .dismantle {
+    gap: 0;
+    padding: 0 var(--space-1);
+    font-size: 0.6875rem;
+    line-height: 1.1;
+  }
+
+  .dismantle eras-icon {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+  }
+}
+
 // At hand over the results: the player's cards or all, the order, and clearing; the rest is in the filters' dialog
 .quick-row {
   display: flex;

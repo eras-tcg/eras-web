@@ -1,7 +1,13 @@
 <eras-page class="builder" title="Constructor de mazos" width="wide" fill [back]="back()">
   @if (signedIn()) {
     <!-- The fragments of each rarity, in the top row next to the gems -->
-    <eras-fragments-bar page-actions />
+    <div page-actions class="fragments">
+      <eras-fragments-bar />
+      <button type="button" class="dismantle" title="Desmantelar cartas por fragmentos" (click)="openDismantler()">
+        <eras-icon name="hammer" />
+        <span>Desmantelar</span>
+      </button>
+    </div>
   }
   <eras-workbench class="bench scaled">
     <!-- ── Left: selected card ─────────────────────────────────────────── -->

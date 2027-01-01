@@ -102,6 +102,7 @@ import { FragmentsBarComponent } from './fragments-bar.component';
 import { BuilderCardData, BuilderCardDialogComponent } from './builder-card-dialog.component';
 import { BuilderSheetComponent, BuilderSheetData } from './builder-sheet.component';
 import { DeckDraft } from './deck-draft';
+import { DismantlerDialogComponent } from './dismantler-dialog.component';
 import { DeckMetricsComponent } from './deck-metrics.component';
 
 const PAGE_SIZE = 60;
@@ -519,6 +520,12 @@ export class DeckBuilderPage {
       editions: this.editions.catalogEditions(),
     };
     this.modal.open(BuilderFiltersDialogComponent, { data });
+  }
+
+  /** The card dismantler, over the builder: the deck being edited stays as it is. */
+  protected openDismantler(): void {
+    this.collection.error.set(null);
+    this.modal.open(DismantlerDialogComponent);
   }
 
   protected clearFilters(): void {

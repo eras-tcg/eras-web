@@ -156,7 +156,7 @@ eras-sheet.with-panel {
   }
 
   .pick {
-    --game-card-width: 4.5rem;
+    --game-card-width: 5.5rem;
   }
 
   .offered-effect {
@@ -193,11 +193,11 @@ eras-sheet.with-panel {
 
 @media (orientation: landscape) and (max-height: 30rem) {
   .body.fit .cards {
-    flex-basis: 9rem;
+    flex-basis: 12rem;
   }
 
   .body.fit .pick {
-    --game-card-width: min(4.5rem, calc((100cqh - 1.4rem) * 63 / 88));
+    --game-card-width: min(5.5rem, calc((100cqh - 1.4rem) * 63 / 88));
   }
 }
 

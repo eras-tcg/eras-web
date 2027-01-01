@@ -3,7 +3,7 @@
 @media (orientation: landscape) and (max-height: 30rem) {
   :host {
     --hand-card: 4.5rem;
-    --hand-peek: 2.25rem;
+    --hand-peek: 2rem;
     --zone-label-size: 0.55rem;
     --zone-label-spacing: 0;
 
@@ -17,7 +17,7 @@
   }
 
   :host(.opponent) {
-    --hand-peek: 1.25rem;
+    --hand-peek: 1rem;
 
     grid-template-rows: var(--hand-peek) minmax(0, 1fr);
     grid-template-areas:
@@ -31,12 +31,16 @@
       'piles field lives';
   }
 
+  // "Altura de la mano" at its usual value leaves the hand in its own strip, off the Retaguardia's cards; higher or
+  // lower moves it from there
   .hand-cards {
-    inset-block-start: calc(var(--hand-reach) - 0.25rem - var(--hand-raise));
+    --hand-raise: calc((var(--hand-lift, 0.4) - 0.4) * var(--hand-card) * 0.4);
+
+    inset-block-start: calc(var(--hand-reach) - var(--hand-raise));
   }
 
   :host(.opponent) .hand-cards {
-    inset-block: auto calc(var(--hand-reach) - 0.25rem - var(--hand-raise));
+    inset-block: auto calc(var(--hand-reach) - var(--hand-raise));
   }
 
   :host(:not(.opponent)) .in-hand:hover,
@@ -47,7 +51,7 @@
   }
 
   .line {
-    padding: 0.1rem var(--space-1);
+    padding: 0 var(--space-1);
   }
 
   .line-cards {
@@ -63,7 +67,7 @@
   }
 
   .placed {
-    --game-card-width: min(var(--field-card-max, 9rem), calc((100cqh - 0.3rem) * 63 / 88));
+    --game-card-width: min(var(--field-card-max, 9rem), calc((100cqh - 4px) * 63 / 88));
   }
 
   .piles,
@@ -81,6 +85,15 @@
   // words stay for screen readers, and in the tooltip)
   .pile-controls {
     gap: var(--space-1);
+  }
+
+  // They also take the hand's strip under them, so each is big enough for a finger (.piles twice, as in
+  // player-half.component.table.scss)
+  :host(:not(.opponent)) .piles.piles {
+    grid-template-areas:
+      'deck tributes'
+      'controls discard'
+      'controls .';
   }
 
   .optional-toggle {
@@ -104,6 +117,12 @@
     }
   }
 
+  // "Auto" fits inside the arcane table's round stone (the class twice: over player-half.component.arcane.scss)
+  :host-context(.arcane) .mode-toggle.mode-toggle b {
+    font-size: 0.55rem;
+    letter-spacing: 0;
+  }
+
   // The player's plate (small itself, see eras-player-plate) closer to the lives
   eras-player-plate {
     margin-block-end: var(--space-1);
@@ -111,5 +130,22 @@
 
   :host(.opponent) eras-player-plate {
     margin-block: var(--space-1) 0;
+  }
+}
+
+// Tablets: a hand about as wide as the field, off the side columns (the player's plate, the switches)
+@media (min-width: 48rem) and (max-width: 64rem) and (min-height: 30.01rem) {
+  :host {
+    --hand-card: 6rem;
+  }
+}
+
+@media (orientation: portrait) and (min-width: 30rem) and (max-width: 64rem), (min-width: 30rem) and (max-width: 47.99rem) and (min-height: 30.01rem) {
+  :host {
+    --hand-card: clamp(3.25rem, 10.4vw, 5rem);
+  }
+
+  :host-context(.arcane) .mode-toggle.mode-toggle b {
+    font-size: 0.8rem;
   }
 }

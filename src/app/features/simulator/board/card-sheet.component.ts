@@ -86,7 +86,7 @@ interface SheetLine {
         </section>
       }
       <section class="panel">
-        <h4><eras-icon name="zap" /> Efectos</h4>
+        <h4 class="own-title"><eras-icon name="zap" /> Efectos</h4>
         @for (e of sections().own; track $index) {
           <ng-container *ngTemplateOutlet="effect; context: { $implicit: e }" />
         } @empty {

@@ -73,11 +73,15 @@ eras-player-plate {
   margin-block: var(--space-4) 0;
 }
 
-// The rival's plate at the table's top left: beside the game menu's round button, not under it
-:host(.opponent:not(.mirrored)) eras-player-plate {
-  margin-inline-start: var(--menu-clear, 0);
+// The rival's plate at the table's top right, facing yours: over their piles, or over their lives when mirrored
+:host(.opponent) eras-player-plate {
+  grid-area: piles;
+  place-self: start end;
 }
 
+:host(.opponent.mirrored) eras-player-plate {
+  grid-area: lives;
+}
 
 // The rival's side is mirrored: their name and gems sit next to the center of the table, like yours
 :host(.opponent) .lives {
@@ -404,7 +408,7 @@ eras-player-plate {
 
 // "Mesa en perspectiva" (the board's plane leans back by --tilt): your hand turns back up on its bottom edge, so it
 // faces you flat like a hand held in front of the table. Wider screens only, like the leaning
-@media (min-width: 48rem) {
+@media (min-width: 30rem) {
   // Its zones take the pointer, not the half under them (at the same depth, see the board's plane)
   :host(.tilted) {
     transform-style: preserve-3d;
@@ -632,7 +636,8 @@ eras-player-plate {
   translate: 0 calc(var(--edge, 0px) * -0.5);
 }
 
-@media (max-width: 48rem) {
+// (Up to where the table shows whole: phones upright, which are asked to turn)
+@media (max-width: 29.99rem) {
   :host,
   :host(.opponent) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

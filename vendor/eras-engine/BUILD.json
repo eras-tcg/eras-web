@@ -1,8 +1,8 @@
 {
-  "commit": "d91f0de4a23da716f51eee36b22be4fb6b5fc17e",
+  "commit": "13bce5820ccfc38b2d05d50754674f45a0fc5bee",
   "dirty": false,
-  "subject": "Merge branch 'feat/cartas-publicadas' into feat/desacople-juego",
-  "copiedAt": "2026-12-31T21:35:04.620Z",
+  "subject": "Cartas por sala: misma velocidad en el navegador y RoomService en su tamaño",
+  "copiedAt": "2026-12-31T23:44:05.874Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

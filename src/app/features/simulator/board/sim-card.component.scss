@@ -129,6 +129,34 @@ eras-game-card.can-play.can-activate {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 55%), 0 0 14px 3px color-mix(in srgb, currentColor 55%, transparent), 0 4px 12px rgb(0 0 0 / 65%);
 }
 .action:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+
+// Phones in landscape: always at the same place, centered just over the raised hand, wherever the card is; floating
+// over a dark band, cut straight and edged in black above and below, that fades out to the sides (the table around them
+// still takes the taps)
+@media (orientation: landscape) and (max-height: 30rem) {
+  .actions {
+    position: fixed;
+    inset: auto 0 7rem;
+    inline-size: max-content;
+    max-inline-size: 60vw;
+    margin-inline: auto;
+    pointer-events: none;
+  }
+
+  .actions:has(.action)::before {
+    content: '';
+    position: absolute;
+    inset: -0.5rem -7rem;
+    z-index: -1;
+    border-block: 2px solid #000;
+    background: rgb(0 0 0 / 60%);
+    mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  }
+
+  .action { min-block-size: 3.5rem; pointer-events: auto; }
+  .action.icon { inline-size: 3.5rem; block-size: 3.5rem; }
+  .action.icon eras-icon { inline-size: 1.75rem; block-size: 1.75rem; }
+}
 eras-game-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* Dragging one of your creatures to attack: the enemies it can attack light up */

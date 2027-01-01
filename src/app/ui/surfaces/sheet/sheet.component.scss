@@ -161,13 +161,21 @@
   :host(.size-xl) {
     --sheet-width: min(34rem, 64vw);
 
-    max-block-size: var(--sheet-max-block-size, 62vh);
+    max-block-size: var(--sheet-max-block-size, 68vh);
   }
 
   // As tall as the title's line: the arrow centered on it
   .toggle {
+    position: relative;
     inline-size: 1.5rem;
     block-size: 1.5rem;
+  }
+
+  // What a finger can hit around it
+  .toggle::after {
+    position: absolute;
+    inset: -0.5rem;
+    content: '';
   }
 
   .toggle eras-icon {
@@ -176,7 +184,8 @@
   }
 
   .header {
-    padding: var(--space-1) var(--space-3);
+    // Under the frame's notch, whose line would cross a long title
+    padding: 0.875rem var(--space-3) var(--space-1);
   }
 
   .title {

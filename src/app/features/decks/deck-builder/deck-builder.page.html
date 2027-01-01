@@ -528,7 +528,7 @@
       }
     }
   </ng-template>
-  <!-- The builder's own filters, first in the filters' dialog -->
+  <!-- The builder's own filters, in the last group of the filters' dialog -->
   <ng-template #moreFilters>
     @if (signedIn()) {
       <eras-toggle-group
@@ -540,7 +540,6 @@
     }
     <eras-toggle-group
       label="Mostrar todas las…"
-      class="show-all"
       [options]="showOptions()"
       [selected]="shown()"
       (toggled)="toggleShown($event)"

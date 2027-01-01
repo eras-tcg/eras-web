@@ -386,13 +386,6 @@ eras-card-thumb {
   display: none;
 }
 
-// Three long names: two columns, where there are
-@media (min-width: 40rem) {
-  .show-all {
-    grid-column: span 2;
-  }
-}
-
 // The search field says what it is in its placeholder, and the order shows its value: their labels are left for screen readers, and the cards get the room
 .search-field ::ng-deep .eras-form-field__text,
 .quick-sort ::ng-deep .eras-form-field__text {

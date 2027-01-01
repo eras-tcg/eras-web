@@ -513,6 +513,7 @@ export class DeckBuilderPage {
   protected openFilters(body: TemplateRef<unknown>): void {
     const data: BuilderFiltersData = {
       body,
+      ownActive: () => (this.ownership() === 'missing' ? 1 : 0),
       clear: () => this.clearFilters(),
       filters: this.filters,
       view: this.view,

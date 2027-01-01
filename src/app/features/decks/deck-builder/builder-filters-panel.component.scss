@@ -1,0 +1,145 @@
+:host {
+  display: block;
+}
+
+.tabs {
+  display: none;
+}
+
+// What a card is, does and where it comes from, side by side; its numbers and what is shown below, across
+.groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+h3 {
+  margin: 0;
+  padding-block-end: var(--space-2);
+  border-block-end: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-md);
+}
+
+.values,
+.show {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3) var(--space-5);
+
+  h3 {
+    grid-column: 1 / -1;
+  }
+}
+
+.show {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+// The lists look as the selects next to them
+:host ::ng-deep eras-multiselect .toggle {
+  align-items: center;
+  min-block-size: 2.25rem;
+  background: var(--color-surface);
+}
+
+// Long names in a narrow column: smaller, and in two lines before being cut
+:host ::ng-deep .segment:not(.swatch) {
+  min-inline-size: 0;
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: 1.1;
+  white-space: normal;
+}
+
+// Phones: one group at a time under its tab, always as tall, so nothing moves from one to another
+@media (max-width: 47.99rem), (orientation: landscape) and (max-height: 30rem) {
+  :host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    block-size: min(28rem, calc(100dvh - 15rem));
+  }
+
+  .tabs {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .tabs ::ng-deep [role='tab'] {
+    flex: 1 1 auto;
+    padding: var(--space-2) 0;
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+  }
+
+  .groups {
+    // What is placed inside scrolls with it, instead of stretching the dialog
+    position: relative;
+    display: block;
+    flex: 1;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: none;
+  }
+
+  section:not(.current),
+  h3 {
+    display: none;
+  }
+
+  section.current {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3) var(--space-4);
+  }
+}
+
+// In landscape the tabs go down the left side: the height is for the filters, in two columns
+@media (orientation: landscape) and (max-height: 30rem) {
+  :host {
+    flex-direction: row;
+    gap: var(--space-4);
+    block-size: calc(100dvh - 10.5rem);
+  }
+
+  .tabs {
+    inline-size: 6.5rem;
+    border-block-end: 0;
+    border-inline-end: var(--border-width) solid var(--color-border);
+  }
+
+  .tabs ::ng-deep [role='tablist'] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    block-size: 100%;
+    gap: 0;
+  }
+
+  .tabs ::ng-deep [role='tab'] {
+    padding: 0 var(--space-2);
+    border-block-end: 0;
+    border-inline-end: 3px solid transparent;
+    font-size: var(--font-size-sm);
+    text-align: start;
+  }
+
+  .tabs ::ng-deep [role='tab'][aria-selected='true'] {
+    border-inline-end-color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+  }
+
+  section.current {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

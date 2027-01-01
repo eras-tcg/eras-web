@@ -14,7 +14,7 @@ class HostComponent {
 describe('BuilderFiltersDialogComponent', () => {
   it("has the builder's own filters and the catalog's, without the order, and clears them all", () => {
     const clear = vi.fn();
-    const data: Record<string, unknown> = { clear, filters: signal(EMPTY_FILTERS), view: signal(DEFAULT_VIEW), options: filterOptions([], [], null), editions: [] };
+    const data: Record<string, unknown> = { clear, ownActive: () => 0, filters: signal(EMPTY_FILTERS), view: signal(DEFAULT_VIEW), options: filterOptions([], [], null), editions: [] };
     TestBed.configureTestingModule({
       providers: [
         { provide: DIALOG_DATA, useValue: data },
@@ -30,6 +30,7 @@ describe('BuilderFiltersDialogComponent', () => {
     expect(element.querySelector('.own')).not.toBeNull();
     expect(element.textContent).toContain('Requerimiento');
     expect(element.textContent).not.toContain('Ordenar por');
+    expect([...element.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Carta', 'Efectos', 'Edición y rareza', 'Valores', 'Mostrar']);
     expect(element.textContent).not.toContain('Tamaño de cartas');
     [...element.querySelectorAll('button')].find((b) => b.textContent?.includes('Limpiar filtros'))?.click();
     expect(clear).toHaveBeenCalled();

@@ -26,6 +26,9 @@ import { FormationEntryComponent } from './formation-entry.component';
 /** The zones whose cards are listed sorted (by kind, level and name), as the hand and their own lists. */
 const SORTED_ZONES = new Set([ZONE_LABELS.hand, ZONE_LABELS.tributeZone, ZONE_LABELS.discardPile]);
 
+/** How quick the second tap of a double tap is, at most. */
+const DOUBLE_TAP_MS = 400;
+
 export interface EffectPromptData {
   prompt: EffectPrompt;
 }
@@ -273,10 +276,20 @@ export class EffectPromptDialogComponent {
     this.chosen.set(id ? new Set([id]) : new Set());
   }
 
-  /** A tap on an offered effect chooses it; on one already chosen, it confirms (while more must be chosen, it lets it go). */
+  /** The effect chosen by the last tap, and when: a quick second tap on it confirms. */
+  private lastTap: { id: string; at: number } | null = null;
+
+  /** A tap on an offered effect chooses it or lets it go; a quick double tap chooses it and confirms. */
   protected tapEffect(id: string): void {
-    if (this.chosen().has(id) && this.canConfirm()) this.confirm();
-    else this.toggle(id);
+    const now = Date.now();
+    const double = this.lastTap?.id === id && now - this.lastTap.at <= DOUBLE_TAP_MS;
+    this.lastTap = null;
+    if (double && this.chosen().has(id) && this.canConfirm()) {
+      this.confirm();
+      return;
+    }
+    this.toggle(id);
+    if (this.chosen().has(id)) this.lastTap = { id, at: now };
   }
 
   protected toggle(id: string): void {

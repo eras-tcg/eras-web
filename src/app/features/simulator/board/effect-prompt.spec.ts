@@ -34,12 +34,25 @@ function open(prompt: Partial<EffectPrompt>) {
 }
 
 describe('EffectPromptDialogComponent: effects to chain', () => {
-  it('a second tap on the chosen effect chains it', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('a quick second tap on the chosen effect chains it', () => {
     const { dialog, resolvePrompt } = open({});
     dialog.tapEffect('a');
     expect(resolvePrompt).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(300);
     dialog.tapEffect('a');
     expect(resolvePrompt).toHaveBeenCalledWith('p1', ['a'], []);
+  });
+
+  it('a slow second tap lets the effect go', () => {
+    const { dialog, resolvePrompt } = open({});
+    dialog.tapEffect('a');
+    vi.advanceTimersByTime(600);
+    dialog.tapEffect('a');
+    expect(dialog.chosen().size).toBe(0);
+    expect(resolvePrompt).not.toHaveBeenCalled();
   });
 
   it('a tap on another effect changes the choice, without chaining', () => {

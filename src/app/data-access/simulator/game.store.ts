@@ -585,9 +585,6 @@ export class GameStore {
   postGameChoice(choice: PostGameChoice): void {
     this.send('POST_GAME_CHOICE', { choice });
   }
-  setMarker(value: number): void {
-    this.send('SET_MARKER', { value });
-  }
   setCounter(value: number): void {
     this.send('SET_COUNTER', { value });
   }

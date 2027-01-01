@@ -1,7 +1,7 @@
 @let p = player();
 <!-- Lives and gem marker -->
 <div class="lives">
-  <eras-resource-pips [attr.data-gems]="p.userId" [value]="p.resourceCount ?? 0" [editable]="!opponent() && game.editorMode()" (valueChange)="game.setMarker($event)" />
+  <eras-resource-pips [attr.data-gems]="p.userId" [value]="p.resourceCount ?? 0" />
   <eras-game-zone
     class="life-zone"
     [class.attack-zone]="attackDrag()"

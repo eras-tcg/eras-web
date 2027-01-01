@@ -148,11 +148,11 @@ export class BoardPage {
   protected readonly chainOpen = signal(false);
   /**
    * A card clicked on the table (selected), shown beside the board with its Materiales, Recursos and effects; not while a
-   * choice of mine is open (it shows its own card there), nor a face-down card I may not see.
+   * choice of mine is up (it shows its own card there; lowered, the table can be looked at), nor a face-down card I may not see.
    */
   protected readonly inspected = computed(() => {
     const id = this.game.selectedId();
-    if (!id || this.game.myPrompt()) return null;
+    if (!id || (this.game.myPrompt() && !this.lookOnly())) return null;
     for (const opponent of [false, true]) {
       const player = opponent ? this.game.opponentState() : this.game.myState();
       // On the table or in a hand (the rival's only when shown)

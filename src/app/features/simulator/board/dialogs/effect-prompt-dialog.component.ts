@@ -18,6 +18,7 @@ import { SheetComponent } from '@ui/surfaces/sheet/sheet.component';
 import { SheetState } from '@ui/surfaces/sheet/sheet-state';
 import { IconName } from '@ui/primitives/icon/icon.component';
 import { EffectCardPanelComponent } from '../effect-card-panel.component';
+import { confirmLabel, declineLabel } from '../choice-labels';
 import { OrderEnd, orderComplete, toggleInOrder } from '../card-order';
 import { sortedCards } from '../hand-order';
 import { FormationEntryComponent } from './formation-entry.component';
@@ -146,32 +147,12 @@ export class EffectPromptDialogComponent {
   /** Sending the rest: every card numbered (one alone needs none). */
   protected readonly canSend = computed(() => !this.sending() && this.orderReady());
 
-  /** Optional choices can be confirmed with nothing chosen ("No bloquear"). */
-  protected readonly confirmLabel = computed(() => {
-    if (this.chosen().size > 0 && this.prompt.purpose === 'RITUAL') return this.prompt.summonerId ? 'Invocar' : 'Continuar';
-    if (this.chosen().size > 0 && this.prompt.purpose === 'SPECIAL') return this.prompt.chosenLabel === 'Material' ? 'Invocar' : 'Continuar';
-    if (this.prompt.purpose === 'SPECIAL') return 'No invocar';
-    if (this.chosen().size > 0 && this.prompt.purpose === 'PRIORITY') return 'Activar';
-    if (this.prompt.purpose === 'ORDER') return 'Encadenar';
-    if (this.prompt.purpose === 'REPLACE') return this.chosen().size > 0 ? 'Usar en su lugar' : 'No evitarlo';
-    if (this.prompt.purpose === 'OPTIONAL') return this.chosen().size > 0 ? 'Encadenar' : 'No encadenar más';
-    if (this.prompt.purpose === 'END_PHASE_CHOICE') {
-      // Forced (both passed): a delayed effect must be applied, there is no passing
-      if (this.chosen().size === 0) return this.prompt.min > 0 ? 'Aplicar el diferido' : 'Pasar';
-      return this.chosen().has('regular') ? 'Encadenar los efectos de fin de turno' : 'Aplicar el diferido';
-    }
-    if (this.prompt.purpose === 'FORMATION_ENTRY') return this.chosen().size > 0 ? (this.prompt.chosenLabel ?? 'Confirmar') : 'Dejarla donde está';
-    // A search: its rest is sent next (with nothing left to order, it goes with this answer)
-    if (this.ordering && this.needsOrder()) return 'Continuar';
-    if (this.chosen().size === 0 && this.prompt.purpose === 'RITUAL') return 'No invocar';
-    if (this.chosen().size > 0 || this.prompt.min > 0) return 'Confirmar';
-    if (this.prompt.purpose === 'RITUAL') return 'No invocar';
-    if (this.prompt.purpose === 'PRIORITY') return 'Pasar';
-    if (this.prompt.purpose === 'BLOCK') return 'No bloquear';
-    if (this.prompt.purpose === 'PROVOKE') return 'No provocar';
-    if (this.prompt.purpose === 'ADVANCE') return 'No subir ninguna';
-    return this.prompt.chosenLabel === 'Atacar' ? 'Atacar al rival' : 'Continuar sin elegir';
-  });
+  /** The choice can be answered with nothing ("No bloquear"): its own button, always beside the one that confirms. */
+  protected readonly canDecline =
+    (!this.required.size || this.oneRequiredFirst) && (this.prompt.min === 0 || this.prompt.purpose === 'SPECIAL' || this.prompt.purpose === 'RITUAL');
+  protected readonly declineLabel = declineLabel(this.prompt);
+  /** A search: its rest is sent next (with nothing left to order, it goes with this answer). */
+  protected readonly confirmLabel = computed(() => (this.ordering && this.needsOrder() ? 'Continuar' : confirmLabel(this.prompt, this.chosen())));
 
   constructor() {
     // The server rejected the answer: let the player fix it and confirm again
@@ -347,6 +328,13 @@ export class EffectPromptDialogComponent {
   protected answer(yes: boolean): void {
     this.sending.set(true);
     this.game.resolvePrompt(this.prompt.id, yes ? this.prompt.validIds.slice(0, 1) : []);
+  }
+
+  /** Answers with nothing, whatever was chosen so far. */
+  protected decline(): void {
+    if (!this.canDecline || this.sending()) return;
+    this.chosen.set(new Set());
+    this.confirm();
   }
 
   /**

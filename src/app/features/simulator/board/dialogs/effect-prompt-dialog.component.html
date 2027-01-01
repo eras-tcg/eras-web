@@ -152,7 +152,10 @@
           ></button>
         }
         <span class="count">{{ chosen().size }} de {{ prompt.max }}</span>
-        <button erasButton type="button" [disabled]="!canConfirm()" [loading]="sending()" (click)="confirm()">{{ confirmLabel() }}</button>
+        @if (canDecline) {
+          <button erasButton variant="secondary" type="button" [disabled]="sending()" (click)="decline()">{{ declineLabel }}</button>
+        }
+        <button erasButton type="button" [disabled]="!chosen().size || !canConfirm()" [loading]="sending()" (click)="confirm()">{{ confirmLabel() }}</button>
       }
     </eras-stack>
   </ng-container>

@@ -25,6 +25,10 @@ function open(prompt: Partial<EffectPrompt>) {
   const dialog = TestBed.createComponent(EffectPromptDialogComponent).componentInstance as unknown as {
     tapEffect(id: string): void;
     chosen(): Set<string>;
+    decline(): void;
+    confirmLabel(): string;
+    readonly canDecline: boolean;
+    readonly declineLabel: string;
   };
   return { dialog, resolvePrompt };
 }
@@ -52,5 +56,27 @@ describe('EffectPromptDialogComponent: effects to chain', () => {
     dialog.tapEffect('a');
     expect(dialog.chosen().size).toBe(0);
     expect(resolvePrompt).not.toHaveBeenCalled();
+  });
+});
+
+describe('EffectPromptDialogComponent: answering with nothing', () => {
+  it('declines even with an effect chosen', () => {
+    const { dialog, resolvePrompt } = open({});
+    dialog.tapEffect('a');
+    expect(dialog.canDecline).toBe(true);
+    dialog.decline();
+    expect(resolvePrompt).toHaveBeenCalledWith('p1', [], []);
+  });
+
+  it('a choice that must be made cannot be declined', () => {
+    const { dialog, resolvePrompt } = open({ purpose: 'ORDER', min: 1, max: 1 });
+    expect(dialog.canDecline).toBe(false);
+    dialog.decline();
+    expect(resolvePrompt).not.toHaveBeenCalled();
+  });
+
+  it('names both buttons by what they do', () => {
+    const { dialog } = open({});
+    expect([dialog.declineLabel, dialog.confirmLabel()]).toEqual(['No encadenar más', 'Encadenar']);
   });
 });

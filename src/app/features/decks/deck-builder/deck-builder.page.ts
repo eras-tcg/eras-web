@@ -300,8 +300,9 @@ export class DeckBuilderPage {
   protected readonly allFinishes = signal(false);
   /** Only the cards the player has, or only the ones they lack ('' for all). */
   protected readonly ownership = signal<'' | 'owned' | 'missing'>('');
+  /** "Obtenidas" or "Todas" is how the player looks at the search, not a filter; "No tengo" (only in the dialog) is one. */
   protected readonly filtersActive = computed(
-    () => hasActiveFilters(this.filters()) || !!this.query() || !!this.ownership(),
+    () => hasActiveFilters(this.filters()) || !!this.query() || this.ownership() === 'missing',
   );
 
   private readonly results = computed(() => {
@@ -523,7 +524,7 @@ export class DeckBuilderPage {
   protected clearFilters(): void {
     this.filters.set(EMPTY_FILTERS);
     this.query.set('');
-    this.ownership.set('');
+    if (this.ownership() === 'missing') this.ownership.set('');
   }
 
   /** One printing per name, as collapsed, but one the player owns when they have any of that name. */

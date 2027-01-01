@@ -1,8 +1,8 @@
 {
-  "commit": "13bce5820ccfc38b2d05d50754674f45a0fc5bee",
+  "commit": "f4d40be5ec200996fd6e05fe892d5e69af1eaf8c",
   "dirty": false,
-  "subject": "Cartas por sala: misma velocidad en el navegador y RoomService en su tamaño",
-  "copiedAt": "2026-12-31T23:44:05.874Z",
+  "subject": "feat(engine): Tenacidad de Hydra is played from the hand before an ally is removed",
+  "copiedAt": "2027-01-01T21:29:18.093Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

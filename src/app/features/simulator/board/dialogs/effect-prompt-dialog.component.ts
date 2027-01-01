@@ -21,6 +21,7 @@ import { EffectCardPanelComponent } from '../effect-card-panel.component';
 import { OrderEnd, orderComplete, toggleInOrder } from '../card-order';
 import { sortedCards } from '../hand-order';
 import { FormationEntryComponent } from './formation-entry.component';
+import { replaceLabel } from './replace-label';
 
 /** The zones whose cards are listed sorted (by kind, level and name), as the hand and their own lists. */
 const SORTED_ZONES = new Set([ZONE_LABELS.hand, ZONE_LABELS.tributeZone, ZONE_LABELS.discardPile]);
@@ -153,7 +154,10 @@ export class EffectPromptDialogComponent {
     if (this.prompt.purpose === 'SPECIAL') return 'No invocar';
     if (this.chosen().size > 0 && this.prompt.purpose === 'PRIORITY') return 'Activar';
     if (this.prompt.purpose === 'ORDER') return 'Encadenar';
-    if (this.prompt.purpose === 'REPLACE') return this.chosen().size > 0 ? 'Usar en su lugar' : 'No evitarlo';
+    if (this.prompt.purpose === 'REPLACE') {
+      const effects = this.prompt.effects ?? [];
+      return replaceLabel(effects, effects.find((e) => this.chosen().has(this.effectKey(e))));
+    }
     if (this.prompt.purpose === 'OPTIONAL') return this.chosen().size > 0 ? 'Encadenar' : 'No encadenar más';
     if (this.prompt.purpose === 'END_PHASE_CHOICE') {
       // Forced (both passed): a delayed effect must be applied, there is no passing

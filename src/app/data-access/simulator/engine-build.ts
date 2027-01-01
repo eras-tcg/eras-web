@@ -1,8 +1,8 @@
 // Written by `npm run engine:update` (scripts/engine-update.mjs): do not edit.
 /** The vendored engine's build (vendor/eras-engine/BUILD.json): it versions the engine's assets (/engine/*.json). */
-export const ENGINE_BUILD = '13bce5820ccf';
+export const ENGINE_BUILD = 'f4d40be5ec20';
 /** The engine itself (its source summed up): published cards name the one they need. */
-export const ENGINE_ID = 'fceeca49b7340eed';
+export const ENGINE_ID = 'c50325bdfbeb17ce';
 /** The vendored cards: the greater number, the later (0: a local build), and what they are. */
-export const CARDS_NUMBER = 1798760640;
-export const CARDS_ID = 'c1fbab8afa946ac6';
+export const CARDS_NUMBER = 1798838943;
+export const CARDS_ID = '27421e49b4501a88';

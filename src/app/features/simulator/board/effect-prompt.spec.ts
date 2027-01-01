@@ -100,6 +100,10 @@ describe('answerLabels', () => {
     expect(answerLabels({ purpose: 'LIFE_PLAY' } as EffectPrompt)).toEqual({ yes: 'Jugar', no: 'A la mano' });
   });
 
+  it('a life that can reinforce: reinforce, or to the hand', () => {
+    expect(answerLabels({ purpose: 'REINFORCE' } as EffectPrompt)).toEqual({ yes: 'Reforzar', no: 'A la mano' });
+  });
+
   it('any other yes / no keeps its answers', () => {
     expect(answerLabels({ purpose: null } as EffectPrompt)).toEqual({ yes: 'Sí', no: 'No' });
   });

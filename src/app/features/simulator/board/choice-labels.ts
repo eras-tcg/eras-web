@@ -49,7 +49,9 @@ export function confirmLabel(prompt: EffectPrompt, chosen: ReadonlySet<string>):
   }
 }
 
-/** The two answers of a yes / no. A revealed life that can be played goes to the hand when it is not. */
+/** The two answers of a yes / no. A revealed life that is not played, or does not reinforce, goes to the hand. */
 export function answerLabels(prompt: EffectPrompt): { yes: string; no: string } {
-  return prompt.purpose === 'LIFE_PLAY' ? { yes: 'Jugar', no: 'A la mano' } : { yes: 'Sí', no: 'No' };
+  if (prompt.purpose === 'LIFE_PLAY') return { yes: 'Jugar', no: 'A la mano' };
+  if (prompt.purpose === 'REINFORCE') return { yes: 'Reforzar', no: 'A la mano' };
+  return { yes: 'Sí', no: 'No' };
 }

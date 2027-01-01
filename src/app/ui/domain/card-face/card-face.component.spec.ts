@@ -32,6 +32,21 @@ describe('CardFaceComponent', () => {
     expect(el.querySelector('.gold')).toBeNull();
   });
 
+  it('shows its name when the picture cannot be loaded, and tries again once connected', () => {
+    const fixture = TestBed.createComponent(CardFaceComponent);
+    fixture.componentRef.setInput('src', '/a.jpg');
+    fixture.componentRef.setInput('name', 'Duregón');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector('img')?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('.missing')?.textContent).toBe('Duregón');
+    window.dispatchEvent(new Event('online'));
+    fixture.detectChanges();
+    expect(el.querySelector('img')).not.toBeNull();
+  });
+
   it('shows its back face down, and over a corner when peeked', () => {
     const down = face({ src: '/a.jpg', hidden: true });
     expect(down.querySelector('img')).toBeNull();

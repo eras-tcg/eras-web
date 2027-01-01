@@ -3,7 +3,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { EditModeService } from '@core/auth/edit-mode.service';
 import { persistedFlag } from '@core/storage/persisted-flag';
 import { Deck } from '../decks/deck.model';
-import { LOCAL_ROOM_ID, LocalMatchConfig } from './engine-protocol';
+import { GameSoFar, LOCAL_ROOM_ID, LocalMatchConfig } from './engine-protocol';
 import { GameTransport, TransportEvents } from './game-transport';
 import { GameTransports } from './game-transports';
 import { applyLocalMove, isMatchActive } from './game-rules';
@@ -256,8 +256,8 @@ export class GameStore {
    * Modo solo sin conexión: a game against the bot in this browser, with the given decks (`config.decks`; `decks`, the
    * same as the pre-room lists them). Resolves once the engine has made the room; then it is played as online.
    */
-  connectLocal(config: LocalMatchConfig, decks: Deck[]): Promise<void> {
-    const opened = this.open(config.roomId ?? LOCAL_ROOM_ID, this.transports.local(config));
+  connectLocal(config: LocalMatchConfig, decks: Deck[], resume?: GameSoFar): Promise<void> {
+    const opened = this.open(config.roomId ?? LOCAL_ROOM_ID, this.transports.local(config, resume));
     this.localDecks.set(decks);
     return opened;
   }

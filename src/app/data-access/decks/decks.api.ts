@@ -21,7 +21,8 @@ export class DecksApi {
     return this.http.get<Deck>(this.api.url(`/api/drive/decklists/${encodeURIComponent(id)}`));
   }
 
-  create(request: DeckSaveRequest): Observable<Deck> {
+  /** `createdAt`: when the player made it (a try whose answer was lost is told by it). */
+  create(request: DeckSaveRequest & { createdAt?: string }): Observable<Deck> {
     return this.http.post<Deck>(this.api.url('/api/drive/decklists'), request);
   }
 

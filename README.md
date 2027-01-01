@@ -26,8 +26,34 @@ would push, so the board and `GameStore` are the same as online. The option is a
   cards installed once). `OfflineGame` builds the game: the starter decks (`/engine/starter-decks.json`) and the
   player's own decks, loaded in this visit or kept on the device (`local-decks.ts`, mapped as the server's `DeckLoader`
   does). The room is always `local`; `RoomsApi.createLocal()`/`get('local')` describe it without the server.
-- **Not available offline:** manual (editor) actions, ranked, reconnection and sharing the room. A reload ends the game
-  (back to "Jugar"; the decks are still offered). Rewards and the match history come once connected (below).
+- **Not available offline:** manual (editor) actions, ranked and sharing the room. Rewards and the match history come once connected (below).
+
+- **Going on with a game** (2.27, `offline-match.ts`): the worker tells each step (`progress`) and the page keeps the
+  game in course in IndexedDB (`offline-match:<userId>:game`, its configuration, once; `:steps`, each action with the
+  bot's moves). After a reload the board goes on by itself, and "Jugar" shows **Continuar partida**: the engine plays
+  the steps again (`replaySteps`) and the board joins the room to get its state. Only with the same engine build and
+  the same cards (`canResume`): after an update it cannot, and the player is told. Leaving the game, or its end, drops it.
+- **A game that will not count** is told before playing (`offline-rewards.ts`, with the collection kept on the device),
+  and a refused one says why in the notice.
+
+### Everything but online play without the connection (2.27)
+
+In the installed app and in the browser, with no network or with the server out of reach:
+
+- **Cards, editions, collection, deckboxes and decks** are read from the device (`offline-library.ts`, the whole
+  catalog, kept after each load with the connection). `worksFromDevice` (`core/server/server-access.ts`) lists the
+  screens that prefer the server but open without it: the cards, a deck, the deck builder.
+- **Saving and deleting decks** (`data-access/decks/pending-decks-rules.ts`, pure, and `pending-decks.ts`): kept in
+  IndexedDB (`pending-decks:<userId>`, one change per deck) and shown over the server's decks; `OfflineLibrarySync`
+  sends them each time the server can be reached, before the games. A new deck has a `local-…` id until then. Nothing is
+  overwritten: a deck that also changed elsewhere stays and the player's becomes "… (copia)"; a creation whose answer
+  was lost is found by its `createdAt` instead of made twice. Refused, it stays on the device with the reason in "Mazos".
+- **A deck being edited** is kept in `localStorage` on each change (`deck-draft-storage.ts`) until saved or discarded:
+  closing ERAS loses nothing, and the builder offers to discard what it recovered.
+- **Preferences** changed without the server win over the account's and are sent (`preference-sync.ts`).
+- **A card whose picture is not on the device** shows its name (`eras-card-face`).
+- **Still needs the server:** online and ranked games, the shop and packs, crafting, claiming missions, deckboxes'
+  changes, public decks, rankings, administration.
 
 ### Offline games and rewards (2.6)
 
@@ -48,7 +74,7 @@ legal and the player owns its cards, even if the saved deck was edited or delete
   new UUID and the engine's build (`ENGINE_BUILD`); at most 50 per player (the oldest go first); kept across reloads,
   offline starts and signing out (they are the player's, sent when they sign in again).
 - **Sent on connecting** (`offline-games-upload.ts`, its own chunk, started by `OfflineLibrarySync`, which DataPrefetch
-  makes when the player connects, after each sync of the library; and when a game ends: before connecting the
+  makes when the player connects, each time the server can be reached again and after each sync of the library; and when a game ends: before connecting the
   connection gate refuses it at once, nothing reaches the server): `POST /api/simulator/offline-games`
   `{"games": [game]}`, one game per request (the server plays each again). Counted, counted before or refused: dropped
   from the device; left for later by the server (`retry`: busy, or the player's replays of the day spent; never a refusal)
@@ -80,8 +106,8 @@ conexión" (profile).
   the progress and how many are kept. It also asks the browser to keep the storage (`navigator.storage.persist`), as
   installing does; a first visit never asks.
 - **Decks for offline:** whenever the player's decks and the card catalog are loaded online they are kept in IndexedDB
-  (`eras` / `kv`, key `offline-library:<userId>`: the decks and only the catalog's part they and the starter decks
-  need; `offline-library-sync.ts`). Modo solo sin conexión offers them after a reload or an offline start. Signing
+  (`eras` / `kv`, key `offline-library:<userId>`: the decks, the whole catalog, the collection and the deckboxes;
+  `offline-library-sync.ts`). Modo solo sin conexión offers them after a reload or an offline start. Signing
   out deletes them.
 - **Offline start:** the installed app opens without the network on "Jugar" (from the home), without waiting for the
   backend (the AWS warm-up screen is skipped while offline), with a "Sin conexión" notice and the server's modes left
@@ -113,11 +139,12 @@ app: `core/pwa/app-mode.ts`, decided once at start). The browser's tab keeps the
   to have signed in once; without a session it connects at start, as the login needs the server.
   - **Works before connecting:** the hub (with the editions' artwork kept from the last visit), Jugar, Modo solo sin
     conexión (the engine in a worker, the player's decks kept on the device), the tutorial, the player's decks kept
-    on the device (Mazos: browsing; opening or editing one connects), the profile's preferences.
+    on the device (Mazos), the profile's preferences.
   - **Connects first:** Online, Modo solo with the server's bot, the Sala de pruebas, ranked/ranking, missions, the
     shop and the gems, the card catalog, Social (public decks, tierlist), a deck's page, the deck builder,
     administration: any screen not listed in `routeNeedsServer` (new screens need the server by default). They show a
-    small crossed-out cloud; tapping one connects (`connectionGuard` on the shell's screens), then opens it.
+    small crossed-out cloud; the cards, a deck's page and the deck builder open with the device's copy if it cannot connect
+    (`worksFromDevice`, 2.27); tapping one connects (`connectionGuard` on the shell's screens), then opens it.
   - **"Conectar"** (the quick buttons, top right): *Sin conectar* / *Conectando…* / *Conectado* / *Sin internet*.
   - **Connecting:** the existing warm-up (health check, `/wake`, waiting) shown over the app with "Seguir sin
     conexión"; then the stores load (wallet, missions, progression, rank, avatar, collection, the prefetch) and the

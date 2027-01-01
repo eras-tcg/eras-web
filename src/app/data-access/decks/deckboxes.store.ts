@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { apiErrorMessage } from '@core/http/api-error';
+import { OnlineStatus, isUnreachable } from '@core/server/online-status';
 import { ServerAccess } from '@core/server/server-access';
 import { Observable, firstValueFrom } from 'rxjs';
 import { DeckBox, DeckBoxSaveRequest } from './deckbox.model';
@@ -8,12 +9,13 @@ import { DeckBoxesApi } from './deckboxes.api';
 
 /**
  * The signed-in player's deckboxes, in their order, loaded once per account. Writes throw a readable message and
- * keep the list as the server answers it. Before connecting (installed app) there are none.
+ * keep the list as the server answers it. Without the server, the ones kept on the device (offline-library.ts).
  */
 @Injectable({ providedIn: 'root' })
 export class DeckBoxesStore {
   private readonly api = inject(DeckBoxesApi);
   private readonly access = inject(ServerAccess);
+  private readonly network = inject(OnlineStatus);
   private owner: string | null = null;
   private pending: { userId: string; promise: Promise<void> } | null = null;
 
@@ -21,7 +23,7 @@ export class DeckBoxesStore {
   readonly error = signal<string | null>(null);
 
   load(userId: string, force = false): Promise<void> {
-    if (!this.access.allowed()) return Promise.resolve();
+    if (!this.access.allowed() || !this.network.online()) return this.loadKept(userId);
     if (this.owner === userId && !force) return Promise.resolve();
     if (!force && this.pending?.userId === userId) return this.pending.promise;
     const promise = (async () => {
@@ -32,13 +34,30 @@ export class DeckBoxesStore {
         this.boxes.set(sorted(boxes));
         this.owner = userId;
       } catch (e) {
-        this.error.set(apiErrorMessage(e, 'No se pudieron cargar tus deckboxes'));
+        if (isUnreachable(e)) await this.loadKept(userId);
+        else this.error.set(apiErrorMessage(e, 'No se pudieron cargar tus deckboxes'));
       }
     })().finally(() => {
       if (this.pending?.promise === promise) this.pending = null;
     });
     this.pending = { userId, promise };
     return promise;
+  }
+
+  /** Whose deckboxes the server gave (null: none read yet). */
+  ownerId(): string | null {
+    return this.owner;
+  }
+
+  private async loadKept(userId: string): Promise<void> {
+    if (this.owner === userId) return;
+    try {
+      const { offlineLibrary } = await import('../simulator/offline-library');
+      const kept = (await offlineLibrary.load(userId))?.boxes;
+      if (kept && this.owner !== userId) this.boxes.set(sorted(kept));
+    } catch {
+      // Nothing kept (or no IndexedDB): every deck loose until connected
+    }
   }
 
   async create(request: DeckBoxSaveRequest): Promise<DeckBox> {

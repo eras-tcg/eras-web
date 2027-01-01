@@ -30,6 +30,8 @@ const PLAY_MENU: HubMenuItem[] = [
 const OFFLINE_ITEM: HubMenuItem = { id: 'offline', label: 'Modo solo sin conexión', icon: 'wifi-off' };
 /** Sala de pruebas without the connection: the engine in this browser, the player on both sides. */
 const OFFLINE_TESTS_ITEM: HubMenuItem = { id: 'tests-offline', label: 'Sala de pruebas', icon: 'edit' };
+/** The game against the bot left half played in this browser. */
+const RESUME_ITEM: HubMenuItem = { id: 'resume', label: 'Continuar partida', icon: 'bot' };
 /** Without the server, these play in this browser instead. */
 const OFFLINE_SWAP: Record<string, HubMenuItem> = { bot: OFFLINE_ITEM, tests: OFFLINE_TESTS_ITEM };
 /** The modes that need the server. */
@@ -137,8 +139,13 @@ export class PlayPage {
   protected readonly cutOff = computed(() => !this.network.online() || this.unreachable() || this.warmup.state() === 'failed');
   protected readonly offlineNow = computed(() => !this.network.online());
   protected readonly menu = computed(() =>
-    playMenu({ cutOff: this.cutOff(), offline: this.offlineNow(), local: this.connection.needsConnect() }),
+    [
+      ...(this.saved() ? [RESUME_ITEM] : []),
+      ...playMenu({ cutOff: this.cutOff(), offline: this.offlineNow(), local: this.connection.needsConnect() }),
+    ],
   );
+  /** There is an offline game half played to go on with. */
+  protected readonly saved = signal(false);
   protected readonly busy = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
@@ -147,12 +154,14 @@ export class PlayPage {
    * or Modo solo sin conexión (the engine's room in this browser).
    */
   protected async start(mode: string): Promise<void> {
+    if (mode === 'resume') return this.resume();
     if (this.busy() || !['bot', 'tests', 'offline', 'tests-offline'].includes(mode)) return;
     const local = mode === 'offline' || mode === 'tests-offline';
     this.busy.set(mode);
     this.error.set(null);
     try {
       if (local) {
+        if (this.saved() && !(await this.confirmNew())) return;
         const roomId = await this.offline.start(mode === 'tests-offline');
         await this.router.navigate(['/simulator', roomId, 'board']);
         return;
@@ -183,7 +192,33 @@ export class PlayPage {
     }
   }
 
+  /** "Continuar partida": the offline game left half played, where it was. */
+  private async resume(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set('resume');
+    this.error.set(null);
+    try {
+      const roomId = await this.offline.resume();
+      if (roomId) await this.router.navigate(['/simulator', roomId, 'board']);
+    } catch (e) {
+      this.error.set(apiErrorMessage(e, 'No se pudo retomar la partida'));
+    } finally {
+      this.saved.set(await this.offline.hasSaved());
+      this.busy.set(null);
+    }
+  }
+
+  private confirmNew(): Promise<boolean> {
+    return this.modal.confirm({
+      title: 'Empezar otra partida',
+      message: 'Tienes una partida sin conexión a medias. Si empiezas otra, se pierde.',
+      confirmLabel: 'Empezar otra',
+      danger: true,
+    });
+  }
+
   constructor() {
+    void this.offline.hasSaved().then((saved) => this.saved.set(saved));
     this.androidApp.lookUp();
     this.desktopApp.lookUp();
   }

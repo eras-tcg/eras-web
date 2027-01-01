@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { apiErrorMessage } from '@core/http/api-error';
 import { AuthService } from '@core/auth/auth.service';
+import { OnlineStatus, isUnreachable } from '@core/server/online-status';
 import { ServerAccess } from '@core/server/server-access';
 import { firstValueFrom } from 'rxjs';
 import { CardMeta, CardRefData, CatalogCard, DriveCard } from './card.model';
@@ -10,14 +11,15 @@ import { SharedLoad } from '../shared/shared-load';
 
 /**
  * Whole card catalog (images + metadata + reference data), loaded once and shared. The installed app before connecting
- * (ServerAccess) has the part of it kept on the device for the player's decks and the starter decks
- * (offline-library.ts); connecting reads the whole of it.
+ * (ServerAccess), and any page without the connection, has the one kept on the device the last time
+ * (offline-library.ts); connecting reads it again.
  */
 @Injectable({ providedIn: 'root' })
 export class CardsStore {
   private readonly api = inject(CardsApi);
   private readonly access = inject(ServerAccess);
   private readonly auth = inject(AuthService);
+  private readonly network = inject(OnlineStatus);
 
   private readonly images = signal<DriveCard[]>([]);
   private readonly meta = signal<CardMeta[]>([]);
@@ -32,6 +34,11 @@ export class CardsStore {
       if (user !== undefined && now !== user && this.loaded) void this.load(true);
       user = now;
     });
+  }
+
+  /** The whole catalog was read from the server in this visit (not the device's copy). */
+  complete(): boolean {
+    return this.loaded;
   }
 
   readonly ref = signal<CardRefData | null>(null);
@@ -84,11 +91,11 @@ export class CardsStore {
 
   /** Loads it unless already loaded; a load already on its way is shared (a page opened during the prefetch waits for it). */
   load(force = false): Promise<void> {
-    if (!this.access.allowed()) return this.loadKept();
+    if (!this.access.allowed() || !this.network.online()) return this.loadKept();
     return this.loader.run(force);
   }
 
-  /** Not connected: the cards kept on the device with the player's decks (not marked as loaded). */
+  /** Without the server: the catalog kept on the device (not marked as loaded). */
   private async loadKept(): Promise<void> {
     const userId = this.auth.user()?.id;
     if (!userId || this.loaded) return;
@@ -99,6 +106,11 @@ export class CardsStore {
       if (kept && !this.loaded) {
         this.images.set(kept.images);
         this.meta.set(kept.meta);
+        this.ref.set(kept.ref ?? null);
+        this.unprogrammed.set(kept.unprogrammed ?? {});
+        this.error.set(null);
+      } else if (!kept && !this.network.online() && !this.images().length) {
+        this.error.set('Sin internet: las cartas se guardan en este dispositivo la primera vez que te conectas.');
       }
     } catch {
       // Nothing kept (or no IndexedDB): no cards until connected
@@ -123,7 +135,8 @@ export class CardsStore {
       this.unprogrammed.set(unprogrammed);
       this.loaded = true;
     } catch (e) {
-      this.error.set(apiErrorMessage(e, 'No se pudieron cargar las cartas'));
+      if (isUnreachable(e)) await this.loadKept();
+      if (!this.images().length) this.error.set(apiErrorMessage(e, 'No se pudieron cargar las cartas'));
     } finally {
       this.loading.set(false);
     }

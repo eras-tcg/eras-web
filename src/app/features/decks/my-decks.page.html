@@ -5,6 +5,19 @@
   @if (boxes.error() ?? error(); as message) {
     <eras-alert tone="danger">{{ message }}</eras-alert>
   }
+  @if (store.unsent(); as unsent) {
+    @if (unsent.count) {
+      <eras-alert>
+        @if (unsent.refused.length) {
+          @for (r of unsent.refused; track $index) {
+            <div>«{{ r.name }}» está solo en este dispositivo: {{ r.why }}</div>
+          }
+        } @else {
+          Tienes cambios guardados solo en este dispositivo. Se enviarán a tu cuenta cuando te conectes.
+        }
+      </eras-alert>
+    }
+  }
 
   <eras-deck-browser
     showVisibility

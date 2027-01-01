@@ -8,7 +8,7 @@
  */
 import { EngineApi, LocalMatch } from '@eras/engine';
 import type { EngineAssets, FromEngine, ToEngine } from './engine-protocol';
-import { GameRecorder } from './offline-record';
+import { GameRecorder, replaySteps } from './offline-record';
 
 const post = (message: FromEngine) => postMessage(message);
 
@@ -24,6 +24,7 @@ let recorder: GameRecorder | null = null;
 function recordEnd(id: number, game: LocalMatch): void {
   const finished = recorder?.check(game.status(), () => game.result(), Date.now());
   if (finished) post({ kind: 'finished', id, game: finished });
+  if (recorder) post({ kind: 'progress', id, status: game.status(), game: recorder.soFar() });
 }
 
 /** The cards and the bot's resources, installed once (the engine reads them before its first game). */
@@ -120,9 +121,12 @@ addEventListener('message', async ({ data }: MessageEvent<ToEngine>) => {
         if (!installed) throw new Error('El motor no está cargado');
         await installed;
         held = false;
-        match = new LocalMatch(JSON.stringify(data.config));
+        const game = new LocalMatch(JSON.stringify(data.config));
+        const record = new GameRecorder(data.config, data.resume?.startedAt ?? Date.now());
+        if (data.resume) replaySteps(game, record, data.resume.steps, Date.now());
+        match = game;
         matchId = data.id;
-        recorder = new GameRecorder(data.config, Date.now());
+        recorder = record;
         post({ kind: 'created', id: data.id, roomId: match.roomId, userId: match.userId });
       } catch (e) {
         post({ kind: 'error', id: data.id, message: errorText(e) });
@@ -158,6 +162,7 @@ addEventListener('message', async ({ data }: MessageEvent<ToEngine>) => {
       stopBot();
       match = null;
       recorder = null;
+      post({ kind: 'disposed', id: data.id });
       return;
   }
 });

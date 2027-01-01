@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { KeyValueStore } from '@core/storage/kv-store';
 import { OfflineGameQueue, PendingGame } from './offline-games';
-import { OfflineGamesUpload, OfflineGameVerdict, showNotice, summaryText } from './offline-games-upload';
+import { OfflineGamesUpload, OfflineGameVerdict, rejectionReason, showNotice, summaryText } from './offline-games-upload';
 
 const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 
@@ -27,6 +27,8 @@ const game = (id: string): PendingGame => ({
   actions: [{ body: '{"type":"JOIN_ROOM","payload":{}}', botMoves: 0 }],
   result: { status: 'POST_GAME', gamesEnded: 1, winnerId: 'u1', endReason: 'lives', turns: 9, digest: '0123456789abcdef' },
 });
+
+const UPDATED = 'el juego se actualizó después de esa partida y ya no se puede revisar';
 
 describe('OfflineGamesUpload', () => {
   let store: KeyValueStore;
@@ -107,8 +109,8 @@ describe('OfflineGamesUpload', () => {
       ],
     });
     request.flush({ results: [{ id: 'a', status: 'rejected', reason: 'mismatch' }] });
-    expect(await sent).toEqual({ accepted: 0, won: 0, missions: 0, rejected: 1, pending: 0 });
-    expect(notices).toEqual(['1 partida sin conexión no se pudo registrar']);
+    expect(await sent).toEqual({ accepted: 0, won: 0, missions: 0, rejected: 1, pending: 0, reasons: [UPDATED] });
+    expect(notices).toEqual([`1 partida sin conexión no se pudo registrar. Motivo: ${UPDATED}`]);
   });
 
   it('keeps what the server leaves for later, or could not be sent, and stops there', async () => {
@@ -131,8 +133,8 @@ describe('OfflineGamesUpload', () => {
     const last = upload.send('u1');
     await answer(() => ({ error: 413 }));
     await answer(() => ({ status: 'accepted', credit: { won: true, turns: 3, progress: [], matchId: null } }));
-    expect(await last).toEqual({ accepted: 1, won: 1, missions: 0, rejected: 1, pending: 0 });
-    expect(notices).toEqual(['1 partida sin conexión registrada · 1 victoria · 1 no se pudo registrar']);
+    expect(await last).toEqual({ accepted: 1, won: 1, missions: 0, rejected: 1, pending: 0, reasons: ['x'] });
+    expect(notices).toEqual(['1 partida sin conexión registrada · 1 victoria · 1 no se pudo registrar. Motivo: x']);
   });
 
   it('nothing to send says nothing', async () => {
@@ -169,5 +171,14 @@ describe('summaryText', () => {
     expect(summaryText({ accepted: 2, won: 1, missions: 2, rejected: 0, pending: 0 })).toBe(
       '2 partidas sin conexión registradas · 1 victoria · tus misiones avanzaron',
     );
+  });
+});
+
+describe('rejectionReason', () => {
+  it('says the server\'s words, or that the game was updated since', () => {
+    expect(rejectionReason({ reason: 'deck', message: 'Te faltan cartas.' }, 'e1', 'e1')).toBe('te faltan cartas');
+    expect(rejectionReason({ reason: 'mismatch', message: 'No coincide' }, 'e0', 'e1')).toBe(UPDATED);
+    expect(rejectionReason({ reason: 'mismatch', message: 'No coincide' }, 'e1', 'e1')).toBe('no coincide');
+    expect(rejectionReason({}, 'e1', 'e1')).toBeNull();
   });
 });

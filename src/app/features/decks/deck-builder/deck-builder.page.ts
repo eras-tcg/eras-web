@@ -237,6 +237,8 @@ export class DeckBuilderPage {
   protected readonly loadError = signal<string | null>(null);
   protected readonly saveError = signal<string | null>(null);
   protected readonly savedNotice = signal(false);
+  /** The deck is saved on this device only: the server takes it when it can be reached. */
+  protected readonly onDevice = computed(() => this.decks.waiting(this.draft.id()));
   protected readonly importWarnings = signal<string[]>([]);
   protected readonly copyNotice = signal(false);
 
@@ -357,11 +359,12 @@ export class DeckBuilderPage {
       const id = this.id();
       const copy = this.copy() === 'true';
       const catalog = this.cards.cards();
-      if (!id || catalog.length === 0) return;
-      const key = `${id}|${copy}`;
+      if (catalog.length === 0) return;
+      const key = `${id ?? ''}|${copy}`;
       if (this.loadedFor === key) return;
       this.loadedFor = key;
-      untracked(() => void this.loadDeck(id, copy, catalog));
+      // (A new deck: what an earlier visit left unsaved, if anything)
+      untracked(() => (id ? void this.loadDeck(id, copy, catalog) : this.draft.keep(catalog, null, false)));
     });
 
     // A new search starts again from the first page
@@ -388,6 +391,7 @@ export class DeckBuilderPage {
     const notMine = deck.systemDeck ? !this.editMode.allows('simulator_admin') : deck.userId !== this.auth.user()?.id;
     this.copyNotice.set(!copy && notMine);
     this.draft.load(deck, catalog, copy || notMine);
+    this.draft.keep(catalog, deck.id, copy || notMine);
     this.shownDeck.set(`${id}|${copy}`);
   }
 
@@ -454,11 +458,11 @@ export class DeckBuilderPage {
     this.saveError.set(null);
     const isNew = this.draft.id() === null;
     try {
-      await this.draft.save();
       // A new deck started inside a deckbox ("Nuevo mazo" there) goes into it
       const box = this.box();
-      const savedId = this.draft.id();
-      if (isNew && box && savedId) await this.deckBoxes.moveDeck(savedId, box);
+      await this.draft.save(isNew ? (box ?? null) : null);
+      const userId = this.auth.user()?.id;
+      if (isNew && box && userId) await this.deckBoxes.load(userId, true);
       this.savedNotice.set(true);
       this.copyNotice.set(false);
     } catch (e) {
@@ -632,12 +636,18 @@ export class DeckBuilderPage {
 
   /** Used by the route's canDeactivate guard: with unsaved changes it asks whether to save or discard them. */
   async confirmLeave(): Promise<boolean> {
-    if (!this.draft.dirty() || this.draft.total() === 0) return true;
+    if (!this.draft.dirty() || this.draft.total() === 0) {
+      this.draft.forget();
+      return true;
+    }
     const data: LeaveDeckData = { canSave: this.canSave() };
     const choice = await firstValueFrom(
       this.modal.open<LeaveChoice, LeaveDeckData>(LeaveDeckDialogComponent, { data }).closed,
     );
-    if (choice === 'discard') return true;
+    if (choice === 'discard') {
+      this.draft.forget();
+      return true;
+    }
     if (choice !== 'save') return false;
     await this.save();
     return !this.draft.dirty();

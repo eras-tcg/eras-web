@@ -4,7 +4,8 @@ import { CARD_SHINE } from '../card-image/card-shine';
 
 /**
  * The one drawing of a card, wherever it shows (web pages and the game table): its picture at the printed proportions
- * (63×88) with corners in proportion to its size, or its back (`hidden`), or its name when it has no picture. Over the
+ * (63×88) with corners in proportion to its size, or its back (`hidden`), or its name when it has no picture or it cannot be loaded (without
+ * the connection, one the device does not keep). Over the
  * picture, everything that is part of the card itself:
  * - its still shine (the glossy coat of rarity R and above and the gold border's metal, from the PNG drawn with its
  *   render, found from `src` or given as `shineSrc`; `noShine` or a `.no-card-shine` ancestor leaves it out);
@@ -35,8 +36,8 @@ import { CARD_SHINE } from '../card-image/card-shine';
     <div class="face">
       @if (hidden()) {
         <span class="back" aria-hidden="true"></span>
-      } @else if (src()) {
-        <img [src]="src()" [alt]="alt()" [attr.loading]="eager() ? null : 'lazy'" decoding="async" draggable="false" />
+      } @else if (src() && failed() !== src()) {
+        <img [src]="src()" [alt]="alt()" [attr.loading]="eager() ? null : 'lazy'" decoding="async" draggable="false" (error)="failed.set(src())" />
         @if (glossUrl(); as url) {
           <span class="gloss" [class.full]="!!masks()" [style.--card-shine]="'url(&quot;' + url + '&quot;)'" aria-hidden="true"></span>
         }
@@ -80,6 +81,7 @@ import { CARD_SHINE } from '../card-image/card-shine';
     '[style.--gloss-y.%]': 'light()?.glossY',
     '[style.--gloss]': 'light()?.gloss',
     '[style.--metal.px]': 'metal()',
+    '(window:online)': 'failed.set(null)',
     '(pointerdown)': 'grab($event)',
     '(pointermove)': 'drag($event)',
     '(pointerup)': 'release($event)',
@@ -227,6 +229,8 @@ import { CARD_SHINE } from '../card-image/card-shine';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardFaceComponent {
+  /** The picture that could not be loaded (tried again when the connection is back). */
+  protected readonly failed = signal<string | null>(null);
   readonly src = input<string | null>(null);
   readonly alt = input('');
   /** Shown instead of the picture when there is none (a test card). */

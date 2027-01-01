@@ -58,7 +58,7 @@ export type ToEngine =
   /** Loads the cards and the bot's resources (once per worker; again is a no-op). */
   | { kind: 'init'; assets: EngineAssets }
   /** A new game (any game before it is dropped). `id` names it: what the worker says of it carries the id. */
-  | { kind: 'create'; id: number; config: LocalMatchConfig }
+  | { kind: 'create'; id: number; config: LocalMatchConfig; /** A game to go on with: played again up to here first. */ resume?: GameSoFar }
   /** The player's action: the body the board publishes online to /app/room/{id}/action. */
   | { kind: 'action'; id: number; body: string }
   /** The game is over for the page: the bot stops. */
@@ -70,6 +70,12 @@ export type ToEngine =
 export interface RecordedStep {
   body: string;
   botMoves: number;
+}
+
+/** A game in course: when its room was made and every step since (with its configuration, it can be played again). */
+export interface GameSoFar {
+  startedAt: number;
+  steps: RecordedStep[];
 }
 
 /** `LocalMatch.result()`: the game as it ended (the server plays it again and compares). */
@@ -105,6 +111,10 @@ export type FromEngine =
   /** A game of the room reached its post-game: its record, for the rewards once connected. */
   | { kind: 'finished'; id: number; game: FinishedGame }
   | { kind: 'ready'; cards: number; botResources: number; /** The published cards were installed. */ published?: boolean }
+  /** After each step: the room's status and the game so far, kept to go on with it after a reload (offline-match.ts). */
+  | { kind: 'progress'; id: number; status: string; game: GameSoFar }
+  /** The page left the game. */
+  | { kind: 'disposed'; id: number }
   | { kind: 'created'; id: number; roomId: string; userId: string }
   /** A message the server would push to /user/queue/room/{id}, byte for byte. */
   | { kind: 'message'; id: number; body: string }

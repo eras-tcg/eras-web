@@ -58,7 +58,7 @@ const CUTS: Record<number, readonly string[]> = {
         }
       }
       @if (pieces().length === 0) {
-        <span class="placeholder" aria-hidden="true"><eras-icon name="box" /></span>
+        <span class="placeholder" aria-hidden="true"><eras-icon name="deckbox" /></span>
       }
       @if (cuts().length) {
         <svg class="cuts" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

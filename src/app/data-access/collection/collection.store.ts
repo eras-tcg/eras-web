@@ -6,7 +6,7 @@ import { apiErrorMessage } from '@core/http/api-error';
 import { firstValueFrom } from 'rxjs';
 import { CollectionApi } from './collection.api';
 import { Collection, Finish } from './collection.model';
-import { FINISHES, breakPlan, extraCopies, ownedCount } from './collection-rules';
+import { FINISHES, breakPlan, ownedCount } from './collection-rules';
 
 /**
  * The signed-in player's cards and fragments, kept by the server: loaded for whoever signs in, and replaced by what
@@ -25,7 +25,6 @@ export class CollectionStore {
   /** Why the last change was refused, in Spanish (null when it went through). */
   readonly error = signal<string | null>(null);
   readonly fragments = computed(() => this.collection()?.fragments ?? {});
-  readonly extras = computed(() => extraCopies(this.collection()));
 
   private owner: string | null = null;
 
@@ -101,10 +100,6 @@ export class CollectionStore {
     const id = this.auth.user()?.id;
     if (!id) return Promise.resolve(false);
     return this.change(() => firstValueFrom(this.api.setFragments(id, fragments)), 'No se pudieron guardar los fragmentos');
-  }
-
-  breakExtras(): Promise<boolean> {
-    return this.change(() => firstValueFrom(this.api.breakExtras()), 'No se pudieron romper las copias sobrantes');
   }
 
   private async crafting(request: () => Promise<{ finishes: Finish[]; collection: Collection }>): Promise<Finish[]> {

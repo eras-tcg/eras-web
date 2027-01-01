@@ -8,7 +8,7 @@
     --zone-label-spacing: 0;
 
     // The three columns of the table even on a narrow phone (the narrow-screen layout stacks them)
-    grid-template-columns: var(--side, 7.5rem) minmax(0, 1fr) var(--side, 7.5rem);
+    grid-template-columns: var(--table-side) minmax(0, 1fr) var(--table-side);
     grid-template-rows: minmax(0, 1fr) var(--hand-peek);
     grid-template-areas:
       'lives field piles'
@@ -63,22 +63,11 @@
     inset-block-start: 0.1rem;
     inset-inline-start: var(--space-3);
     font-size: 0.55rem;
-    opacity: 0.7;
-  }
-
-  .placed {
-    --game-card-width: min(var(--field-card-max, 9rem), calc((100cqh - 4px) * 63 / 88));
   }
 
   .piles,
   .lives {
     gap: var(--space-1);
-  }
-
-  // The pile's card as big as its zone allows, with the pile's edge under it (at most 6px here, see pileEdge): it
-  // stays inside its zone
-  .pile eras-game-card {
-    --game-card-width: min(calc(100cqw - 2px), calc((100cqh - 4px - 6px) * 63 / 88));
   }
 
   // The two switches under the deck, one over the other as icons: their words do not fit the narrow column (the
@@ -130,6 +119,8 @@
 
   :host(.opponent) eras-player-plate {
     margin-block: var(--space-1) 0;
+    // Beside the button that opens the options sidebar, when there is one (from the board)
+    margin-inline-end: var(--sidebar-btn-clear, 0px);
   }
 }
 

@@ -256,3 +256,10 @@
 .item.connect.tone-off {
   opacity: 0.85;
 }
+
+// The deck builder on phones, either way up: no gems nor missions, the room is for the title and the fragments
+@media (orientation: landscape) and (max-height: 30rem), (max-width: 47.99rem) {
+  :host-context(eras-page.builder) :is(.gems, .missions) {
+    display: none;
+  }
+}

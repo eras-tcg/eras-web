@@ -60,6 +60,11 @@
   cursor: default;
 }
 
+// Only on phones (board.page.phone.scss): what opens the sidebar there
+.sidebar-btn {
+  display: none;
+}
+
 .sidebar {
   position: absolute;
   inset-block: 0;
@@ -145,6 +150,18 @@
 
 // The plane of the table: rival's half, middle strip, your half
 .plane {
+  // Every card on the table (the lines, the lives, the piles) is as big as the field allows: its lowest line
+  // (--line-block, measured by table-card-size.ts) less the room a pile needs under its card for its edge. Never so big
+  // that the side columns, which make room for two piles side by side, leave the field without width
+  --card-clear: 24px;
+  --pile-clear: 14px;
+  --table-card: min(
+    var(--field-card-max, calc(9 * var(--bu))),
+    calc((var(--line-block, 8rem) - var(--card-clear)) * 63 / 88),
+    calc(var(--table-inline, 100vw) * var(--card-share, 0.11))
+  );
+  --table-side: max(var(--side), calc(2 * (var(--table-card) + var(--pile-clear)) + var(--space-2)));
+
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: var(--space-2);
@@ -162,9 +179,14 @@
     container-type: size;
   }
 
+  // Wider than the table, so the field gets the room: the lives and the piles go out to the sides (the leaning leaves
+  // the far corners empty) and nearest you they may slip a little past the edge. The cards keep their size
   .table.tilted .plane {
+    --spread: 2.5cqw;
+    --card-share: 0.1;
+
     position: absolute;
-    inset-inline: 0;
+    inset-inline: calc(-1 * var(--spread));
     inset-block-end: 0;
     block-size: calc(100% * var(--depth) / (var(--depth) * cos(var(--tilt)) - sin(var(--tilt))));
     transform-origin: 50% 100%;

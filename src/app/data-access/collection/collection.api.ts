@@ -36,8 +36,4 @@ export class CollectionApi {
   setFragments(userId: string, fragments: Record<string, number>): Observable<Collection> {
     return this.http.post<Collection>(this.api.url(`/api/drive/collection/${encodeURIComponent(userId)}/fragments`), { fragments });
   }
-
-  breakExtras(): Observable<Collection> {
-    return this.http.post<Collection>(this.api.url('/api/drive/collection/me/break-extras'), {});
-  }
 }

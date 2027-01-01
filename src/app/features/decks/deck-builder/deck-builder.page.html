@@ -545,20 +545,6 @@
       [selected]="shown()"
       (toggled)="toggleShown($event)"
     />
-    @if (signedIn()) {
-      <button
-        erasButton
-        variant="secondary"
-        size="sm"
-        type="button"
-        class="break-extras"
-        title="Rompe las copias de más de 4 de una misma carta, por fragmentos"
-        [disabled]="collection.extras() === 0 || collection.busy()"
-        (click)="breakExtras()"
-      >
-        Romper sobrantes ({{ collection.extras() }})
-      </button>
-    }
   </ng-template>
   <!-- The metrics: in their place, or on phones in a sheet (openSheet) -->
   <ng-template #metrics>

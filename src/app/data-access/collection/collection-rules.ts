@@ -125,14 +125,6 @@ export function extrasOf(copies: OwnedCopies | undefined): OwnedCopies {
   return extra;
 }
 
-/** Every extra copy in a collection, in all. */
-export function extraCopies(collection: Collection | null): number {
-  return Object.values(collection?.cards ?? {}).reduce(
-    (sum, copies) => sum + FINISHES.reduce((n, f) => n + (extrasOf(copies)[f] ?? 0), 0),
-    0,
-  );
-}
-
 /** Which copies breaking `count` of a card takes: the plainest first (normal, then foil, then prismatic). */
 export function breakPlan(copies: OwnedCopies | undefined, count: number): OwnedCopies {
   const plan: OwnedCopies = {};

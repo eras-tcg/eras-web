@@ -386,12 +386,6 @@ eras-card-thumb {
   display: none;
 }
 
-// In the filters' dialog: an action, not a filter, so it goes last
-.break-extras {
-  order: 1;
-  align-self: end;
-}
-
 // Three long names: two columns, where there are
 @media (min-width: 40rem) {
   .show-all {

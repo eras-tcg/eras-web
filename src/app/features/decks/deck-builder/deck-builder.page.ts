@@ -550,18 +550,6 @@ export class DeckBuilderPage {
     );
   }
 
-  /** Breaks every copy beyond the 4 a deck can use, keeping the finest, after asking. */
-  protected async breakExtras(): Promise<void> {
-    const extras = this.collection.extras();
-    const ok = await this.modal.confirm({
-      title: 'Romper copias sobrantes',
-      message: `Tienes ${extras} ${extras === 1 ? 'copia' : 'copias'} de más (más de 4 de una misma carta). Se rompen por fragmentos y te quedas con las 4 mejores de cada una.`,
-      confirmLabel: 'Romper',
-      danger: true,
-    });
-    if (ok) await this.collection.breakExtras();
-  }
-
   protected showMore(): void {
     if (this.renderCount() < this.resultCount()) this.renderCount.update((n) => n + PAGE_SIZE);
   }

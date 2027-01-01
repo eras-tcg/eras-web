@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { GameStore } from '@data/simulator/game.store';
 import { EffectPrompt } from '@data/simulator/simulator.model';
 import { SheetState } from '@ui/surfaces/sheet/sheet-state';
+import { answerLabels } from './choice-labels';
 import { EffectPromptDialogComponent } from './dialogs/effect-prompt-dialog.component';
 
 const effectOf = (effectId: string) => ({ effectId, sourceId: `card-${effectId}`, sourceName: effectId, label: '', text: '' });
@@ -91,5 +92,15 @@ describe('EffectPromptDialogComponent: answering with nothing', () => {
   it('names both buttons by what they do', () => {
     const { dialog } = open({});
     expect([dialog.declineLabel, dialog.confirmLabel()]).toEqual(['No encadenar más', 'Encadenar']);
+  });
+});
+
+describe('answerLabels', () => {
+  it('a revealed life: play it, or to the hand', () => {
+    expect(answerLabels({ purpose: 'LIFE_PLAY' } as EffectPrompt)).toEqual({ yes: 'Jugar', no: 'A la mano' });
+  });
+
+  it('any other yes / no keeps its answers', () => {
+    expect(answerLabels({ purpose: null } as EffectPrompt)).toEqual({ yes: 'Sí', no: 'No' });
   });
 });

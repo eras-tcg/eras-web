@@ -130,8 +130,8 @@
           </button>
         }
       } @else if (prompt.kind === 'CONFIRM') {
-        <button erasButton variant="secondary" class="big-choice" type="button" [disabled]="sending()" (click)="answer(false)">No</button>
-        <button erasButton class="big-choice" type="button" [disabled]="sending()" [loading]="sending()" (click)="answer(true)">Sí</button>
+        <button erasButton variant="secondary" class="big-choice" type="button" [disabled]="sending()" (click)="answer(false)">{{ answers.no }}</button>
+        <button erasButton class="big-choice" type="button" [disabled]="sending()" [loading]="sending()" (click)="answer(true)">{{ answers.yes }}</button>
       } @else {
         @if (hiddenCount() > 0) {
           <!-- The cards that do not meet it, shown locked or hidden: a switch, no line of its own -->

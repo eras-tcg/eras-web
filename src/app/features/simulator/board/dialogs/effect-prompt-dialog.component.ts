@@ -18,7 +18,7 @@ import { SheetComponent } from '@ui/surfaces/sheet/sheet.component';
 import { SheetState } from '@ui/surfaces/sheet/sheet-state';
 import { IconName } from '@ui/primitives/icon/icon.component';
 import { EffectCardPanelComponent } from '../effect-card-panel.component';
-import { confirmLabel, declineLabel } from '../choice-labels';
+import { answerLabels, confirmLabel, declineLabel } from '../choice-labels';
 import { OrderEnd, orderComplete, toggleInOrder } from '../card-order';
 import { sortedCards } from '../hand-order';
 import { FormationEntryComponent } from './formation-entry.component';
@@ -152,6 +152,8 @@ export class EffectPromptDialogComponent {
   /** The choice can be answered with nothing ("No bloquear"): its own button, always beside the one that confirms. */
   protected readonly canDecline =
     (!this.required.size || this.oneRequiredFirst) && (this.prompt.min === 0 || this.prompt.purpose === 'SPECIAL' || this.prompt.purpose === 'RITUAL');
+  /** The two buttons of a yes / no. */
+  protected readonly answers = answerLabels(this.prompt);
   protected readonly declineLabel = declineLabel(this.prompt);
   /** A search: its rest is sent next (with nothing left to order, it goes with this answer). */
   protected readonly confirmLabel = computed(() => (this.ordering && this.needsOrder() ? 'Continuar' : confirmLabel(this.prompt, this.chosen())));

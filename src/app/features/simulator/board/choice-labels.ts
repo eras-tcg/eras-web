@@ -48,3 +48,8 @@ export function confirmLabel(prompt: EffectPrompt, chosen: ReadonlySet<string>):
       return 'Confirmar';
   }
 }
+
+/** The two answers of a yes / no. A revealed life that can be played goes to the hand when it is not. */
+export function answerLabels(prompt: EffectPrompt): { yes: string; no: string } {
+  return prompt.purpose === 'LIFE_PLAY' ? { yes: 'Jugar', no: 'A la mano' } : { yes: 'Sí', no: 'No' };
+}

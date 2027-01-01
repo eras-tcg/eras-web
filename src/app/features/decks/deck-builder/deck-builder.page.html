@@ -1,11 +1,17 @@
 <eras-page class="builder" title="Constructor de mazos" width="wide" fill [back]="back()">
   @if (signedIn()) {
     <!-- The fragments of each rarity, in the top row next to the gems -->
-    <eras-fragments-bar page-actions />
+    <div page-actions class="fragments">
+      <eras-fragments-bar />
+      <button type="button" class="dismantle" title="Desmantelar cartas por fragmentos" (click)="openDismantler()">
+        <eras-icon name="hammer" />
+        <span>Desmantelar</span>
+      </button>
+    </div>
   }
   <eras-workbench class="bench scaled">
     <!-- ── Left: selected card ─────────────────────────────────────────── -->
-    <div pane-start #detailPane [attr.data-idle]="selected() ? null : ''">
+    <div pane-start [attr.data-idle]="selected() ? null : ''">
       @if (selected(); as card) {
         @if (detail(); as v) {
           <!-- Where the selected card is a drawer over the deck (see eras-workbench), it closes here -->
@@ -83,79 +89,96 @@
     <!-- ── Middle: the deck ────────────────────────────────────────────── -->
     <!-- The deck: its list scrolls; the metrics are a drawer at the bottom that opens upwards -->
     <div class="deck-column">
-      <eras-stack [gap]="4" class="deck-scroll">
-        <!-- The deck's name (just a line under it) and whether it is public -->
-        <div class="deck-head">
-          <input
-            class="deck-name"
-            aria-label="Nombre del mazo"
-            placeholder="Nombre del mazo"
-            [attr.maxlength]="nameMax"
-            [value]="draft.name()"
-            (input)="onNameInput($event)"
-          />
-          <!-- Near the limit: how many characters are left -->
-          @if (draft.name().length >= nameMax - 5) {
-            <span class="name-count" aria-live="polite"
-              >{{ draft.name().length }}/{{ nameMax }}</span
+      <eras-stack [gap]="phoneLandscape ? 2 : 4" class="deck-scroll">
+        <!-- Two rows; on phones in landscape a single one (.deck-top) -->
+        <div class="deck-top">
+          <!-- The deck's name (just a line under it) and whether it is public -->
+          <div class="deck-head">
+            <input
+              class="deck-name"
+              aria-label="Nombre del mazo"
+              placeholder="Nombre del mazo"
+              [attr.maxlength]="nameMax"
+              [value]="draft.name()"
+              (input)="onNameInput($event)"
+            />
+            <!-- Near the limit: how many characters are left -->
+            @if (draft.name().length >= nameMax - 5) {
+              <span class="name-count" aria-live="polite"
+                >{{ draft.name().length }}/{{ nameMax }}</span
+              >
+            }
+            @if (!draft.system()) {
+              <button
+                type="button"
+                erasIconButton
+                size="md"
+                [icon]="draft.isPrivate() ? 'lock' : 'globe'"
+                [title]="
+                  draft.isPrivate()
+                    ? 'Mazo privado: solo tú lo ves (clic para hacerlo público)'
+                    : 'Mazo público: todos lo ven (clic para hacerlo privado)'
+                "
+                [attr.aria-label]="
+                  draft.isPrivate()
+                    ? 'Mazo privado (clic para hacerlo público)'
+                    : 'Mazo público (clic para hacerlo privado)'
+                "
+                [attr.aria-pressed]="draft.isPrivate()"
+                (click)="draft.togglePrivate()"
+              ></button>
+            }
+          </div>
+
+          <!-- The count (a warning icon when the player lacks cards), how the copies show, saving and the other options -->
+          <div class="deck-bar">
+            <strong
+              >{{ draft.total() }} / {{ maxCards }}<span class="wide-only"> cartas</span></strong
             >
-          }
-          @if (!draft.system()) {
+            @if (missing() > 0) {
+              <span
+                class="lacking-note"
+                [title]="
+                  'No puedes jugar este mazo: te ' +
+                  (missing() === 1 ? 'falta 1 carta' : 'faltan ' + missing() + ' cartas') +
+                  ' de tu colección (en gris)'
+                "
+              >
+                <eras-icon name="alert" /> {{ missing() }}
+              </span>
+            }
             <button
               type="button"
               erasIconButton
               size="md"
-              [icon]="draft.isPrivate() ? 'lock' : 'globe'"
-              [title]="
-                draft.isPrivate()
-                  ? 'Mazo privado: solo tú lo ves (clic para hacerlo público)'
-                  : 'Mazo público: todos lo ven (clic para hacerlo privado)'
-              "
-              [attr.aria-label]="
-                draft.isPrivate()
-                  ? 'Mazo privado (clic para hacerlo público)'
-                  : 'Mazo público (clic para hacerlo privado)'
-              "
-              [attr.aria-pressed]="draft.isPrivate()"
-              (click)="draft.togglePrivate()"
+              icon="save"
+              title="Guardar"
+              aria-label="Guardar el mazo"
+              [disabled]="!canSave() || draft.saving() || !draft.dirty() || draft.total() === 0"
+              (click)="save()"
             ></button>
-          }
-        </div>
-
-        <!-- The count (a warning icon when the player lacks cards), how the copies show, saving and the other options -->
-        <div class="deck-bar">
-          <strong>{{ draft.total() }} / {{ maxCards }} cartas</strong>
-          @if (missing() > 0) {
-            <span
-              class="lacking-note"
-              [title]="
-                'No puedes jugar este mazo: te ' +
-                (missing() === 1 ? 'falta 1 carta' : 'faltan ' + missing() + ' cartas') +
-                ' de tu colección (en gris)'
-              "
-            >
-              <eras-icon name="alert" /> {{ missing() }}
-            </span>
-          }
-          <button
-            type="button"
-            erasIconButton
-            size="md"
-            icon="save"
-            title="Guardar"
-            aria-label="Guardar el mazo"
-            [disabled]="!canSave() || draft.saving() || !draft.dirty() || draft.total() === 0"
-            (click)="save()"
-          ></button>
-          <button
-            type="button"
-            erasIconButton
-            size="md"
-            icon="menu"
-            title="Opciones: fabricar las que faltan, importar, exportar, proxies"
-            aria-label="Opciones del mazo"
-            (click)="openOptions()"
-          ></button>
+            <button
+              type="button"
+              erasIconButton
+              size="md"
+              icon="menu"
+              title="Opciones: fabricar las que faltan, importar, exportar, proxies"
+              aria-label="Opciones del mazo"
+              (click)="openOptions()"
+            ></button>
+            <!-- Phones: the metrics in a sheet, instead of the drawer under the deck (shown by the styles only) -->
+            <button
+              type="button"
+              erasIconButton
+              size="md"
+              icon="chart"
+              class="metrics-btn"
+              title="Métricas"
+              aria-label="Ver las métricas"
+              [disabled]="draft.total() === 0"
+              (click)="openSheet('Métricas', metrics)"
+            ></button>
+          </div>
         </div>
 
         @if (!canSave()) {
@@ -174,7 +197,17 @@
           <eras-alert tone="danger">{{ message }}</eras-alert>
         }
         @if (savedNotice()) {
-          <eras-alert tone="success">Mazo guardado.</eras-alert>
+          @if (onDevice()) {
+            <eras-alert tone="success">Mazo guardado en este dispositivo. Se enviará a tu cuenta cuando te conectes.</eras-alert>
+          } @else {
+            <eras-alert tone="success">Mazo guardado.</eras-alert>
+          }
+        }
+        @if (draft.recovered()) {
+          <eras-alert>
+            Recuperamos los cambios que no habías guardado.
+            <button erasButton variant="ghost" size="sm" type="button" (click)="draft.dropRecovered()">Descartarlos</button>
+          </eras-alert>
         }
         @if (draft.missing() > 0) {
           <eras-alert
@@ -209,7 +242,11 @@
           } @else if (draft.total() === 0) {
             <eras-empty-state
               title="El mazo está vacío"
-              [description]="touch ? 'Toca una carta de la búsqueda y añádela con +1.' : 'Arrastra cartas aquí o haz clic derecho en una carta de la búsqueda.'"
+              [description]="
+                touch
+                  ? 'Toca una carta de la búsqueda y añádela con +1.'
+                  : 'Arrastra cartas aquí o haz clic derecho en una carta de la búsqueda.'
+              "
             />
           } @else {
             <!-- Every copy by itself, all types together in the deck's order: each with its finish (the player's finest
@@ -235,7 +272,7 @@
                       [shineSrc]="copy.art ? shineUrl(entry.card.meta) : null"
                       [noGloss]="!!copy.art"
                       [active]="selected()?.id === entry.card.id"
-                      (selected)="select(altArt(entry.card, copy.art), copy.finish)"
+                      (selected)="pick(altArt(entry.card, copy.art), copy.finish)"
                     />
                     <div class="entry-actions">
                       <button
@@ -304,7 +341,7 @@
           </button>
           @if (showMetrics()) {
             <div id="metrics-body" class="drawer-body">
-              <eras-deck-metrics [entries]="draft.entries()" [total]="draft.total()" />
+              <ng-container [ngTemplateOutlet]="metrics" />
             </div>
           }
         </section>
@@ -314,80 +351,77 @@
     <!-- ── Right: search ───────────────────────────────────────────────── -->
     <div pane-end>
       <eras-stack [gap]="3" class="search">
-        <!-- The count, and "Filtros", which unfolds the quick filters (and leads to the rest in its dialog) -->
-        <eras-stack direction="row" [gap]="2" align="center" justify="space-between" wrap>
-          <span>{{ resultCount() }} {{ resultCount() === 1 ? 'carta' : 'cartas' }}</span>
-          <eras-stack direction="row" [gap]="1" justify="end" wrap>
-            @if (filtersActive()) {
-              <button erasButton variant="glass" size="sm" type="button" (click)="clearFilters()">
-                <eras-icon name="x" /> Limpiar
-              </button>
-            }
+        <!-- The count and "Filtros" (every filter, in its dialog); at hand, only what the player has, the order and clearing -->
+        <div class="search-top">
+          <eras-stack direction="row" [gap]="2" align="center" justify="space-between" wrap>
+            <span class="result-count"
+              >{{ resultCount() }} {{ resultCount() === 1 ? 'carta' : 'cartas' }}</span
+            >
             <button
               erasButton
               variant="float"
               size="sm"
               type="button"
+              class="filters-btn"
               [marked]="filtersActive()"
-              aria-controls="search-options"
-              [attr.aria-expanded]="searchOptionsOpen()"
-              (click)="searchOptionsOpen.set(!searchOptionsOpen())"
+              aria-haspopup="dialog"
+              aria-label="Filtros"
+              (click)="openFilters(moreFilters)"
             >
-              <eras-icon name="filter" /> Filtros
-              <eras-icon [name]="searchOptionsOpen() ? 'chevron-up' : 'chevron-down'" />
+              <eras-icon name="filter" /> <span class="wide-only">Filtros</span>
             </button>
           </eras-stack>
-        </eras-stack>
-        <div id="search-options" class="search-options" [class.open]="searchOptionsOpen()">
-          <eras-toggle-group
-            label="Mostrar todas las…"
-            [options]="showOptions()"
-            [selected]="shown()"
-            (toggled)="toggleShown($event)"
-          />
-          <eras-toggle-group
-            label="Cartas"
-            [options]="poolOptions"
-            [selected]="[filters().pool]"
-            (toggled)="filters.update((f) => ({ ...f, pool: $any($event) }))"
-          />
-          @if (signedIn()) {
-            <eras-toggle-group
-              label="Colección"
-              [options]="ownershipOptions"
-              [selected]="[ownership() || 'all']"
-              (toggled)="ownership.set($event === 'all' ? '' : $any($event))"
-            />
-          }
-          <div class="search-options-foot">
+          <div class="quick-row">
             @if (signedIn()) {
-              <button
-                erasButton
-                variant="ghost"
-                size="sm"
-                type="button"
-                title="Rompe las copias de más de 4 de una misma carta, por fragmentos"
-                [disabled]="collection.extras() === 0 || collection.busy()"
-                (click)="breakExtras()"
-              >
-                Romper sobrantes ({{ collection.extras() }})
-              </button>
+              <eras-toggle-group
+                label="Colección"
+                class="quick-owned"
+                [options]="quickOwnership"
+                [selected]="[ownership() || 'all']"
+                (toggled)="setOwnership($event)"
+              />
             }
-            <button erasButton variant="secondary" size="sm" type="button" (click)="openFilters()">
-              Más filtros…
+            <eras-form-field label="Ordenar por" class="quick-sort">
+              <select (change)="setSort($any($event.target).value)">
+                @for (s of sortOptions; track s.value) {
+                  <option [value]="s.value" [selected]="s.value === view().sort">{{ s.label }}</option>
+                }
+              </select>
+            </eras-form-field>
+            <button
+              erasButton
+              variant="glass"
+              size="sm"
+              type="button"
+              [attr.aria-label]="view().direction === 'asc' ? 'Orden ascendente' : 'Orden descendente'"
+              (click)="flipSort()"
+            >
+              <eras-icon [name]="view().direction === 'asc' ? 'sort-asc' : 'sort-desc'" />
+            </button>
+            <button
+              erasButton
+              variant="glass"
+              size="sm"
+              type="button"
+              aria-label="Limpiar los filtros"
+              title="Limpiar los filtros"
+              [disabled]="!filtersActive()"
+              (click)="clearFilters()"
+            >
+              <eras-icon name="x" />
             </button>
           </div>
-        </div>
 
-        <!-- The text search, last of the options (the type is in the filters' dialog) -->
-        <eras-form-field label="Buscar cartas" class="search-field">
-          <input
-            type="search"
-            placeholder="Nombre o edición…"
-            [value]="query()"
-            (input)="query.set($any($event.target).value)"
-          />
-        </eras-form-field>
+          <!-- The text search, last of the options (the type is in the filters' dialog) -->
+          <eras-form-field label="Buscar cartas" class="search-field">
+            <input
+              type="search"
+              placeholder="Nombre o edición…"
+              [value]="query()"
+              (input)="query.set($any($event.target).value)"
+            />
+          </eras-form-field>
+        </div>
         @if (cards.error(); as message) {
           <eras-alert tone="danger">{{ message }}</eras-alert>
         }
@@ -432,4 +466,97 @@
       </eras-stack>
     </div>
   </eras-workbench>
+
+  <!-- Phones: the picked card, in a dialog (pick) -->
+  <ng-template #cardDialog>
+    @if (selected(); as card) {
+      @if (detail(); as v) {
+        <div class="card-dialog">
+          <eras-card-detail
+            fill
+            imageFirst
+            [name]="v.name"
+            [edition]="v.edition"
+            [number]="v.number"
+            [color]="v.color"
+            [colorLabel]="v.colorLabel"
+            [imageUrl]="v.imageUrl"
+            [foil]="detailShine()"
+            [textGroups]="v.groups"
+            [notice]="v.notice"
+          >
+          </eras-card-detail>
+          <!-- Everything to touch, in one column at the right edge, each button always in the same place: the deck's
+               copies, the most used, at the bottom, where the thumb rests -->
+          <div class="card-rail">
+            @if (signedIn() && card.meta && !testCard(card)) {
+              <section class="rail-group" aria-label="En tu colección">
+                <p class="rail-title">En tu colección <strong>{{ collection.owned(card.id) }}</strong></p>
+                <eras-collection-panel touch [card]="card" />
+              </section>
+            }
+            <section class="rail-group" aria-label="En el mazo">
+              <p class="rail-title">En el mazo <strong>{{ draft.countOf(card.id) }}</strong></p>
+              <button
+                erasButton
+                variant="secondary"
+                size="sm"
+                type="button"
+                class="rail-wide"
+                [attr.aria-pressed]="isCoverPicked()"
+                [disabled]="!selectedInDeck() || isCoverPicked()"
+                (click)="coverPicked()"
+              >
+                <eras-icon name="image" /> {{ isCoverPicked() ? 'Es la portada' : 'Usar de portada' }}
+              </button>
+              <div class="rail-pair">
+                <button
+                  erasButton
+                  variant="secondary"
+                  type="button"
+                  class="rail-step"
+                  aria-label="Quitar una copia"
+                  [disabled]="draft.countOf(card.id) === 0"
+                  (click)="remove(card)"
+                >
+                  −1
+                </button>
+                <button
+                  erasButton
+                  type="button"
+                  class="rail-step"
+                  aria-label="Añadir una copia"
+                  [disabled]="!draft.canAdd(card)"
+                  (click)="add(card)"
+                >
+                  +1
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      }
+    }
+  </ng-template>
+  <!-- The builder's own filters, in the last group of the filters' dialog -->
+  <ng-template #moreFilters>
+    @if (signedIn()) {
+      <eras-toggle-group
+        label="Colección"
+        [options]="ownershipOptions"
+        [selected]="[ownership() || 'all']"
+        (toggled)="setOwnership($event)"
+      />
+    }
+    <eras-toggle-group
+      label="Mostrar todas las…"
+      [options]="showOptions()"
+      [selected]="shown()"
+      (toggled)="toggleShown($event)"
+    />
+  </ng-template>
+  <!-- The metrics: in their place, or on phones in a sheet (openSheet) -->
+  <ng-template #metrics>
+    <eras-deck-metrics [entries]="draft.entries()" [total]="draft.total()" />
+  </ng-template>
 </eras-page>

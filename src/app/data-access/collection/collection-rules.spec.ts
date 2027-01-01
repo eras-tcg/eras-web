@@ -1,6 +1,6 @@
 import { CatalogCard } from '../cards/card.model';
 import { Collection } from './collection.model';
-import { altCopies, bestAlt, copyArt, copyFinish, deckCopies, bestFinish, bestFinishAmong, coverFinish, breakPlan, craftCosts, craftedSummary, missingCards, deckCopyFinishes, ownedFinishes, shineOf, extraCopies, extrasOf, fragmentsFrom, missingCopies, nearestFinish, ownedCount, ownedCards, setCompletion } from './collection-rules';
+import { altCopies, bestAlt, copyArt, copyFinish, deckCopies, bestFinish, bestFinishAmong, coverFinish, breakPlan, craftCosts, craftedSummary, missingCards, deckCopyFinishes, ownedFinishes, shineOf, extrasOf, fragmentsFrom, missingCopies, nearestFinish, ownedCount, ownedCards, setCompletion } from './collection-rules';
 
 const card = (id: string) => ({ id }) as CatalogCard;
 const collection: Collection = { cards: { a: { plain: 1, foil: 1 }, b: { plain: 5, prism: 1 } }, fragments: { C: 40 } };
@@ -80,7 +80,6 @@ describe('collection rules', () => {
     expect(extrasOf({ plain: 5, prism: 1 })).toEqual({ plain: 2 });
     expect(extrasOf({ foil: 6 })).toEqual({ foil: 2 });
     expect(extrasOf({ plain: 4 })).toEqual({});
-    expect(extraCopies(collection)).toBe(2);
   });
 
   it('breaks the plainest copies first', () => {

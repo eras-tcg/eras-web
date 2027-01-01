@@ -113,7 +113,7 @@
 }
 
 // Menú de partida (beside the table, not in it): a gold-ringed stone button
-:host(.arcane) .game-menu-btn {
+:host(.arcane) :is(.game-menu-btn, .sidebar-btn) {
   border: 1px solid var(--arcane-gold);
   background: linear-gradient(180deg, #2a2620, #17140f);
   box-shadow: 0 0 10px color-mix(in srgb, var(--arcane-gold) 30%, transparent);

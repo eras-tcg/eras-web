@@ -9,12 +9,15 @@ import { DecksStore } from '../decks/decks.store';
 import { CardMeta, DriveCard } from '../cards/card.model';
 import { Deck } from '../decks/deck.model';
 import { ENGINE_BUILD } from './engine-build';
-import { FinishedGame, LOCAL_USER_ID, LocalMatchConfig } from './engine-protocol';
+import { FinishedGame, FromEngine, GameSoFar, LOCAL_USER_ID, LocalMatchConfig } from './engine-protocol';
+import { isMatchActive } from './game-rules';
 import { GameStore } from './game.store';
 import { OfflineDecks, StarterDecksFile, offlineDecks } from './local-decks';
 import { LocalEngine } from './local-transport';
 import { StoredLibrary, offlineLibrary } from './offline-library';
+import { canResume, openMatches } from './offline-match';
 import { RoomsApi } from './rooms.api';
+import { RoomStatus } from './simulator.model';
 import { loadStarterDecks } from './starter-decks';
 
 /** What an offline game's decks are made of: the live data where loaded, what this device kept otherwise. */
@@ -83,6 +86,8 @@ export class OfflineGame {
   private recording = false;
   /** The room open now is a test room: its games are not kept. */
   private testRoom = false;
+  /** The engine's game open now and whose it is (kept to go on with it, offline-match.ts). */
+  private open: { id: number | null; userId: string } | null = null;
   /** The engine is loaded in this visit: an offline game starts without the connection. */
   readonly ready = signal(false);
 
@@ -110,12 +115,13 @@ export class OfflineGame {
   async sources(): Promise<OfflineSources> {
     const userId = this.auth.user()?.id ?? null;
     const [starters, stored] = await Promise.all([this.starters().catch(() => null), userId ? offlineLibrary.load(userId) : null]);
-    return chooseSources({
+    const sources = chooseSources({
       starters,
       userId,
-      live: { decks: this.decks.myDecks(), decksOwner: this.decks.myDecksOwner(), images: this.cards.imageList(), meta: this.cards.metaList() },
+      live: { decks: this.decks.serverDecks(), decksOwner: this.decks.myDecksOwner(), images: this.cards.imageList(), meta: this.cards.metaList() },
       stored,
     });
+    return userId ? { ...sources, mine: await this.decks.withChanges(userId, sources.mine) } : sources;
   }
 
   /** The decks an offline game offers now. */
@@ -143,9 +149,68 @@ export class OfflineGame {
       cardBack: this.cardBack.id(),
       ...(editor ? { editor: true } : {}),
     };
-    await this.game.connectLocal(config, decks.list);
-    this.game.joinRoom(null);
+    await this.openRoom(config, decks.list);
     return roomId;
+  }
+
+  /** The player left a game against the bot half played in this browser (a reload, ERAS closed). */
+  hasSaved(): Promise<boolean> {
+    return openMatches.has(this.playerId());
+  }
+
+  /**
+   * Goes on with that game: the engine plays it again up to where it was. Resolves with its room's id; null when there is
+   * none. Throws (and forgets it) when it cannot: the game or its cards were updated since.
+   */
+  async resume(): Promise<string | null> {
+    const userId = this.playerId();
+    const saved = await openMatches.load(userId);
+    if (!saved) return null;
+    await this.prepare();
+    this.record();
+    if (!canResume(saved, ENGINE_BUILD, this.engine.cards)) {
+      await openMatches.clear(userId);
+      throw new Error('ERAS se actualizó y la partida que dejaste a medias ya no se puede retomar.');
+    }
+    this.testRoom = !!saved.config.editor;
+    try {
+      await this.openRoom(saved.config, saved.decks, { startedAt: saved.startedAt, steps: saved.steps });
+    } catch (e) {
+      this.game.disconnect();
+      await openMatches.clear(userId);
+      throw new Error('La partida que dejaste a medias no se pudo retomar.', { cause: e });
+    }
+    return saved.config.roomId ?? null;
+  }
+
+  private playerId(): string {
+    return this.auth.user()?.id ?? LOCAL_USER_ID;
+  }
+
+  private async openRoom(config: LocalMatchConfig, decks: Deck[], soFar?: GameSoFar): Promise<void> {
+    const userId = this.playerId();
+    // The game open before (left now) goes first: what it still says is not this one's
+    this.open = null;
+    this.game.disconnect();
+    if (!soFar) await openMatches.begin(userId, { config, decks, engineBuild: ENGINE_BUILD, cards: this.engine.cards });
+    this.open = { id: null, userId };
+    await this.game.connectLocal(config, decks, soFar);
+    // (Joining again, a game gone on with sends its whole state)
+    this.game.joinRoom(null);
+  }
+
+  /** What the engine says of the game open: its steps are kept while it is played, and go when it ends or is left. */
+  private follow(m: FromEngine): void {
+    const open = this.open;
+    if (!open) return;
+    if (m.kind === 'created') open.id = m.id;
+    else if (m.kind === 'disposed' && m.id === open.id) {
+      this.open = null;
+      void openMatches.clear(open.userId);
+    } else if (m.kind === 'progress' && m.id === open.id) {
+      if (isMatchActive(m.status as RoomStatus)) openMatches.progress(open.userId, m.game);
+      else openMatches.forgetSteps(open.userId);
+    }
   }
 
   /**
@@ -156,6 +221,7 @@ export class OfflineGame {
     if (this.recording) return;
     this.recording = true;
     this.engine.on((m) => {
+      this.follow(m);
       if (m.kind === 'finished') this.keep(m.game).catch((e: unknown) => console.warn('[partidas sin conexión]', e));
     });
   }

@@ -66,8 +66,7 @@
       'tributes deck';
   }
 
-  // One column as wide as the side column (not as its widest child: the gem marker with − and + is wider than a
-  // phone's side column, and pushed the lives and the marker over the field)
+  // One column as wide as the side column (not as its widest child, which would push the lives over the field)
   // (.lives twice, as .piles: the half's own rule loads after this file)
   .lives.lives {
     display: grid;

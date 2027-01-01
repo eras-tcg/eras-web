@@ -1,14 +1,13 @@
 // Board layout of one side: lives | field over hand | piles. The opponent side swaps field and hand; with the
 // mirrored zones its lives and piles swap too, so both side columns are as wide.
 :host {
-  // Card sizes: the hand shows only the upper half of its cards; the lives lie sideways. They follow the table's
+  // Card sizes: the hand shows only the upper half of its cards. They follow the table's
   // height (--bu, from the board): a taller table (full screen) makes every zone bigger together
   --hand-card: calc(7.5 * var(--bu, 1rem));
   --hand-peek: calc(var(--hand-card) * 88 / 63 * 0.5);
-  --life-card: calc(7 * var(--bu, 1rem));
 
   display: grid;
-  grid-template-columns: var(--side, calc(15 * var(--bu, 1rem))) minmax(0, 1fr) var(--side, calc(15 * var(--bu, 1rem)));
+  grid-template-columns: var(--table-side) minmax(0, 1fr) var(--table-side);
   grid-template-rows: minmax(0, 1fr) var(--hand-peek);
   grid-template-areas:
     'lives field piles'
@@ -51,6 +50,11 @@ eras-player-plate {
   max-inline-size: min(20rem, 40vw);
   margin-block-end: var(--space-4);
   transition: opacity var(--duration-fast) var(--easing-standard);
+}
+
+// On the leaning table, wider than the screen (--spread, from the board), your plate stays inside it
+:host(.tilted:not(.opponent)) eras-player-plate {
+  margin-inline-start: var(--spread, 0px);
 }
 
 // The table's information on: the plates fade away so the zones under them can be read
@@ -96,13 +100,11 @@ eras-player-plate {
 }
 
 // The lives lie sideways (a box as wide as the card is tall). Yours go down from the gem marker; the rival's go up
-// As big as the zone allows: the whole pile (the card and a strip of each other life) fits under its label
+// As big as the field's cards (--table-card, from the board). The whole pile fits in the zone: many lives show a
+// narrower strip each
 .life-stack {
-  --life-card: min(
-    calc(9 * var(--bu, 1rem)),
-    calc((100cqw - 0.5rem) * 63 / 88),
-    calc((100cqh - 0.5rem) / (1 + 0.26 * (max(var(--lives), 1) - 1)))
-  );
+  --life-card: var(--table-card);
+  --life-strip: min(calc(var(--life-card) * 0.26), calc((100cqh - 0.5rem - var(--life-card)) / max(var(--lives) - 1, 1)));
 
   display: flex;
   flex-direction: column;
@@ -123,12 +125,12 @@ eras-player-plate {
 
 // Each card covers all but a strip of the next one: the strip is the card's right edge, with its strength
 .life + .life {
-  margin-block-start: calc(var(--life-card) * -0.74);
+  margin-block-start: calc(var(--life-strip) - var(--life-card));
 }
 
 :host(.opponent) .life + .life {
   margin-block-start: 0;
-  margin-block-end: calc(var(--life-card) * -0.74);
+  margin-block-end: calc(var(--life-strip) - var(--life-card));
 }
 
 .life eras-game-card {
@@ -274,9 +276,9 @@ eras-player-plate {
   pointer-events: none;
 }
 
-// Field cards as big as their line allows (an exhausted one turns: it needs its height as width too)
+// Field cards as big as the lowest line allows (--table-card, from the board), as every card on the table
 .placed {
-  --game-card-width: min(var(--field-card-max, calc(9 * var(--bu, 1rem))), calc((100cqh - 1.4rem) * 63 / 88));
+  --game-card-width: var(--table-card);
 
   position: relative;
   flex: none;
@@ -623,15 +625,14 @@ eras-player-plate {
 .pile.tributes { grid-area: tributes; }
 .pile.discard { grid-area: discard; }
 
-// Each pile's card takes the whole zone it has (its label aside)
 .pile {
   container-type: size;
 }
 
-// The pile's card as big as its zone allows with its edge under it (up to 16px; the rival's too: its card's face is
+// The pile's card, as big as the field's, with its edge under it (up to 16px; the rival's too: its card's face is
 // turned, not the card), the two together centered in the zone: the card rises half its edge
 .pile eras-game-card {
-  --game-card-width: min(calc(100cqw - 0.5rem), calc((100cqh - 0.5rem - 16px) * 63 / 88));
+  --game-card-width: var(--table-card);
 
   translate: 0 calc(var(--edge, 0px) * -0.5);
 }

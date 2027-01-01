@@ -57,11 +57,14 @@ export class PromptSpotlightComponent {
     return prompt.subjectId ? [prompt.subjectId] : [];
   });
 
+  /** All the cards to light: what the choice is about, and the cards chosen in it so far. */
+  private readonly lights = computed(() => [...new Set([...this.ids(), ...(this.game.myPrompt() ? this.game.promptChosen() : [])])]);
+
   constructor() {
     // Drawn again on every update (cards move) and when the window changes size
     const draw = () => {
       this.game.state();
-      this.draw(this.ids());
+      this.draw(this.lights());
     };
     afterRenderEffect({ write: draw });
     // "Ver la mesa": the chain's copy turns transparent with the chain itself

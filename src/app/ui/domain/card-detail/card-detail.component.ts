@@ -42,7 +42,7 @@ export interface CardTextGroup {
   templateUrl: './card-detail.component.html',
   styleUrl: './card-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.stacked]': 'stacked()', '[class.fill]': 'fill()' },
+  host: { '[class.stacked]': 'stacked()', '[class.fill]': 'fill()', '[class.image-first]': 'imageFirst()' },
 })
 export class CardDetailComponent {
   /**
@@ -56,6 +56,8 @@ export class CardDetailComponent {
    * scrolls. The container says how tall [detail-under-image] is with `--detail-under-size`.
    */
   readonly fill = input(false, { transform: booleanAttribute });
+  /** With `fill`, side by side: the image on the left, and the text and its controls on the right (by the thumb). */
+  readonly imageFirst = input(false, { transform: booleanAttribute });
   readonly name = input.required<string>();
   readonly edition = input.required<string>();
   readonly number = input<number | null>(null);

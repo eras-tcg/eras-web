@@ -402,8 +402,8 @@ export class GamePreferencesPanelComponent {
     text: `×${String(s).replace('.', ',')}`,
   }));
   protected readonly tiltOptions: ToggleOption[] = [
-    { value: 'max', label: 'Ángulo máximo' },
-    { value: 'flat', label: 'Sin ángulo' },
+    { value: 'max', label: 'Sí' },
+    { value: 'flat', label: 'No' },
   ];
   protected readonly theme = inject(ThemeService);
   protected readonly backdrop = inject(BackdropService);

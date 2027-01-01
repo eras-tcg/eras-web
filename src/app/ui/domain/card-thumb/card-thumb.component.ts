@@ -99,6 +99,8 @@ import { RarityTabComponent } from '../rarity-tab/rarity-tab.component';
 export class CardThumbComponent {
   readonly name = input('');
   readonly imageUrl = input<string | null>(null);
+  /** What the count says of the card, for screen readers. */
+  readonly countNote = input('en el mazo');
   readonly badge = input<string | null>(null);
   readonly badgeTone = input<'danger' | 'info'>('danger');
   readonly count = input(0);
@@ -119,6 +121,6 @@ export class CardThumbComponent {
 
   protected label(): string {
     const name = this.name() || 'Carta';
-    return this.count() > 0 ? `${name}, ${this.count()} en el mazo` : name;
+    return this.count() > 0 ? `${name}, ${this.count()} ${this.countNote()}` : name;
   }
 }

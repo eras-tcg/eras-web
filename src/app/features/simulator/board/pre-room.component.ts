@@ -14,6 +14,7 @@ import { DeckBoxesStore } from '@data/decks/deckboxes.store';
 import { DecksStore } from '@data/decks/decks.store';
 import { loadStarterDecks } from '@data/simulator/starter-decks';
 import { DeckBoxTileComponent } from '@features/decks/deckbox-tile.component';
+import { missingForRewards } from '@data/simulator/offline-rewards';
 import { GameStore } from '@data/simulator/game.store';
 import { BotLevel, PlayerState } from '@data/simulator/simulator.model';
 import { DeckCoverComponent } from '@ui/domain/deck-cover/deck-cover.component';
@@ -190,6 +191,19 @@ export class PreRoomComponent {
       if (lacking > 0) result.set(deck.id, `Te ${lacking === 1 ? 'falta 1 carta' : 'faltan ' + lacking + ' cartas'} de tu colección`);
     }
     return result;
+  });
+
+  /**
+   * Modo solo sin conexión: why a game with the chosen deck will not count for missions (the server refuses it when it
+   * is sent), told before playing. Null when it counts, or it cannot be known.
+   */
+  protected readonly noRewards = computed(() => {
+    if (!this.game.local() || this.game.editorRoom() || this.game.status() !== 'WAITING') return null;
+    const deck = this.allDecks().find((d) => d.id === this.mine()?.deckId);
+    if (!deck) return null;
+    const lacking = missingForRewards(deck, this.cards.imageList(), this.collection.collection());
+    if (!lacking) return null;
+    return `Con este mazo la partida no contará para tus misiones: te ${lacking === 1 ? 'falta 1 carta' : `faltan ${lacking} cartas`} en tu colección. Puedes jugarla igual.`;
   });
 
   protected chooseDeck(id: string): void {

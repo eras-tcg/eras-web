@@ -11,6 +11,7 @@ export interface BarItem {
 /**
  * Horizontal bars, one per item, as share of `total`. Each row is a toggle button:
  * selecting one emits its key (or null to clear) so it can filter other charts.
+ * Where there is little room: `--bar-list-label` (the names' width) and `--bar-list-row` (each row's height, with no gap).
  */
 @Component({
   selector: 'eras-bar-list',
@@ -40,14 +41,15 @@ export interface BarItem {
   styles: `
     :host { display: flex; flex-direction: column; gap: var(--space-2); }
     .title { color: var(--color-text-muted); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; }
-    ul { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+    ul { display: flex; flex-direction: column; gap: var(--bar-list-gap, var(--space-1)); margin: 0; padding: 0; list-style: none; }
     button {
       display: grid;
-      grid-template-columns: 6rem 1fr 2rem;
+      grid-template-columns: var(--bar-list-label, 6rem) 1fr 2rem;
       align-items: center;
       gap: var(--space-2);
       inline-size: 100%;
-      padding: var(--space-1);
+      block-size: var(--bar-list-row, auto);
+      padding: var(--bar-list-padding, var(--space-1)) var(--space-1);
       border: 0;
       border-radius: var(--radius-sm);
       background: none;

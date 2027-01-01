@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { apiErrorMessage } from '@core/http/api-error';
+import { OnlineStatus, isUnreachable } from '@core/server/online-status';
 import { ServerAccess } from '@core/server/server-access';
 import { firstValueFrom } from 'rxjs';
 import { Edition, EditionSaveRequest } from './edition.model';
@@ -21,6 +22,7 @@ export class EditionsStore {
   private readonly api = inject(EditionsApi);
   private readonly access = inject(ServerAccess);
   private readonly auth = inject(AuthService);
+  private readonly network = inject(OnlineStatus);
 
   private readonly items = signal<Edition[]>([]);
   private readonly loaded = signal(false);
@@ -55,7 +57,7 @@ export class EditionsStore {
   }
 
   private async fetch(): Promise<void> {
-    if (!this.access.allowed()) return this.loadKept();
+    if (!this.access.allowed() || !this.network.online()) return this.loadKept();
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -64,13 +66,14 @@ export class EditionsStore {
       this.loaded.set(true);
       void import('@core/storage/kv-store').then(({ erasStore }) => erasStore.set(KEPT_KEY, items)).catch(() => undefined);
     } catch (e) {
-      this.error.set(apiErrorMessage(e, 'No se pudieron cargar las ediciones'));
+      if (isUnreachable(e)) await this.loadKept();
+      if (!this.items().length) this.error.set(apiErrorMessage(e, 'No se pudieron cargar las ediciones'));
     } finally {
       this.loading.set(false);
     }
   }
 
-  /** Not connected: the editions kept on the device, if any (not marked loaded: connecting reads them). */
+  /** Without the server: the editions kept on the device, if any (not marked loaded: connecting reads them). */
   private async loadKept(): Promise<void> {
     try {
       const { erasStore } = await import('@core/storage/kv-store');

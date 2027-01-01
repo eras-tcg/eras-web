@@ -5,6 +5,19 @@
   @if (boxes.error() ?? error(); as message) {
     <eras-alert tone="danger">{{ message }}</eras-alert>
   }
+  @if (store.unsent(); as unsent) {
+    @if (unsent.count) {
+      <eras-alert>
+        @if (unsent.refused.length) {
+          @for (r of unsent.refused; track $index) {
+            <div>«{{ r.name }}» está solo en este dispositivo: {{ r.why }}</div>
+          }
+        } @else {
+          Tienes cambios guardados solo en este dispositivo. Se enviarán a tu cuenta cuando te conectes.
+        }
+      </eras-alert>
+    }
+  }
 
   <eras-deck-browser
     showVisibility
@@ -60,7 +73,7 @@
             <span class="new-label">Nuevo mazo</span>
           </a>
           <button type="button" class="half" (click)="configureBox()">
-            <span class="new-ring" aria-hidden="true"><eras-icon name="box" /></span>
+            <span class="new-ring" aria-hidden="true"><eras-icon name="deckbox" /></span>
             <span class="new-label">Nueva deckbox</span>
           </button>
         </div>

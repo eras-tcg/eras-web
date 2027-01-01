@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 /** 24x24 stroke icons. To change the icon set, change only this file. */
 const ICONS = {
   plus: 'M12 5v14M5 12h14',
+  hammer: 'M15 12l-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9M17.6 15L22 10.6M20.9 11.7l-1.2-1.2c-.6-.6-1-1.4-1-2.3v-.8L16 4.6A5.6 5.6 0 0 0 12 3H9l.9.8A6.2 6.2 0 0 1 12 8.4V10l2 2h2.5l2.2 1.9',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   // The zones of the game table
   'zone-hand': 'M9 4h6a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 7 4.6 8.2a1 1 0 0 0-.6 1.3l3.4 8.9M16 7l3.4 1.2a1 1 0 0 1 .6 1.3l-3.4 8.9',
@@ -29,6 +30,11 @@ const ICONS = {
   users: 'M16 21a6 6 0 0 0-12 0M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21a6 6 0 0 0-4-5.6M16 3.2a4 4 0 0 1 0 7.6',
   logout: 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h12',
   box: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+  // A deck's upright case: the lid with its thumb notch, and a gem on the front
+  deckbox: 'M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM5 8h4a3 3 0 0 0 6 0h4M12 13.5l2 2.5-2 2.5-2-2.5z',
+  // A second sheet, with a plus: a copy is made
+  copy: 'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6',
+  printer: 'M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z',
   menu: 'M4 6h16M4 12h16M4 18h16',
   sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
   external: 'M14 4h6v6M10 14L20 4M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6',
@@ -37,6 +43,7 @@ const ICONS = {
   'chevron-right': 'M9 18l6-6-6-6',
   // Enlace: two creatures pointing to each other
   'link-both': 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',
+  chart: 'M4 21h16M6 17v-5M12 17V4M18 17V9',
   filter: 'M3 5h18l-7 8v6l-4 2v-8L3 5z',
   'sort-asc': 'M4 6h7M4 12h5M4 18h3M17 20V4m0 0-3 3m3-3 3 3',
   'sort-desc': 'M4 6h3M4 12h5M4 18h7M17 4v16m0 0-3-3m3 3 3-3',

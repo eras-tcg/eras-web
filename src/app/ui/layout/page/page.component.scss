@@ -168,7 +168,7 @@
     overflow: hidden;
     padding-inline-start: var(--space-2);
     border-inline-start-width: 3px;
-    font-size: 1.1rem;
+    font-size: var(--page-title-size, 1.1rem);
     letter-spacing: 0.03em;
     text-overflow: ellipsis;
     white-space: nowrap;

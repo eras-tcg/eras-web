@@ -149,26 +149,6 @@
   font-weight: var(--font-weight-medium);
 }
 
-.player-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.player-link eras-icon {
-  inline-size: 0.85rem;
-  block-size: 0.85rem;
-}
-
-.player:hover .player-link {
-  color: var(--color-hub-accent);
-}
-
 // As every screen's: a round "back" and the title with its accent bar
 .heading {
   display: flex;

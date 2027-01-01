@@ -1,8 +1,12 @@
-import { Location } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { EditModeService } from '@core/auth/edit-mode.service';
+import { PHONE } from '@core/layout/phone';
 import { apiErrorMessage } from '@core/http/api-error';
 import { cardImageUrl } from '@data/cards/card-rules';
 import { CardsStore } from '@data/cards/cards.store';
@@ -27,7 +31,6 @@ import { DeckArrival, deckBackLink, deckBuilderQuery } from './deck-links';
 import { ProxyPrintDialogComponent, ProxyPrintDialogData } from './proxy-print-dialog/proxy-print-dialog.component';
 
 
-
 /**
  * Read-only view of a deck: every copy side by side (creatures, then structures and utilities), card detail, proxies, edit (owner) and copy (signed in). One
  * screen high: the name, the buttons and the quick buttons stay; only the cards scroll. The owner sees the deckbox
@@ -36,6 +39,7 @@ import { ProxyPrintDialogComponent, ProxyPrintDialogData } from './proxy-print-d
 @Component({
   selector: 'eras-deck-view-page',
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     PageComponent,
     GridComponent,
@@ -56,6 +60,13 @@ import { ProxyPrintDialogComponent, ProxyPrintDialogData } from './proxy-print-d
       gap: var(--space-2);
       min-block-size: 2.75rem;
     }
+    .delete { margin-inline-start: auto; }
+    /* Phones: the icons alone, all the same square */
+    .actions.icons { flex-wrap: nowrap; min-block-size: 0; }
+    .icons .text { display: none; }
+    .icons eras-icon { font-size: 1.3rem; }
+    .icons [erasButton] { inline-size: 2.5rem; block-size: 2.5rem; padding: 0; }
+    .icons .delete { margin-inline-start: var(--space-2); }
     .in-box {
       display: inline-flex;
       flex-shrink: 0;
@@ -100,6 +111,12 @@ export class DeckViewPage {
   protected readonly back = deckBackLink(this.arrival);
   /** What the builder gets on "Editar": this view's own arrival, handed back when it returns here. */
   protected readonly editState = { deckArrival: this.arrival ?? null };
+
+  protected readonly phone = toSignal(inject(BreakpointObserver).observe(PHONE).pipe(map((state) => state.matches)), { requireSync: true });
+  /** A button's accessible name where only its icon shows; its text says it otherwise. */
+  protected name(text: string): string | null {
+    return this.phone() ? text : null;
+  }
 
   protected readonly deck = signal<Deck | null>(null);
   protected readonly loading = signal(true);

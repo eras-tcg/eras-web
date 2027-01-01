@@ -83,3 +83,13 @@ export async function mockSignedInApi(page: Page): Promise<void> {
     route.fulfill({ json: { roomId: 'e2e-room', status: 'WAITING', playerIds: [] } }),
   );
 }
+
+/** Ends the player's turn from the table: takes the turn's card if their deck waits for it, then "Final" in the phases. */
+export async function endTurn(page: Page): Promise<void> {
+  const quick = { timeout: 1000 };
+  const deck = page.getByRole('button', { name: /^Robar/ });
+  if (await deck.count()) await deck.first().click(quick).catch(() => undefined);
+  const final = page.getByRole('button', { name: /^Final/ });
+  if (!(await final.count())) await page.getByRole('button', { name: /^Fase / }).click(quick).catch(() => undefined);
+  await final.first().click(quick).catch(() => undefined);
+}

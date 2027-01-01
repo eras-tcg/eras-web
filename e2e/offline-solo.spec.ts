@@ -1,5 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
-import { signIn } from './fixtures';
+import { endTurn, signIn } from './fixtures';
 
 /**
  * Modo solo sin conexión: a game against the bot with the engine in a Web Worker. The server is never reached (every
@@ -21,6 +21,8 @@ test('una partida contra el bot sin conexión', async ({ page, context }) => {
   page.on('worker', (w) => workers.push(w.url()));
 
   await page.goto('/play');
+  // The server does not answer: the same mode is then offered in this browser
+  await page.getByRole('button', { name: 'Modo solo', exact: true }).click();
   await page.getByRole('button', { name: 'Modo solo sin conexión' }).first().click();
   await expect(page).toHaveURL(/\/simulator\/local\/board$/, { timeout: 60_000 });
   await expect(page.getByRole('heading', { name: 'Modo solo sin conexión' })).toBeVisible();
@@ -32,7 +34,7 @@ test('una partida contra el bot sin conexión', async ({ page, context }) => {
   // The pre-room as online: the starter decks, the bot's level, friendly only
   await expect(page.getByText('(sin conexión)')).toBeVisible();
   await page.getByRole('button', { name: 'Fácil' }).click();
-  await page.getByRole('button', { name: 'Ver ST1', exact: true }).click();
+  await page.getByRole('button', { name: 'Ver ST5', exact: true }).click();
   await page.getByRole('button', { name: 'Comenzar partida' }).click();
   await page.getByRole('button', { name: 'Quedarme con todas' }).click({ timeout: 30_000 });
 
@@ -47,7 +49,7 @@ test('una partida contra el bot sin conexión', async ({ page, context }) => {
     const now = (await turn.textContent())?.trim();
     if (now === 'Turno oponente') botPlayed = true;
     else if (now === 'Turno aliado' && botPlayed) back = true;
-    else if (now === 'Turno aliado') await page.getByRole('button', { name: /^Final/ }).click({ timeout: 1000 }).catch(() => undefined);
+    else if (now === 'Turno aliado') await endTurn(page);
     await page.waitForTimeout(500);
   }
   // The bot played its turn (its moves arrived from the worker) and gave the turn back

@@ -42,13 +42,17 @@
   overflow-y: auto;
 }
 
-// Narrow screens: one column, each card at its own height (the preferences' list keeps a fixed one)
-@media (max-width: 56rem) {
-  eras-page.fill {
-    block-size: auto;
+// Narrow screens and phones in landscape: one column, each card at its own height (the preferences' list keeps a fixed one)
+@media (max-width: 56rem), (orientation: landscape) and (max-height: 30rem) {
+  // The cards scroll under the top row, which stays; the scrollbar goes at the window's edge
+  .layout {
+    margin-inline-end: calc(-1 * var(--page-gutter-end));
+    padding-inline-end: var(--page-gutter-end);
+    overflow-y: auto;
+    overscroll-behavior: none;
   }
 
-  .layout,
+  .layout > *,
   .profile {
     flex: none;
   }

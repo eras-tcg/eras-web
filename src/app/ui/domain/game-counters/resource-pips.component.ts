@@ -1,23 +1,17 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * Gem marker of a player: 5 pips; the owner changes it with − / +. A tray with the gems set in it: a lit one is a
- * cut green gem (facets and a shine), an empty one its socket cut in the tray; the − and + round at its ends.
+ * Gem marker of a player: 5 pips. A tray with the gems set in it: a lit one is a cut green gem (facets and a shine),
+ * an empty one its socket cut in the tray.
  */
 @Component({
   selector: 'eras-resource-pips',
   template: `
-    @if (editable()) {
-      <button type="button" class="step" aria-label="Quitar una gema del contador" [disabled]="value() <= 0" (click)="valueChange.emit(value() - 1)">−</button>
-    }
     <span class="pips" role="img" [attr.aria-label]="'Contador de gemas: ' + value() + ' de ' + max()">
       @for (i of pips; track i) {
         <span class="pip" [class.on]="i <= value()"></span>
       }
     </span>
-    @if (editable()) {
-      <button type="button" class="step" aria-label="Sumar una gema al contador" [disabled]="value() >= max()" (click)="valueChange.emit(value() + 1)">+</button>
-    }
   `,
   styles: `
     @use 'mixins/cut-corners';
@@ -25,7 +19,6 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } f
     /* The tray */
     :host {
       --pip: 0.95rem;
-      --btn: 1.5rem;
       display: inline-flex;
       align-items: center;
       // As wide as what it holds, centered where it lies (in a column or a grid cell wider than it)
@@ -75,39 +68,19 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } f
       background: rgb(255 255 255 / 75%);
       content: '';
     }
-    .step {
-      display: inline-grid;
-      flex: none;
-      place-items: center;
-      inline-size: var(--btn);
-      block-size: var(--btn);
-      padding: 0;
-      border: 1px solid var(--color-border);
-      border-radius: 50%;
-      background: var(--color-surface);
-      color: var(--color-text);
-      font-size: calc(var(--btn) * 0.6);
-      font-weight: var(--font-weight-bold);
-      line-height: 1;
-      cursor: pointer;
-      transition: border-color var(--duration-fast, 120ms) ease, color var(--duration-fast, 120ms) ease;
-    }
-    .step:hover:not(:disabled) { border-color: #22c55e; color: #22c55e; }
-    .step:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-    .step:disabled { opacity: 0.35; cursor: default; }
     @media (prefers-reduced-motion: reduce) {
-      .pip, .step { transition: none; }
+      .pip { transition: none; }
     }
     /* Wide screens: a lower tray (the lives' zone under it starts nearer the Línea frontal's top) */
     @media not all and (orientation: landscape) and (max-height: 30rem) {
-      :host { --pip: 0.8rem; --btn: 1.25rem; padding: 0.1rem; }
+      :host { --pip: 0.8rem; padding: 0.1rem; }
     }
-    /* Phones in landscape: small enough (with − and +) for the table's narrow side column */
+    /* Phones in landscape: small enough for the table's narrow side column */
     @media (orientation: landscape) and (max-height: 30rem) {
-      :host { --pip: 0.6rem; --btn: 1.05rem; gap: 2px; padding: 2px; }
+      :host { --pip: 0.6rem; gap: 2px; padding: 2px; }
       .pip.on { box-shadow: 0 0 0 1px rgb(255 255 255 / 55%), 0 0 5px 1px rgb(34 197 94 / 55%); }
     }
-    /* "Estilo de la mesa: arcano" (the table sets --arcane-*): the tray and its − and + in the game's cut
+    /* "Estilo de la mesa: arcano" (the table sets --arcane-*): the tray in the game's cut
        (mixins/cut-corners), the gems the ERAS gem (the site's icon): lit in gold, dull and dark when spent */
     :host-context(.arcane) {
       @include cut-corners.cut-corners(
@@ -138,21 +111,11 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } f
       filter: drop-shadow(0 0 4px rgb(56 189 248 / 70%)); /* the blue gem's own light */
     }
     :host-context(.arcane) .pip.on::after { display: none; }
-    :host-context(.arcane) .step {
-      --step-edge: var(--arcane-gold-soft);
-
-      @include cut-corners.cut-corners(0.3rem, linear-gradient(180deg, #2a2620, #17140f), var(--step-edge));
-
-      color: var(--arcane-gold-light);
-    }
-    :host-context(.arcane) .step:hover:not(:disabled) { --step-edge: var(--arcane-gold); color: var(--arcane-gold-light); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResourcePipsComponent {
   readonly value = input(0);
   readonly max = input(5);
-  readonly editable = input(false, { transform: booleanAttribute });
-  readonly valueChange = output<number>();
   protected readonly pips = [1, 2, 3, 4, 5];
 }

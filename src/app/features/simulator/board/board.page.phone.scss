@@ -125,9 +125,42 @@
     --strip-side: 9.5rem;
   }
 
+  // The options sidebar, collapsed: no bar with its icons, only a round button at the top right (the menu's, at the
+  // other end), so the table takes the whole width
+  :host(.in-game.with-sidebar) {
+    --sidebar-btn-clear: 2.75rem;
+
+    padding-inline-end: max(var(--space-3), env(safe-area-inset-right));
+  }
+
+  .sidebar:not(.open) {
+    display: none;
+  }
+
+  .sidebar-btn {
+    position: absolute;
+    inset-block-start: calc(var(--space-4) + 0.2rem);
+    inset-inline-end: max(var(--space-2), env(safe-area-inset-right));
+    z-index: var(--z-sim-menu);
+    display: inline-grid;
+  }
+
   .table,
   .plane {
     gap: var(--space-1);
+  }
+
+  // Your hand's strip is 2rem taller than the rival's (--hand-peek, player-half.component.phone.scss): your half takes
+  // them on top of its share, so the lines of both are as tall
+  .plane {
+    --card-clear: 12px;
+    --pile-clear: 6px;
+
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) calc(2rem - var(--space-1));
+  }
+
+  .plane > eras-player-half:last-child {
+    grid-row: 3 / span 2;
   }
 
   // The notices (the chain's button, the rival choosing) lie over the gem marker, between the turn and the phase, so

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, TemplateRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { EditModeService } from '@core/auth/edit-mode.service';
+import { isPhone } from '@core/layout/phone';
 import { ProgressionStore } from '@core/missions/progression.store';
 import { persistedFlag } from '@core/storage/persisted-flag';
 import { CardFilters, EMPTY_FILTERS, filterCards, hasActiveFilters, sortCards } from '@data/cards/card-filters';
@@ -15,6 +16,8 @@ import { EditionsStore } from '@data/editions/editions.store';
 import { CardThumbComponent } from '@ui/domain/card-thumb/card-thumb.component';
 import { AlertComponent } from '@ui/feedback/alert/alert.component';
 import { EmptyStateComponent } from '@ui/feedback/empty-state/empty-state.component';
+import { FormFieldComponent } from '@ui/forms/form-field/form-field.component';
+import { ToggleGroupComponent, ToggleOption } from '@ui/forms/toggle-group/toggle-group.component';
 import { GridComponent } from '@ui/layout/grid/grid.component';
 import { PageComponent } from '@ui/layout/page/page.component';
 import { SplitComponent } from '@ui/layout/split/split.component';
@@ -26,8 +29,9 @@ import { SpinnerComponent } from '@ui/primitives/spinner/spinner.component';
 import { ModalService } from '@ui/surfaces/modal/modal.service';
 import { InViewDirective } from '@ui/utilities/in-view.directive';
 import { openCardDetailDialog } from './card-detail-dialog/card-detail-dialog.component';
+import { CardFiltersDialogComponent, CardFiltersDialogData } from './card-filters-dialog/card-filters-dialog.component';
 import { CardFiltersPanelComponent } from './card-filters-panel/card-filters-panel.component';
-import { CardView, DEFAULT_VIEW } from './card-view';
+import { CardView, DEFAULT_VIEW, SORT_OPTIONS } from './card-view';
 
 const PAGE_SIZE = 40;
 
@@ -48,6 +52,8 @@ const PAGE_SIZE = 40;
     SpinnerComponent,
     PillComponent,
     InViewDirective,
+    FormFieldComponent,
+    ToggleGroupComponent,
   ],
   templateUrl: './cards.page.html',
   styles: `
@@ -87,7 +93,8 @@ export class CardsPage {
   protected readonly view = signal<CardView>(
     this.phoneLandscape ? { ...DEFAULT_VIEW, size: 110 } : this.wide ? DEFAULT_VIEW : { ...DEFAULT_VIEW, size: 150 },
   );
-  protected readonly showFilters = signal(this.wide);
+  /** The filters' side panel; phones have none (they open in a dialog). */
+  protected readonly showFilters = signal(this.wide && !isPhone());
   protected readonly renderCount = signal(PAGE_SIZE);
 
   protected readonly canManage = computed(() => this.editMode.allows('manage_cards'));
@@ -185,6 +192,35 @@ export class CardsPage {
 
   protected showMore(): void {
     if (this.renderCount() < this.displayed().length) this.renderCount.update((n) => n + PAGE_SIZE);
+  }
+
+  protected readonly sortOptions = SORT_OPTIONS;
+  protected readonly collapseOptions: ToggleOption[] = [
+    { value: 'collapse', label: 'Colapsar repetidas' },
+    { value: 'all', label: 'Mostrar todas' },
+  ];
+  protected setView(change: Partial<CardView>): void {
+    this.view.update((view) => ({ ...view, ...change }));
+  }
+
+  /** The filters' button: folds and unfolds their side panel, or on a phone opens them in a dialog (`body`: how the cards show). */
+  protected toggleFilters(body: TemplateRef<unknown>): void {
+    if (!isPhone()) {
+      this.showFilters.update((shown) => !shown);
+      return;
+    }
+    this.showFilters.set(false);
+    const data: CardFiltersDialogData = {
+      body,
+      ownActive: () => 0,
+      clear: () => this.clearFilters(),
+      filters: this.filters,
+      view: this.view,
+      options: this.store.options(),
+      editions: this.editions.catalogEditions(),
+      withName: true,
+    };
+    this.modal.open(CardFiltersDialogComponent, { data });
   }
 
   protected clearFilters(): void {

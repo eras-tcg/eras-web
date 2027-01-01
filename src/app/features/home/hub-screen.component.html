@@ -8,7 +8,7 @@
       <h1 class="title">{{ name }}</h1>
     </div>
   } @else if (auth.user(); as user) {
-    <!-- The player's nameplate: the icon in a ring, the name, and the way to the profile -->
+    <!-- The player's nameplate: the icon in a ring and the name; it leads to the profile -->
     <a class="player" routerLink="/profile">
       <span class="player-ring"><eras-avatar class="player-avatar" [url]="avatar.url()" [name]="user.username" /></span>
       <span class="player-text">
@@ -20,7 +20,6 @@
             <eras-rank-progress [standing]="rank" compact />
           </span>
         }
-        <span class="player-link">Ver perfil <eras-icon name="chevron-right" /></span>
       </span>
     </a>
   }

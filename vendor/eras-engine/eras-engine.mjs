@@ -16832,24 +16832,26 @@ function static_init_0() {
   ReplacementCost_TRIBUTE_RESOURCES_instance = new ReplacementCost('TRIBUTE_RESOURCES', 2);
   ReplacementCost_MATERIALS_TO_BACK_instance = new ReplacementCost('MATERIALS_TO_BACK', 3);
   ReplacementCost_RESOURCES_TO_TRIBUTES_BEFORE_instance = new ReplacementCost('RESOURCES_TO_TRIBUTES_BEFORE', 4);
-  ReplacementCost_ALLY_SPECIAL_SUMMON_instance = new ReplacementCost('ALLY_SPECIAL_SUMMON', 5);
-  ReplacementCost_GUARD_MATERIAL_AND_SACRIFICE_instance = new ReplacementCost('GUARD_MATERIAL_AND_SACRIFICE', 6);
-  ReplacementCost_RESOURCE_TRIBUTED_ANOTHER_TO_HAND_instance = new ReplacementCost('RESOURCE_TRIBUTED_ANOTHER_TO_HAND', 7);
-  ReplacementCost_RESOURCE_TO_BACK_WITH_OTHERS_instance = new ReplacementCost('RESOURCE_TO_BACK_WITH_OTHERS', 8);
-  ReplacementCost_ALLY_TO_LIFE_FACE_DOWN_instance = new ReplacementCost('ALLY_TO_LIFE_FACE_DOWN', 9);
-  ReplacementCost_TAP_STRUCTURE_instance = new ReplacementCost('TAP_STRUCTURE', 10);
-  ReplacementCost_SACRIFICE_OTHER_ALLY_OR_HAND_instance = new ReplacementCost('SACRIFICE_OTHER_ALLY_OR_HAND', 11);
-  ReplacementCost_TRIBUTE_RESOURCE_RETURN_TO_HAND_instance = new ReplacementCost('TRIBUTE_RESOURCE_RETURN_TO_HAND', 12);
-  ReplacementCost_DESTROY_LINKED_ALLY_instance = new ReplacementCost('DESTROY_LINKED_ALLY', 13);
-  ReplacementCost_DISCARD_ONE_MATERIAL_instance = new ReplacementCost('DISCARD_ONE_MATERIAL', 14);
-  ReplacementCost_SACRIFICE_OTHER_ALLY_instance = new ReplacementCost('SACRIFICE_OTHER_ALLY', 15);
-  ReplacementCost_TAP_CARDS_instance = new ReplacementCost('TAP_CARDS', 16);
+  ReplacementCost_TRIBUTE_TWO_RESOURCES_TO_PLAY_instance = new ReplacementCost('TRIBUTE_TWO_RESOURCES_TO_PLAY', 5);
+  ReplacementCost_ALLY_SPECIAL_SUMMON_instance = new ReplacementCost('ALLY_SPECIAL_SUMMON', 6);
+  ReplacementCost_GUARD_MATERIAL_AND_SACRIFICE_instance = new ReplacementCost('GUARD_MATERIAL_AND_SACRIFICE', 7);
+  ReplacementCost_RESOURCE_TRIBUTED_ANOTHER_TO_HAND_instance = new ReplacementCost('RESOURCE_TRIBUTED_ANOTHER_TO_HAND', 8);
+  ReplacementCost_RESOURCE_TO_BACK_WITH_OTHERS_instance = new ReplacementCost('RESOURCE_TO_BACK_WITH_OTHERS', 9);
+  ReplacementCost_ALLY_TO_LIFE_FACE_DOWN_instance = new ReplacementCost('ALLY_TO_LIFE_FACE_DOWN', 10);
+  ReplacementCost_TAP_STRUCTURE_instance = new ReplacementCost('TAP_STRUCTURE', 11);
+  ReplacementCost_SACRIFICE_OTHER_ALLY_OR_HAND_instance = new ReplacementCost('SACRIFICE_OTHER_ALLY_OR_HAND', 12);
+  ReplacementCost_TRIBUTE_RESOURCE_RETURN_TO_HAND_instance = new ReplacementCost('TRIBUTE_RESOURCE_RETURN_TO_HAND', 13);
+  ReplacementCost_DESTROY_LINKED_ALLY_instance = new ReplacementCost('DESTROY_LINKED_ALLY', 14);
+  ReplacementCost_DISCARD_ONE_MATERIAL_instance = new ReplacementCost('DISCARD_ONE_MATERIAL', 15);
+  ReplacementCost_SACRIFICE_OTHER_ALLY_instance = new ReplacementCost('SACRIFICE_OTHER_ALLY', 16);
+  ReplacementCost_TAP_CARDS_instance = new ReplacementCost('TAP_CARDS', 17);
 }
 var ReplacementCost_TRIBUTE_TWO_MATERIALS_instance;
 var ReplacementCost_TRIBUTE_ONE_FROM_HAND_instance;
 var ReplacementCost_TRIBUTE_RESOURCES_instance;
 var ReplacementCost_MATERIALS_TO_BACK_instance;
 var ReplacementCost_RESOURCES_TO_TRIBUTES_BEFORE_instance;
+var ReplacementCost_TRIBUTE_TWO_RESOURCES_TO_PLAY_instance;
 var ReplacementCost_ALLY_SPECIAL_SUMMON_instance;
 var ReplacementCost_GUARD_MATERIAL_AND_SACRIFICE_instance;
 var ReplacementCost_RESOURCE_TRIBUTED_ANOTHER_TO_HAND_instance;
@@ -16864,7 +16866,7 @@ var ReplacementCost_SACRIFICE_OTHER_ALLY_instance;
 var ReplacementCost_TAP_CARDS_instance;
 function values() {
   static_init_0();
-  return [ReplacementCost_TRIBUTE_TWO_MATERIALS_getInstance(), ReplacementCost_TRIBUTE_ONE_FROM_HAND_getInstance(), ReplacementCost_TRIBUTE_RESOURCES_getInstance(), ReplacementCost_MATERIALS_TO_BACK_getInstance(), ReplacementCost_RESOURCES_TO_TRIBUTES_BEFORE_getInstance(), ReplacementCost_ALLY_SPECIAL_SUMMON_getInstance(), ReplacementCost_GUARD_MATERIAL_AND_SACRIFICE_getInstance(), ReplacementCost_RESOURCE_TRIBUTED_ANOTHER_TO_HAND_getInstance(), ReplacementCost_RESOURCE_TO_BACK_WITH_OTHERS_getInstance(), ReplacementCost_ALLY_TO_LIFE_FACE_DOWN_getInstance(), ReplacementCost_TAP_STRUCTURE_getInstance(), ReplacementCost_SACRIFICE_OTHER_ALLY_OR_HAND_getInstance(), ReplacementCost_TRIBUTE_RESOURCE_RETURN_TO_HAND_getInstance(), ReplacementCost_DESTROY_LINKED_ALLY_getInstance(), ReplacementCost_DISCARD_ONE_MATERIAL_getInstance(), ReplacementCost_SACRIFICE_OTHER_ALLY_getInstance(), ReplacementCost_TAP_CARDS_getInstance()];
+  return [ReplacementCost_TRIBUTE_TWO_MATERIALS_getInstance(), ReplacementCost_TRIBUTE_ONE_FROM_HAND_getInstance(), ReplacementCost_TRIBUTE_RESOURCES_getInstance(), ReplacementCost_MATERIALS_TO_BACK_getInstance(), ReplacementCost_RESOURCES_TO_TRIBUTES_BEFORE_getInstance(), ReplacementCost_TRIBUTE_TWO_RESOURCES_TO_PLAY_getInstance(), ReplacementCost_ALLY_SPECIAL_SUMMON_getInstance(), ReplacementCost_GUARD_MATERIAL_AND_SACRIFICE_getInstance(), ReplacementCost_RESOURCE_TRIBUTED_ANOTHER_TO_HAND_getInstance(), ReplacementCost_RESOURCE_TO_BACK_WITH_OTHERS_getInstance(), ReplacementCost_ALLY_TO_LIFE_FACE_DOWN_getInstance(), ReplacementCost_TAP_STRUCTURE_getInstance(), ReplacementCost_SACRIFICE_OTHER_ALLY_OR_HAND_getInstance(), ReplacementCost_TRIBUTE_RESOURCE_RETURN_TO_HAND_getInstance(), ReplacementCost_DESTROY_LINKED_ALLY_getInstance(), ReplacementCost_DISCARD_ONE_MATERIAL_getInstance(), ReplacementCost_SACRIFICE_OTHER_ALLY_getInstance(), ReplacementCost_TAP_CARDS_getInstance()];
 }
 function get_entries() {
   static_init_0();
@@ -17231,6 +17233,10 @@ function ReplacementCost_RESOURCES_TO_TRIBUTES_BEFORE_getInstance() {
   static_init_0();
   return ReplacementCost_RESOURCES_TO_TRIBUTES_BEFORE_instance;
 }
+function ReplacementCost_TRIBUTE_TWO_RESOURCES_TO_PLAY_getInstance() {
+  static_init_0();
+  return ReplacementCost_TRIBUTE_TWO_RESOURCES_TO_PLAY_instance;
+}
 function ReplacementCost_ALLY_SPECIAL_SUMMON_getInstance() {
   static_init_0();
   return ReplacementCost_ALLY_SPECIAL_SUMMON_instance;
@@ -17460,7 +17466,14 @@ protoOf(CardEffects).m2o = function () {
         rules_0.f('puede usar un enemigo como [' + r.y2o_1 + '] para su Requerimiento');
       }
       if (r instanceof AllyRemovalSummon) {
-        rules_0.f('se invoca especialmente en lugar de que un aliado sea removido');
+        var tmp_1;
+        var tmp0_safe_receiver = r.b2o_1;
+        if (equals_0(tmp0_safe_receiver == null ? null : tmp0_safe_receiver.p2n_1, ReplacementCost_TRIBUTE_TWO_RESOURCES_TO_PLAY_getInstance())) {
+          tmp_1 = 'En Mano: se juega tributando 2 recursos de un aliado que va a ser removido';
+        } else {
+          tmp_1 = 'se invoca especialmente en lugar de que un aliado sea removido';
+        }
+        rules_0.f(tmp_1);
       }
       if (r instanceof AllyGuard) {
         rules_0.f('evita que sus aliados sean removidos por efecto oponente');
@@ -33468,6 +33481,84 @@ function tappableCards($this, owner, r) {
 function tapCount($this, r) {
   return r.v2n_1 > 0 ? r.v2n_1 : 1;
 }
+function canPlayBeforeRemoval($this, room, owner, card, ally) {
+  if (ensureNotNull(ally.q1d_1).k() < 2 || !(Chain_instance.b2t(room, owner.g1e_1, card) == null))
+    return false;
+  var tmp0 = CardEffects_getInstance().n20(card);
+  var tmp$ret$0;
+  $l$block_0: {
+    // Inline function 'kotlin.collections.any' call
+    var tmp;
+    if (isInterface(tmp0, Collection)) {
+      tmp = tmp0.m();
+    } else {
+      tmp = false;
+    }
+    if (tmp) {
+      tmp$ret$0 = false;
+      break $l$block_0;
+    }
+    var _iterator__ex2g4s = tmp0.h();
+    while (_iterator__ex2g4s.i()) {
+      var element = _iterator__ex2g4s.j();
+      var tmp_0;
+      if (equals_0(element.s1w_1, Moment_ON_PLAY_getInstance())) {
+        var tmp0_safe_receiver = element.b1x_1;
+        tmp_0 = (tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a2t_1) === true;
+      } else {
+        tmp_0 = false;
+      }
+      if (tmp_0) {
+        tmp$ret$0 = true;
+        break $l$block_0;
+      }
+    }
+    tmp$ret$0 = false;
+  }
+  var shared = tmp$ret$0;
+  var tmp_1;
+  if (!shared) {
+    tmp_1 = true;
+  } else {
+    var tmp0_0 = owner.c1f_1;
+    var tmp$ret$2;
+    $l$block_2: {
+      // Inline function 'kotlin.collections.none' call
+      var tmp_2;
+      if (isInterface(tmp0_0, Collection)) {
+        tmp_2 = tmp0_0.m();
+      } else {
+        tmp_2 = false;
+      }
+      if (tmp_2) {
+        tmp$ret$2 = true;
+        break $l$block_2;
+      }
+      var _iterator__ex2g4s_0 = tmp0_0.h();
+      while (_iterator__ex2g4s_0.i()) {
+        var element_0 = _iterator__ex2g4s_0.j();
+        if (element_0.o1c_1 == card.o1c_1) {
+          tmp$ret$2 = false;
+          break $l$block_2;
+        }
+      }
+      tmp$ret$2 = true;
+    }
+    tmp_1 = tmp$ret$2;
+  }
+  return tmp_1;
+}
+function playBeforeRemoval($this, room, player, ally, card, paid) {
+  var _iterator__ex2g4s = paid.h();
+  while (_iterator__ex2g4s.i()) {
+    var c = _iterator__ex2g4s.j();
+    ensureNotNull(ally.q1d_1).y1(c);
+    c.k1c_1 = false;
+    player.a1f_1.f(c);
+    EffectEngine_getInstance().c2f(room, 'TRIBUTE', player.g1e_1, c, 'resources', 'tributeZone', null, frozenMapOf_0('byCard', card.h1c_1), plus(player.h1e_1, ' tributa ') + EffectEngine_getInstance().n2d(c) + ' de los recursos de ' + EffectEngine_getInstance().n2d(ally) + ' (' + EffectEngine_getInstance().n2d(card) + ')');
+  }
+  Summons_instance.t35(room, player, card, 0, null, null, null);
+}
 function applies($this, room, owner, holder, r, destroy, byOpponent) {
   if (r.m2n_1 && !destroy)
     return false;
@@ -33492,7 +33583,7 @@ function payable_0($this, owner, card, r) {
       break;
     case 2:
     case 4:
-    case 12:
+    case 13:
       var filter = ensureNotNull(r.q2n_1);
       var tmp0 = ensureNotNull(card.q1d_1);
       var tmp$ret$0;
@@ -33549,7 +33640,7 @@ function payable_0($this, owner, card, r) {
 
       tmp = tmp$ret$2;
       break;
-    case 6:
+    case 7:
       var tmp_2;
       // Inline function 'kotlin.collections.isNotEmpty' call
 
@@ -33585,14 +33676,15 @@ function payable_0($this, owner, card, r) {
 
       tmp = tmp_2;
       break;
+    case 6:
+    case 9:
     case 5:
-    case 8:
       tmp = false;
       break;
-    case 7:
+    case 8:
       tmp = ensureNotNull(card.q1d_1).k() >= 2;
       break;
-    case 9:
+    case 10:
       var tmp0_2 = owner.c1f_1;
       var tmp$ret$7;
       $l$block_6: {
@@ -33620,25 +33712,25 @@ function payable_0($this, owner, card, r) {
 
       tmp = tmp$ret$7;
       break;
-    case 10:
+    case 11:
       // Inline function 'kotlin.collections.isNotEmpty' call
 
       tmp = !tappableStructures($this, owner).m();
       break;
-    case 16:
+    case 17:
       tmp = tappableCards($this, owner, r).k() >= tapCount($this, r);
-      break;
-    case 14:
-      // Inline function 'kotlin.collections.isNotEmpty' call
-
-      tmp = !ensureNotNull(card.p1d_1).m();
       break;
     case 15:
       // Inline function 'kotlin.collections.isNotEmpty' call
 
+      tmp = !ensureNotNull(card.p1d_1).m();
+      break;
+    case 16:
+      // Inline function 'kotlin.collections.isNotEmpty' call
+
       tmp = !otherAllies($this, owner, card).m();
       break;
-    case 11:
+    case 12:
       var tmp_5;
       // Inline function 'kotlin.collections.isNotEmpty' call
 
@@ -33651,7 +33743,7 @@ function payable_0($this, owner, card, r) {
 
       tmp = tmp_5;
       break;
-    case 13:
+    case 14:
       // Inline function 'kotlin.collections.isNotEmpty' call
 
       tmp = !linkedAllies($this, owner, card).m();
@@ -33665,9 +33757,9 @@ function payable_0($this, owner, card, r) {
 function guardPayable($this, owner, card, r) {
   switch (ensureNotNull(r.p2n_1).k2_1) {
     case 1:
-    case 10:
-    case 15:
     case 11:
+    case 16:
+    case 12:
       return payable_0($this, owner, card, r);
     default:
       return false;
@@ -33987,32 +34079,38 @@ protoOf(Removals).g3b = function (room, card, owner, destroy, byId, byEffect) {
     var _iterator__ex2g4s_0 = frozenListOf(['hand', 'tributeZone']).h();
     while (_iterator__ex2g4s_0.i()) {
       var z = _iterator__ex2g4s_0.j();
-      var _iterator__ex2g4s_1 = EffectEngine_getInstance().z2f(owner, z).h();
-      $l$loop_5: while (_iterator__ex2g4s_1.i()) {
+      var _iterator__ex2g4s_1 = ArrayList_init_$Create$_0(EffectEngine_getInstance().z2f(owner, z)).h();
+      $l$loop_6: while (_iterator__ex2g4s_1.i()) {
         var c = _iterator__ex2g4s_1.j();
         var s = CardEffects_getInstance().c2q(c);
         if (s == null || !(s.y2n_1 === z) || !ensureNotNull(s.z2n_1).m2d(card))
-          continue $l$loop_5;
+          continue $l$loop_6;
         var r_0 = ensureNotNull(s.b2o_1);
         if (r_0.m2n_1 && !destroy)
-          continue $l$loop_5;
+          continue $l$loop_6;
         if (Companion_instance_16.w2s(r_0.o2n_1, room.a19_1, this.b3b(owner, c, r_0)))
-          continue $l$loop_5;
+          continue $l$loop_6;
+        if (equals_0(r_0.p2n_1, ReplacementCost_TRIBUTE_TWO_RESOURCES_TO_PLAY_getInstance())) {
+          if (canPlayBeforeRemoval(this, room, owner, c, card)) {
+            options.f(new ReplacementOption(plus(r_0.j2n_1, '@') + c.h1c_1, c, r_0, r_0.k2n_1, r_0.l2n_1));
+          }
+          continue $l$loop_6;
+        }
         if (!SpecialSummons_instance.h3b(room, owner, c, card, s.a2o_1))
-          continue $l$loop_5;
+          continue $l$loop_6;
         options.f(new ReplacementOption(plus(r_0.j2n_1, '@') + c.h1c_1, c, r_0, r_0.k2n_1, plus(r_0.l2n_1, ' ') + EffectEngine_getInstance().n2d(card) + ' es su invocador.'));
       }
     }
   }
   var _iterator__ex2g4s_2 = owner.c1f_1.h();
-  $l$loop_7: while (_iterator__ex2g4s_2.i()) {
+  $l$loop_8: while (_iterator__ex2g4s_2.i()) {
     var guard = _iterator__ex2g4s_2.j();
     var g = CardEffects_getInstance().v2p(guard);
     if (g == null || guard.k1c_1 || !ensureNotNull(g.c2o_1).m2d(card))
-      continue $l$loop_7;
+      continue $l$loop_8;
     var r_1 = ensureNotNull(g.d2o_1);
     if (!applies(this, room, owner, guard, r_1, destroy, byOpponent))
-      continue $l$loop_7;
+      continue $l$loop_8;
     var tmp;
     if (equals_0(r_1.p2n_1, ReplacementCost_GUARD_MATERIAL_AND_SACRIFICE_getInstance())) {
       var tmp_0;
@@ -34062,18 +34160,18 @@ protoOf(Removals).g3b = function (room, card, owner, destroy, byId, byEffect) {
     }
   }
   var _iterator__ex2g4s_4 = owner.c1f_1.h();
-  $l$loop_8: while (_iterator__ex2g4s_4.i()) {
+  $l$loop_9: while (_iterator__ex2g4s_4.i()) {
     var protector = _iterator__ex2g4s_4.j();
     if (protector === card)
-      continue $l$loop_8;
+      continue $l$loop_9;
     var _iterator__ex2g4s_5 = EffectEngine_getInstance().q1p(protector).h();
-    $l$loop_9: while (_iterator__ex2g4s_5.i()) {
+    $l$loop_10: while (_iterator__ex2g4s_5.i()) {
       var k = _iterator__ex2g4s_5.j();
       // Inline function 'kotlin.text.lowercase' call
       // Inline function 'kotlin.js.asDynamic' call
       var tmp$ret$3 = k.toLowerCase();
       if (!startsWith(tmp$ret$3, 'protecci\xF3n'))
-        continue $l$loop_9;
+        continue $l$loop_10;
       // Inline function 'kotlin.text.replace' call
       var tmp0_0 = this.i1f_1.ab(k, '');
       // Inline function 'kotlin.text.replace' call
@@ -34084,7 +34182,7 @@ protoOf(Removals).g3b = function (room, card, owner, destroy, byId, byEffect) {
       var startIndex = 0;
       var endIndex = charSequenceLength(this_1) - 1 | 0;
       var startFound = false;
-      $l$loop_10: while (startIndex <= endIndex) {
+      $l$loop_11: while (startIndex <= endIndex) {
         var index = !startFound ? startIndex : endIndex;
         var it = charSequenceGet(this_1, index);
         var match = Char__compareTo_impl_ypi4mb(it, _Char___init__impl__6a9atx(32)) <= 0;
@@ -34095,7 +34193,7 @@ protoOf(Removals).g3b = function (room, card, owner, destroy, byId, byEffect) {
             startIndex = startIndex + 1 | 0;
         } else {
           if (!match)
-            break $l$loop_10;
+            break $l$loop_11;
           else
             endIndex = endIndex - 1 | 0;
         }
@@ -34233,6 +34331,31 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
     this.i3b(room, pending, player, card);
     return null;
   }
+  var played = PromptPurpose_REPLACE_RESOURCES_getInstance().t1f(prompt.w1m_1) ? EffectEngine_getInstance().p2d(player.w1e_1, prompt.j1n_1) : null;
+  if (!(played == null) && !(card == null)) {
+    // Inline function 'kotlin.collections.mapNotNull' call
+    var tmp0 = distinct(picks);
+    // Inline function 'kotlin.collections.mapNotNullTo' call
+    var destination = ArrayList_init_$Create$();
+    // Inline function 'kotlin.collections.forEach' call
+    var _iterator__ex2g4s_0 = tmp0.h();
+    while (_iterator__ex2g4s_0.i()) {
+      var element = _iterator__ex2g4s_0.j();
+      var tmp0_safe_receiver = EffectEngine_getInstance().p2d(card.q1d_1, element);
+      if (tmp0_safe_receiver == null)
+        null;
+      else {
+        // Inline function 'kotlin.let' call
+        destination.f(tmp0_safe_receiver);
+      }
+    }
+    var paid = destination;
+    if (!(paid.k() === 2))
+      return 'Elige 2 recursos de ' + EffectEngine_getInstance().n2d(card);
+    room.r18_1 = null;
+    playBeforeRemoval(this, room, player, card, played, paid);
+    return null;
+  }
   if (PromptPurpose_REPLACE_RESOURCES_getInstance().t1f(prompt.w1m_1)) {
     if (card == null || !(picks.k() === 2))
       return 'Elige el recurso que tributas y el que a\xF1ades a tu mano';
@@ -34259,70 +34382,70 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
     if (!(g == null) || guard == null || !(guard === card)) {
       tmp_0 = null;
     } else {
-      var tmp0 = CardEffects_getInstance().d2q(guard);
-      var tmp$ret$0;
+      var tmp0_0 = CardEffects_getInstance().d2q(guard);
+      var tmp$ret$7;
       $l$block: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var _iterator__ex2g4s_0 = tmp0.h();
-        while (_iterator__ex2g4s_0.i()) {
-          var element = _iterator__ex2g4s_0.j();
-          if (equals_0(element.p2n_1, ReplacementCost_GUARD_MATERIAL_AND_SACRIFICE_getInstance())) {
-            tmp$ret$0 = element;
+        var _iterator__ex2g4s_1 = tmp0_0.h();
+        while (_iterator__ex2g4s_1.i()) {
+          var element_0 = _iterator__ex2g4s_1.j();
+          if (equals_0(element_0.p2n_1, ReplacementCost_GUARD_MATERIAL_AND_SACRIFICE_getInstance())) {
+            tmp$ret$7 = element_0;
             break $l$block;
           }
         }
-        tmp$ret$0 = null;
+        tmp$ret$7 = null;
       }
-      tmp_0 = tmp$ret$0;
+      tmp_0 = tmp$ret$7;
     }
     var own = tmp_0;
     if (!(own == null)) {
       // Inline function 'kotlin.collections.map' call
       // Inline function 'kotlin.collections.mapTo' call
-      var destination = ArrayList_init_$Create$_1(collectionSizeOrDefault(picks, 10));
-      var _iterator__ex2g4s_1 = picks.h();
-      while (_iterator__ex2g4s_1.i()) {
-        var item = _iterator__ex2g4s_1.j();
-        var tmp$ret$4 = EffectEngine_getInstance().p2d(ensureNotNull(guard).p1d_1, item);
-        destination.f(tmp$ret$4);
+      var destination_0 = ArrayList_init_$Create$_1(collectionSizeOrDefault(picks, 10));
+      var _iterator__ex2g4s_2 = picks.h();
+      while (_iterator__ex2g4s_2.i()) {
+        var item = _iterator__ex2g4s_2.j();
+        var tmp$ret$11 = EffectEngine_getInstance().p2d(ensureNotNull(guard).p1d_1, item);
+        destination_0.f(tmp$ret$11);
       }
-      var tmp$ret$5;
+      var tmp$ret$12;
       $l$block_0: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var _iterator__ex2g4s_2 = destination.h();
-        while (_iterator__ex2g4s_2.i()) {
-          var element_0 = _iterator__ex2g4s_2.j();
-          if (!(element_0 == null)) {
-            tmp$ret$5 = element_0;
+        var _iterator__ex2g4s_3 = destination_0.h();
+        while (_iterator__ex2g4s_3.i()) {
+          var element_1 = _iterator__ex2g4s_3.j();
+          if (!(element_1 == null)) {
+            tmp$ret$12 = element_1;
             break $l$block_0;
           }
         }
-        tmp$ret$5 = null;
+        tmp$ret$12 = null;
       }
-      var material = tmp$ret$5;
+      var material = tmp$ret$12;
       // Inline function 'kotlin.collections.map' call
       // Inline function 'kotlin.collections.mapTo' call
-      var destination_0 = ArrayList_init_$Create$_1(collectionSizeOrDefault(picks, 10));
-      var _iterator__ex2g4s_3 = picks.h();
-      while (_iterator__ex2g4s_3.i()) {
-        var item_0 = _iterator__ex2g4s_3.j();
-        var tmp$ret$9 = EffectEngine_getInstance().p2d(player.c1f_1, item_0);
-        destination_0.f(tmp$ret$9);
+      var destination_1 = ArrayList_init_$Create$_1(collectionSizeOrDefault(picks, 10));
+      var _iterator__ex2g4s_4 = picks.h();
+      while (_iterator__ex2g4s_4.i()) {
+        var item_0 = _iterator__ex2g4s_4.j();
+        var tmp$ret$16 = EffectEngine_getInstance().p2d(player.c1f_1, item_0);
+        destination_1.f(tmp$ret$16);
       }
-      var tmp$ret$10;
+      var tmp$ret$17;
       $l$block_1: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var _iterator__ex2g4s_4 = destination_0.h();
-        while (_iterator__ex2g4s_4.i()) {
-          var element_1 = _iterator__ex2g4s_4.j();
-          if (!(element_1 == null) && !(element_1 === guard) && ensureNotNull(own.q2n_1).m2d(element_1)) {
-            tmp$ret$10 = element_1;
+        var _iterator__ex2g4s_5 = destination_1.h();
+        while (_iterator__ex2g4s_5.i()) {
+          var element_2 = _iterator__ex2g4s_5.j();
+          if (!(element_2 == null) && !(element_2 === guard) && ensureNotNull(own.q2n_1).m2d(element_2)) {
+            tmp$ret$17 = element_2;
             break $l$block_1;
           }
         }
-        tmp$ret$10 = null;
+        tmp$ret$17 = null;
       }
-      var sacrificed = tmp$ret$10;
+      var sacrificed = tmp$ret$17;
       if (!(picks.k() === 2) || material == null || sacrificed == null)
         return 'Elige 1 material de ' + EffectEngine_getInstance().n2d(guard) + ' y 1 ' + ensureNotNull(own.q2n_1).a2f() + ' bajo tu control';
       room.r18_1 = null;
@@ -34345,50 +34468,50 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
     }
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.mapTo' call
-    var destination_1 = ArrayList_init_$Create$_1(collectionSizeOrDefault(picks, 10));
-    var _iterator__ex2g4s_5 = picks.h();
-    while (_iterator__ex2g4s_5.i()) {
-      var item_1 = _iterator__ex2g4s_5.j();
-      var tmp$ret$14 = EffectEngine_getInstance().p2d(ensureNotNull(guard).p1d_1, item_1);
-      destination_1.f(tmp$ret$14);
+    var destination_2 = ArrayList_init_$Create$_1(collectionSizeOrDefault(picks, 10));
+    var _iterator__ex2g4s_6 = picks.h();
+    while (_iterator__ex2g4s_6.i()) {
+      var item_1 = _iterator__ex2g4s_6.j();
+      var tmp$ret$21 = EffectEngine_getInstance().p2d(ensureNotNull(guard).p1d_1, item_1);
+      destination_2.f(tmp$ret$21);
     }
-    var tmp$ret$15;
+    var tmp$ret$22;
     $l$block_2: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var _iterator__ex2g4s_6 = destination_1.h();
-      while (_iterator__ex2g4s_6.i()) {
-        var element_2 = _iterator__ex2g4s_6.j();
-        if (!(element_2 == null)) {
-          tmp$ret$15 = element_2;
+      var _iterator__ex2g4s_7 = destination_2.h();
+      while (_iterator__ex2g4s_7.i()) {
+        var element_3 = _iterator__ex2g4s_7.j();
+        if (!(element_3 == null)) {
+          tmp$ret$22 = element_3;
           break $l$block_2;
         }
       }
-      tmp$ret$15 = null;
+      tmp$ret$22 = null;
     }
-    var material_0 = tmp$ret$15;
+    var material_0 = tmp$ret$22;
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.mapTo' call
-    var destination_2 = ArrayList_init_$Create$_1(collectionSizeOrDefault(picks, 10));
-    var _iterator__ex2g4s_7 = picks.h();
-    while (_iterator__ex2g4s_7.i()) {
-      var item_2 = _iterator__ex2g4s_7.j();
-      var tmp$ret$19 = EffectEngine_getInstance().p2d(player.c1f_1, item_2);
-      destination_2.f(tmp$ret$19);
+    var destination_3 = ArrayList_init_$Create$_1(collectionSizeOrDefault(picks, 10));
+    var _iterator__ex2g4s_8 = picks.h();
+    while (_iterator__ex2g4s_8.i()) {
+      var item_2 = _iterator__ex2g4s_8.j();
+      var tmp$ret$26 = EffectEngine_getInstance().p2d(player.c1f_1, item_2);
+      destination_3.f(tmp$ret$26);
     }
-    var tmp$ret$20;
+    var tmp$ret$27;
     $l$block_3: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var _iterator__ex2g4s_8 = destination_2.h();
-      while (_iterator__ex2g4s_8.i()) {
-        var element_3 = _iterator__ex2g4s_8.j();
-        if (!(element_3 == null) && ensureNotNull(ensureNotNull(g.d2o_1).q2n_1).m2d(element_3)) {
-          tmp$ret$20 = element_3;
+      var _iterator__ex2g4s_9 = destination_3.h();
+      while (_iterator__ex2g4s_9.i()) {
+        var element_4 = _iterator__ex2g4s_9.j();
+        if (!(element_4 == null) && ensureNotNull(ensureNotNull(g.d2o_1).q2n_1).m2d(element_4)) {
+          tmp$ret$27 = element_4;
           break $l$block_3;
         }
       }
-      tmp$ret$20 = null;
+      tmp$ret$27 = null;
     }
-    var sacrificed_0 = tmp$ret$20;
+    var sacrificed_0 = tmp$ret$27;
     if (!(picks.k() === 2) || material_0 == null || sacrificed_0 == null)
       return 'Elige 1 material de ' + EffectEngine_getInstance().n2d(guard) + ' y 1 ' + ensureNotNull(ensureNotNull(g.d2o_1).q2n_1).a2f() + ' bajo tu control';
     room.r18_1 = null;
@@ -34397,17 +34520,17 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
     player.a1f_1.f(material_0);
     EffectEngine_getInstance().c2f(room, 'TRIBUTE', player.g1e_1, material_0, 'materials', 'tributeZone', null, frozenMapOf_0('byCard', guard.h1c_1), plus(player.h1e_1, ' tributa ') + EffectEngine_getInstance().n2d(material_0) + ' de los materiales de ' + EffectEngine_getInstance().n2d(guard));
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_0 = room.v18_1;
+    var tmp0_1 = room.v18_1;
     // Inline function 'kotlin.collections.filterTo' call
-    var destination_3 = ArrayList_init_$Create$();
-    var _iterator__ex2g4s_9 = tmp0_0.h();
-    while (_iterator__ex2g4s_9.i()) {
-      var element_4 = _iterator__ex2g4s_9.j();
-      if (element_4.p3a_1 == player.g1e_1 && element_4.u3a_1 == pending.u3a_1 && !(EffectEngine_getInstance().p2d(player.c1f_1, element_4.o3a_1) == null) && ensureNotNull(g.c2o_1).m2d(ensureNotNull(EffectEngine_getInstance().p2d(player.c1f_1, element_4.o3a_1)))) {
-        destination_3.f(element_4);
+    var destination_4 = ArrayList_init_$Create$();
+    var _iterator__ex2g4s_10 = tmp0_1.h();
+    while (_iterator__ex2g4s_10.i()) {
+      var element_5 = _iterator__ex2g4s_10.j();
+      if (element_5.p3a_1 == player.g1e_1 && element_5.u3a_1 == pending.u3a_1 && !(EffectEngine_getInstance().p2d(player.c1f_1, element_5.o3a_1) == null) && ensureNotNull(g.c2o_1).m2d(ensureNotNull(EffectEngine_getInstance().p2d(player.c1f_1, element_5.o3a_1)))) {
+        destination_4.f(element_5);
       }
     }
-    var saved = destination_3;
+    var saved = destination_4;
     room.v18_1.c2(saved);
     var tmp_1 = EffectEngine_getInstance();
     var tmp_2 = EffectEngine_getInstance().n2d(guard) + ': ';
@@ -34433,39 +34556,39 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
   if (PromptPurpose_REPLACE_TAP_getInstance().t1f(prompt.w1m_1)) {
     var offered = prompt.d1n_1;
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0_1 = distinct(picks);
+    var tmp0_2 = distinct(picks);
     // Inline function 'kotlin.collections.mapNotNullTo' call
-    var destination_4 = ArrayList_init_$Create$();
+    var destination_5 = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s_10 = tmp0_1.h();
-    while (_iterator__ex2g4s_10.i()) {
-      var element_5 = _iterator__ex2g4s_10.j();
-      var tmp0_safe_receiver = offered.n(element_5) ? EffectEngine_getInstance().p2d(player.c1f_1, element_5) : null;
-      if (tmp0_safe_receiver == null)
+    var _iterator__ex2g4s_11 = tmp0_2.h();
+    while (_iterator__ex2g4s_11.i()) {
+      var element_6 = _iterator__ex2g4s_11.j();
+      var tmp0_safe_receiver_0 = offered.n(element_6) ? EffectEngine_getInstance().p2d(player.c1f_1, element_6) : null;
+      if (tmp0_safe_receiver_0 == null)
         null;
       else {
         // Inline function 'kotlin.let' call
-        destination_4.f(tmp0_safe_receiver);
+        destination_5.f(tmp0_safe_receiver_0);
       }
     }
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
-    var destination_5 = ArrayList_init_$Create$();
-    var _iterator__ex2g4s_11 = destination_4.h();
-    while (_iterator__ex2g4s_11.i()) {
-      var element_6 = _iterator__ex2g4s_11.j();
-      if (!element_6.l1c_1) {
-        destination_5.f(element_6);
+    var destination_6 = ArrayList_init_$Create$();
+    var _iterator__ex2g4s_12 = destination_5.h();
+    while (_iterator__ex2g4s_12.i()) {
+      var element_7 = _iterator__ex2g4s_12.j();
+      if (!element_7.l1c_1) {
+        destination_6.f(element_7);
       }
     }
-    var chosen = destination_5;
+    var chosen = destination_6;
     if (chosen.m() || chosen.k() < prompt.e1n_1)
       return prompt.e1n_1 > 1 ? 'Elige ' + prompt.e1n_1 + ' cartas activas' : 'Elige 1 de tus estructuras activas';
     room.r18_1 = null;
     room.v18_1.f2(0);
-    var _iterator__ex2g4s_12 = chosen.h();
-    while (_iterator__ex2g4s_12.i()) {
-      var tapped = _iterator__ex2g4s_12.j();
+    var _iterator__ex2g4s_13 = chosen.h();
+    while (_iterator__ex2g4s_13.i()) {
+      var tapped = _iterator__ex2g4s_13.j();
       tapped.l1c_1 = true;
       EffectEngine_getInstance().c2f(room, 'TAP', player.g1e_1, tapped, null, null, null, frozenMapOf_2('ownerId', player.g1e_1, 'byCard', pending.o3a_1, 'byEffect', true), plus(player.h1e_1, ' agota ') + EffectEngine_getInstance().n2d(tapped) + ': ' + (card == null ? 'la carta' : EffectEngine_getInstance().n2d(card)) + ' no es ' + (pending.q3a_1 ? 'destruida' : 'removida'));
     }
@@ -34494,7 +34617,7 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
   }
   if (PromptPurpose_REPLACE_SACRIFICE_getInstance().t1f(prompt.w1m_1)) {
     var valid = prompt.d1n_1;
-    var tmp$ret$35;
+    var tmp$ret$42;
     $l$block_5: {
       // Inline function 'kotlin.collections.any' call
       var tmp_4;
@@ -34504,20 +34627,20 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
         tmp_4 = false;
       }
       if (tmp_4) {
-        tmp$ret$35 = false;
+        tmp$ret$42 = false;
         break $l$block_5;
       }
-      var _iterator__ex2g4s_13 = valid.h();
-      while (_iterator__ex2g4s_13.i()) {
-        var element_7 = _iterator__ex2g4s_13.j();
-        if (!(EffectEngine_getInstance().p2d(player.w1e_1, element_7) == null)) {
-          tmp$ret$35 = true;
+      var _iterator__ex2g4s_14 = valid.h();
+      while (_iterator__ex2g4s_14.i()) {
+        var element_8 = _iterator__ex2g4s_14.j();
+        if (!(EffectEngine_getInstance().p2d(player.w1e_1, element_8) == null)) {
+          tmp$ret$42 = true;
           break $l$block_5;
         }
       }
-      tmp$ret$35 = false;
+      tmp$ret$42 = false;
     }
-    var withHand = tmp$ret$35;
+    var withHand = tmp$ret$42;
     var pick = picks.m() || !valid.n(picks.l(0)) ? null : picks.l(0);
     var ally_0 = pick == null ? null : EffectEngine_getInstance().p2d(otherAllies(this, player, card), pick);
     var inHand = pick == null || !(ally_0 == null) ? null : EffectEngine_getInstance().p2d(player.w1e_1, pick);
@@ -34554,21 +34677,21 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
     if (card == null) {
       tmp_10 = null;
     } else {
-      var tmp0_2 = linkedAllies(this, player, card);
-      var tmp$ret$37;
+      var tmp0_3 = linkedAllies(this, player, card);
+      var tmp$ret$44;
       $l$block_6: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var _iterator__ex2g4s_14 = tmp0_2.h();
-        while (_iterator__ex2g4s_14.i()) {
-          var element_8 = _iterator__ex2g4s_14.j();
-          if (element_8.h1c_1 == pick_0) {
-            tmp$ret$37 = element_8;
+        var _iterator__ex2g4s_15 = tmp0_3.h();
+        while (_iterator__ex2g4s_15.i()) {
+          var element_9 = _iterator__ex2g4s_15.j();
+          if (element_9.h1c_1 == pick_0) {
+            tmp$ret$44 = element_9;
             break $l$block_6;
           }
         }
-        tmp$ret$37 = null;
+        tmp$ret$44 = null;
       }
-      var tmp6_elvis_lhs = tmp$ret$37;
+      var tmp6_elvis_lhs = tmp$ret$44;
       var tmp_11;
       if (tmp6_elvis_lhs == null) {
         return 'Elige 1 aliado enlazado';
@@ -34593,12 +34716,12 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
     } else {
       tmp_12 = tmp7_elvis_lhs;
     }
-    var paid = tmp_12;
+    var paid_0 = tmp_12;
     room.r18_1 = null;
     room.v18_1.f2(0);
-    player.w1e_1.y1(paid);
-    player.a1f_1.f(paid);
-    EffectEngine_getInstance().c2f(room, 'TRIBUTE', player.g1e_1, paid, 'hand', 'tributeZone', null, null, plus(player.h1e_1, ' tributa ') + EffectEngine_getInstance().n2d(paid) + ' de su mano: ' + (card == null ? 'la carta' : EffectEngine_getInstance().n2d(card)) + ' no es destruida');
+    player.w1e_1.y1(paid_0);
+    player.a1f_1.f(paid_0);
+    EffectEngine_getInstance().c2f(room, 'TRIBUTE', player.g1e_1, paid_0, 'hand', 'tributeZone', null, null, plus(player.h1e_1, ' tributa ') + EffectEngine_getInstance().n2d(paid_0) + ' de su mano: ' + (card == null ? 'la carta' : EffectEngine_getInstance().n2d(card)) + ' no es destruida');
     if (!(card == null)) {
       this.j3b(room, pending, player, card);
     }
@@ -34614,20 +34737,20 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
   if (picks.m()) {
     tmp_13 = null;
   } else {
-    var tmp$ret$39;
+    var tmp$ret$46;
     $l$block_7: {
       // Inline function 'kotlin.collections.firstOrNull' call
-      var _iterator__ex2g4s_15 = options.h();
-      while (_iterator__ex2g4s_15.i()) {
-        var element_9 = _iterator__ex2g4s_15.j();
-        if (element_9.w3a_1 === picks.l(0) || element_9.x3a_1.h1c_1 === picks.l(0)) {
-          tmp$ret$39 = element_9;
+      var _iterator__ex2g4s_16 = options.h();
+      while (_iterator__ex2g4s_16.i()) {
+        var element_10 = _iterator__ex2g4s_16.j();
+        if (element_10.w3a_1 === picks.l(0) || element_10.x3a_1.h1c_1 === picks.l(0)) {
+          tmp$ret$46 = element_10;
           break $l$block_7;
         }
       }
-      tmp$ret$39 = null;
+      tmp$ret$46 = null;
     }
-    tmp_13 = tmp$ret$39;
+    tmp_13 = tmp$ret$46;
   }
   var chosen_0 = tmp_13;
   if (chosen_0 == null) {
@@ -34645,29 +34768,29 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
   var r = chosen_0.y3a_1;
   Companion_instance_16.l2t(r.o2n_1, room.a19_1, this.b3b(player, chosen_0.x3a_1, r));
   switch (ensureNotNull(r.p2n_1).k2_1) {
-    case 7:
+    case 8:
       EffectEngine_getInstance().f2t(room, player.g1e_1, PromptPurpose_REPLACE_RESOURCES_getInstance().e2t(), EffectEngine_getInstance().n2d(card) + ' \xB7 ' + r.k2n_1, 'Elige primero el recurso que tributas y despu\xE9s el que a\xF1ades a tu mano; luego ' + EffectEngine_getInstance().n2d(card) + ' es removida.', 'Elegir', card.q1d_1, card.q1d_1);
       ensureNotNull(room.r18_1).e1n_1 = 2;
       ensureNotNull(room.r18_1).f1n_1 = 2;
       return null;
-    case 6:
+    case 7:
       var guard_0 = chosen_0.x3a_1;
       var valid_0 = ArrayList_init_$Create$_0(ensureNotNull(guard_0.p1d_1));
       // Inline function 'kotlin.collections.filter' call
 
-      var tmp0_3 = player.c1f_1;
+      var tmp0_4 = player.c1f_1;
       // Inline function 'kotlin.collections.filterTo' call
 
-      var destination_6 = ArrayList_init_$Create$();
-      var _iterator__ex2g4s_16 = tmp0_3.h();
-      while (_iterator__ex2g4s_16.i()) {
-        var element_10 = _iterator__ex2g4s_16.j();
-        if (!(element_10 === card) && ensureNotNull(r.q2n_1).m2d(element_10)) {
-          destination_6.f(element_10);
+      var destination_7 = ArrayList_init_$Create$();
+      var _iterator__ex2g4s_17 = tmp0_4.h();
+      while (_iterator__ex2g4s_17.i()) {
+        var element_11 = _iterator__ex2g4s_17.j();
+        if (!(element_11 === card) && ensureNotNull(r.q2n_1).m2d(element_11)) {
+          destination_7.f(element_11);
         }
       }
 
-      valid_0.r(destination_6);
+      valid_0.r(destination_7);
       var tmp_14 = EffectEngine_getInstance();
       var tmp_15 = player.g1e_1;
       var tmp_16 = PromptPurpose_REPLACE_GUARD_getInstance().e2t();
@@ -34688,10 +34811,22 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
       ensureNotNull(room.r18_1).f1n_1 = 2;
       ensureNotNull(room.r18_1).i1n_1 = guard_0.h1c_1;
       return null;
-    case 5:
+    case 6:
       room.v18_1.f2(0);
       EffectEngine_getInstance().d2f(room, EffectEngine_getInstance().n2d(card) + ' no es removida: en su lugar, invoca especialmente a ' + EffectEngine_getInstance().n2d(chosen_0.x3a_1), null);
       SpecialSummons_instance.k3b(room, player, chosen_0.x3a_1, card);
+      return null;
+    case 5:
+      if (ensureNotNull(card.q1d_1).k() === 2) {
+        playBeforeRemoval(this, room, player, card, chosen_0.x3a_1, ArrayList_init_$Create$_0(ensureNotNull(card.q1d_1)));
+        return null;
+      }
+
+      EffectEngine_getInstance().f2t(room, player.g1e_1, PromptPurpose_REPLACE_RESOURCES_getInstance().e2t(), EffectEngine_getInstance().n2d(chosen_0.x3a_1) + ' \xB7 ' + r.k2n_1, 'Tributa 2 recursos de ' + EffectEngine_getInstance().n2d(card) + ' para jugar ' + EffectEngine_getInstance().n2d(chosen_0.x3a_1) + ' sin pagar su coste; luego ' + EffectEngine_getInstance().n2d(card) + ' es ' + (pending.q3a_1 ? 'destruida.' : 'removida.'), 'Tributar', card.q1d_1, card.q1d_1);
+      ensureNotNull(room.r18_1).e1n_1 = 2;
+      ensureNotNull(room.r18_1).f1n_1 = 2;
+      ensureNotNull(room.r18_1).i1n_1 = card.h1c_1;
+      ensureNotNull(room.r18_1).j1n_1 = chosen_0.x3a_1.h1c_1;
       return null;
     case 0:
       var i = 0;
@@ -34709,105 +34844,105 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
       var filter = ensureNotNull(r.q2n_1);
       // Inline function 'kotlin.collections.filter' call
 
-      var tmp0_4 = ensureNotNull(card.q1d_1);
+      var tmp0_5 = ensureNotNull(card.q1d_1);
       // Inline function 'kotlin.collections.filterTo' call
 
-      var destination_7 = ArrayList_init_$Create$();
-      var _iterator__ex2g4s_17 = tmp0_4.h();
-      while (_iterator__ex2g4s_17.i()) {
-        var element_11 = _iterator__ex2g4s_17.j();
-        if (filter.m2d(element_11)) {
-          destination_7.f(element_11);
+      var destination_8 = ArrayList_init_$Create$();
+      var _iterator__ex2g4s_18 = tmp0_5.h();
+      while (_iterator__ex2g4s_18.i()) {
+        var element_12 = _iterator__ex2g4s_18.j();
+        if (filter.m2d(element_12)) {
+          destination_8.f(element_12);
         }
       }
 
-      var paid_0 = destination_7;
-      ensureNotNull(card.q1d_1).c2(paid_0);
-      var _iterator__ex2g4s_18 = paid_0.h();
-      while (_iterator__ex2g4s_18.i()) {
-        var c = _iterator__ex2g4s_18.j();
+      var paid_1 = destination_8;
+      ensureNotNull(card.q1d_1).c2(paid_1);
+      var _iterator__ex2g4s_19 = paid_1.h();
+      while (_iterator__ex2g4s_19.i()) {
+        var c = _iterator__ex2g4s_19.j();
         c.k1c_1 = false;
         player.a1f_1.f(c);
       }
 
-      EffectEngine_getInstance().d2f(room, plus(player.h1e_1, ' tributa ') + paid_0.k() + ' ' + EffectEngine_getInstance().b2f(paid_0.k(), 'recurso', 'recursos') + ' de ' + EffectEngine_getInstance().n2d(card) + ': no es ' + (pending.q3a_1 ? 'destruida' : 'removida') + EffectEngine_getInstance().l2l(paid_0), null);
+      EffectEngine_getInstance().d2f(room, plus(player.h1e_1, ' tributa ') + paid_1.k() + ' ' + EffectEngine_getInstance().b2f(paid_1.k(), 'recurso', 'recursos') + ' de ' + EffectEngine_getInstance().n2d(card) + ': no es ' + (pending.q3a_1 ? 'destruida' : 'removida') + EffectEngine_getInstance().l2l(paid_1), null);
       break;
-    case 12:
-      var tmp0_5 = ensureNotNull(card.q1d_1);
-      var tmp$ret$49;
+    case 13:
+      var tmp0_6 = ensureNotNull(card.q1d_1);
+      var tmp$ret$56;
       $l$block_8: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var _iterator__ex2g4s_19 = tmp0_5.h();
-        while (_iterator__ex2g4s_19.i()) {
-          var element_12 = _iterator__ex2g4s_19.j();
-          if (ensureNotNull(r.q2n_1).m2d(element_12)) {
-            tmp$ret$49 = element_12;
+        var _iterator__ex2g4s_20 = tmp0_6.h();
+        while (_iterator__ex2g4s_20.i()) {
+          var element_13 = _iterator__ex2g4s_20.j();
+          if (ensureNotNull(r.q2n_1).m2d(element_13)) {
+            tmp$ret$56 = element_13;
             break $l$block_8;
           }
         }
-        tmp$ret$49 = null;
+        tmp$ret$56 = null;
       }
 
-      var paid_1 = tmp$ret$49;
-      if (!(paid_1 == null)) {
-        ensureNotNull(card.q1d_1).y1(paid_1);
-        paid_1.k1c_1 = false;
-        player.a1f_1.f(paid_1);
-        EffectEngine_getInstance().c2f(room, 'TRIBUTE', player.g1e_1, paid_1, 'resources', 'tributeZone', null, frozenMapOf_0('byCard', card.h1c_1), null);
+      var paid_2 = tmp$ret$56;
+      if (!(paid_2 == null)) {
+        ensureNotNull(card.q1d_1).y1(paid_2);
+        paid_2.k1c_1 = false;
+        player.a1f_1.f(paid_2);
+        EffectEngine_getInstance().c2f(room, 'TRIBUTE', player.g1e_1, paid_2, 'resources', 'tributeZone', null, frozenMapOf_0('byCard', card.h1c_1), null);
       }
 
       room.v18_1.f2(0);
       this.w2f(room, player, card);
       card.k1c_1 = false;
       player.w1e_1.f(card);
-      EffectEngine_getInstance().c2f(room, 'SEND', player.g1e_1, card, 'field', 'hand', null, frozenMapOf_0('ownerId', player.g1e_1), plus(player.h1e_1, ' tributa ') + EffectEngine_getInstance().n2d(paid_1) + ' y sube a ' + EffectEngine_getInstance().n2d(card) + ' a su mano: no es ' + (pending.q3a_1 ? 'destruida' : 'removida'));
+      EffectEngine_getInstance().c2f(room, 'SEND', player.g1e_1, card, 'field', 'hand', null, frozenMapOf_0('ownerId', player.g1e_1), plus(player.h1e_1, ' tributa ') + EffectEngine_getInstance().n2d(paid_2) + ' y sube a ' + EffectEngine_getInstance().n2d(card) + ' a su mano: no es ' + (pending.q3a_1 ? 'destruida' : 'removida'));
       return null;
     case 4:
       var filter_0 = ensureNotNull(r.q2n_1);
       // Inline function 'kotlin.collections.filter' call
 
-      var tmp0_6 = ensureNotNull(card.q1d_1);
+      var tmp0_7 = ensureNotNull(card.q1d_1);
       // Inline function 'kotlin.collections.filterTo' call
 
-      var destination_8 = ArrayList_init_$Create$();
-      var _iterator__ex2g4s_20 = tmp0_6.h();
-      while (_iterator__ex2g4s_20.i()) {
-        var element_13 = _iterator__ex2g4s_20.j();
-        if (filter_0.m2d(element_13)) {
-          destination_8.f(element_13);
+      var destination_9 = ArrayList_init_$Create$();
+      var _iterator__ex2g4s_21 = tmp0_7.h();
+      while (_iterator__ex2g4s_21.i()) {
+        var element_14 = _iterator__ex2g4s_21.j();
+        if (filter_0.m2d(element_14)) {
+          destination_9.f(element_14);
         }
       }
 
-      var paid_2 = destination_8;
-      ensureNotNull(card.q1d_1).c2(paid_2);
-      var _iterator__ex2g4s_21 = paid_2.h();
-      while (_iterator__ex2g4s_21.i()) {
-        var c_0 = _iterator__ex2g4s_21.j();
+      var paid_3 = destination_9;
+      ensureNotNull(card.q1d_1).c2(paid_3);
+      var _iterator__ex2g4s_22 = paid_3.h();
+      while (_iterator__ex2g4s_22.i()) {
+        var c_0 = _iterator__ex2g4s_22.j();
         c_0.k1c_1 = false;
         player.a1f_1.f(c_0);
         EffectEngine_getInstance().c2f(room, 'TRIBUTE', player.g1e_1, c_0, 'resources', 'tributeZone', null, frozenMapOf_0('byCard', card.h1c_1), null);
       }
 
-      EffectEngine_getInstance().d2f(room, plus(player.h1e_1, ' tributa ') + paid_2.k() + ' ' + EffectEngine_getInstance().b2f(paid_2.k(), 'recurso', 'recursos') + ' de ' + EffectEngine_getInstance().n2d(card) + ' antes de que sea ' + (pending.q3a_1 ? 'destruida' : 'removida') + EffectEngine_getInstance().l2l(paid_2), null);
+      EffectEngine_getInstance().d2f(room, plus(player.h1e_1, ' tributa ') + paid_3.k() + ' ' + EffectEngine_getInstance().b2f(paid_3.k(), 'recurso', 'recursos') + ' de ' + EffectEngine_getInstance().n2d(card) + ' antes de que sea ' + (pending.q3a_1 ? 'destruida' : 'removida') + EffectEngine_getInstance().l2l(paid_3), null);
       room.v18_1.f2(0);
       this.i3b(room, pending, player, card);
       return null;
     case 3:
       // Inline function 'kotlin.collections.filter' call
 
-      var tmp0_7 = ensureNotNull(card.p1d_1);
+      var tmp0_8 = ensureNotNull(card.p1d_1);
       // Inline function 'kotlin.collections.filterTo' call
 
-      var destination_9 = ArrayList_init_$Create$();
-      var _iterator__ex2g4s_22 = tmp0_7.h();
-      while (_iterator__ex2g4s_22.i()) {
-        var element_14 = _iterator__ex2g4s_22.j();
-        if ('creature' === element_14.p1c_1 && ensureNotNull(r.q2n_1).m2d(element_14)) {
-          destination_9.f(element_14);
+      var destination_10 = ArrayList_init_$Create$();
+      var _iterator__ex2g4s_23 = tmp0_8.h();
+      while (_iterator__ex2g4s_23.i()) {
+        var element_15 = _iterator__ex2g4s_23.j();
+        if ('creature' === element_15.p1c_1 && ensureNotNull(r.q2n_1).m2d(element_15)) {
+          destination_10.f(element_15);
         }
       }
 
-      var valid_1 = destination_9;
+      var valid_1 = destination_10;
       EffectEngine_getInstance().f2t(room, player.g1e_1, PromptPurpose_REPLACE_MATERIALS_getInstance().e2t(), EffectEngine_getInstance().n2d(card) + ' \xB7 ' + r.k2n_1, 'Coloca hasta 2 de estas criaturas en tu retaguardia; luego ' + EffectEngine_getInstance().n2d(card) + ' es destruida.', 'A la retaguardia', valid_1, card.p1d_1);
       ensureNotNull(room.r18_1).e1n_1 = 1;
       var tmp_20 = ensureNotNull(room.r18_1);
@@ -34816,32 +34951,32 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
       var b = valid_1.k();
       tmp_20.f1n_1 = Math.min(2, b);
       return null;
-    case 9:
+    case 10:
       // Inline function 'kotlin.collections.filter' call
 
-      var tmp0_8 = player.c1f_1;
+      var tmp0_9 = player.c1f_1;
       // Inline function 'kotlin.collections.filterTo' call
 
-      var destination_10 = ArrayList_init_$Create$();
-      var _iterator__ex2g4s_23 = tmp0_8.h();
-      while (_iterator__ex2g4s_23.i()) {
-        var element_15 = _iterator__ex2g4s_23.j();
-        if (!(element_15 === card) && 'creature' === element_15.p1c_1) {
-          destination_10.f(element_15);
+      var destination_11 = ArrayList_init_$Create$();
+      var _iterator__ex2g4s_24 = tmp0_9.h();
+      while (_iterator__ex2g4s_24.i()) {
+        var element_16 = _iterator__ex2g4s_24.j();
+        if (!(element_16 === card) && 'creature' === element_16.p1c_1) {
+          destination_11.f(element_16);
         }
       }
 
-      var allies = destination_10;
+      var allies = destination_11;
       EffectEngine_getInstance().f2t(room, player.g1e_1, PromptPurpose_REPLACE_LIFE_getInstance().e2t(), EffectEngine_getInstance().n2d(card) + ' \xB7 ' + r.k2n_1, 'Coloca 1 aliado al tope de tus vidas bocabajo: ' + EffectEngine_getInstance().n2d(card) + ' no es ' + (pending.q3a_1 ? 'destruida.' : 'removida.'), 'A tus vidas', allies, allies);
       ensureNotNull(room.r18_1).e1n_1 = 1;
       ensureNotNull(room.r18_1).i1n_1 = card.h1c_1;
       return null;
-    case 10:
+    case 11:
       var structures = tappableStructures(this, player);
       EffectEngine_getInstance().f2t(room, player.g1e_1, PromptPurpose_REPLACE_TAP_getInstance().e2t(), EffectEngine_getInstance().n2d(card) + ' \xB7 ' + r.k2n_1, 'Agota 1 de tus estructuras: ' + EffectEngine_getInstance().n2d(card) + ' no es ' + (pending.q3a_1 ? 'destruida.' : 'removida.'), 'Agotar', structures, structures);
       ensureNotNull(room.r18_1).e1n_1 = 1;
       return null;
-    case 16:
+    case 17:
       var cards = tappableCards(this, player, r);
       var count = tapCount(this, r);
       var tmp_21 = EffectEngine_getInstance();
@@ -34852,13 +34987,13 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
       // Inline function 'kotlin.text.trim' call
 
       var this_0 = ensureNotNull(r.q2n_1).a2f();
-      var tmp$ret$61 = toString(trim(isCharSequence(this_0) ? this_0 : THROW_CCE()));
-      tmp_21.f2t(room, tmp_22, tmp_23, tmp_24, tmp_25 + tmp$ret$61 + ' bajo tu control: ' + EffectEngine_getInstance().n2d(card) + ' no es ' + (pending.q3a_1 ? 'destruida.' : 'removida.'), 'Agotar', cards, cards);
+      var tmp$ret$68 = toString(trim(isCharSequence(this_0) ? this_0 : THROW_CCE()));
+      tmp_21.f2t(room, tmp_22, tmp_23, tmp_24, tmp_25 + tmp$ret$68 + ' bajo tu control: ' + EffectEngine_getInstance().n2d(card) + ' no es ' + (pending.q3a_1 ? 'destruida.' : 'removida.'), 'Agotar', cards, cards);
       ensureNotNull(room.r18_1).e1n_1 = count;
       ensureNotNull(room.r18_1).f1n_1 = count;
       return null;
-    case 15:
-    case 11:
+    case 16:
+    case 12:
       var withHand_0 = equals_0(r.p2n_1, ReplacementCost_SACRIFICE_OTHER_ALLY_OR_HAND_getInstance());
       var valid_2 = plus_0(otherAllies(this, player, card), withHand_0 ? player.w1e_1 : frozenListOf([]));
       EffectEngine_getInstance().f2t(room, player.g1e_1, PromptPurpose_REPLACE_SACRIFICE_getInstance().e2t(), EffectEngine_getInstance().n2d(card) + ' \xB7 ' + r.k2n_1, (withHand_0 ? 'Sacrifica otro aliado o 1 carta de tu mano: ' : 'Sacrifica otro aliado: ') + EffectEngine_getInstance().n2d(card) + ' no es ' + (pending.q3a_1 ? 'destruida.' : 'removida.'), 'Sacrificar', valid_2, valid_2);
@@ -34866,11 +35001,11 @@ protoOf(Removals).e2i = function (room, prompt, player, picks) {
       ensureNotNull(room.r18_1).i1n_1 = card.h1c_1;
       ensureNotNull(room.r18_1).j1n_1 = chosen_0.x3a_1.h1c_1;
       return null;
-    case 14:
+    case 15:
       EffectEngine_getInstance().f2t(room, player.g1e_1, PromptPurpose_REPLACE_DISCARD_getInstance().e2t(), EffectEngine_getInstance().n2d(card) + ' \xB7 ' + r.k2n_1, 'Descarta 1 material de ' + EffectEngine_getInstance().n2d(card) + ': no es ' + (pending.q3a_1 ? 'destruida.' : 'removida.'), 'Descartar', card.p1d_1, card.p1d_1);
       ensureNotNull(room.r18_1).e1n_1 = 1;
       return null;
-    case 13:
+    case 14:
       var linked = linkedAllies(this, player, card);
       EffectEngine_getInstance().f2t(room, player.g1e_1, PromptPurpose_REPLACE_DESTROY_getInstance().e2t(), EffectEngine_getInstance().n2d(card) + ' \xB7 ' + r.k2n_1, 'Destruye 1 aliado enlazado a ' + EffectEngine_getInstance().n2d(card) + ': ' + EffectEngine_getInstance().n2d(card) + ' no es destruida.', 'Destruir', linked, linked);
       ensureNotNull(room.r18_1).e1n_1 = 1;

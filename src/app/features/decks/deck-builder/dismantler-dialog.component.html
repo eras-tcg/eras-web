@@ -1,0 +1,71 @@
+<eras-modal title="Desmantelador" size="full" [closable]="!breaking()" (closed)="ref.close()">
+  @if (collection.error(); as message) {
+    <eras-alert tone="danger">{{ message }}</eras-alert>
+  }
+  <div class="panes">
+    <section class="pane" aria-label="Para romper">
+      <header>
+        <h3>Para romper <strong>{{ total() }}</strong></h3>
+        <button erasButton variant="ghost" size="sm" type="button" [disabled]="!total() || breaking()" (click)="clear()">Vaciar</button>
+      </header>
+      <div class="cards">
+        @for (c of chosen(); track c.key) {
+          <eras-card-thumb
+            [name]="nameOf(c)"
+            countNote="para romper"
+            [rarity]="rarityOf(c.card)"
+            rarityOver
+            [imageUrl]="imageUrl(c.card)"
+            [foil]="shineOf(c.finish)"
+            [count]="c.chosen"
+            showSingleCount
+            (selected)="move(c, -1)"
+          />
+        } @empty {
+          <eras-empty-state class="empty" title="Lista vacía" description="Toca tus cartas para añadirlas. Aquí, tócalas para quitarlas." />
+        }
+      </div>
+    </section>
+    <section class="pane" aria-label="Tus cartas">
+      <header>
+        <input type="search" aria-label="Buscar en tus cartas" placeholder="Nombre o edición…" [value]="query()" (input)="search($event)" />
+        <button
+          erasButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          title="Añade a la lista las copias de más de 4 de cada carta, primero las de peor acabado"
+          [disabled]="!extrasLeft() || breaking()"
+          (click)="addExtras()"
+        >
+          Eliminar extras ({{ extrasLeft() }})
+        </button>
+      </header>
+      <div class="cards">
+        @for (c of visible(); track c.key) {
+          <eras-card-thumb
+            [name]="nameOf(c)"
+            countNote="disponibles"
+            [rarity]="rarityOf(c.card)"
+            rarityOver
+            [imageUrl]="imageUrl(c.card)"
+            [foil]="shineOf(c.finish)"
+            [count]="c.owned - c.chosen"
+            showSingleCount
+            [dimmed]="c.owned === c.chosen"
+            (selected)="move(c, 1)"
+          />
+        } @empty {
+          <eras-empty-state class="empty" [title]="query() ? 'Ninguna carta coincide' : 'Aún no tienes cartas'" />
+        }
+        @if (visible().length < found().length) {
+          <div erasInView (inView)="showMore()"></div>
+        }
+      </div>
+    </section>
+  </div>
+  <ng-container modal-footer>
+    <span class="gain" role="status">{{ gain() }}</span>
+    <button erasButton type="button" [loading]="breaking()" [disabled]="!total()" (click)="breakAll()">Romper ({{ total() }})</button>
+  </ng-container>
+</eras-modal>

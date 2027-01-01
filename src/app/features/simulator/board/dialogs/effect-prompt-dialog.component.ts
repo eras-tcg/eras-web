@@ -18,12 +18,17 @@ import { SheetComponent } from '@ui/surfaces/sheet/sheet.component';
 import { SheetState } from '@ui/surfaces/sheet/sheet-state';
 import { IconName } from '@ui/primitives/icon/icon.component';
 import { EffectCardPanelComponent } from '../effect-card-panel.component';
+import { answerLabels, confirmLabel, declineLabel } from '../choice-labels';
 import { OrderEnd, orderComplete, toggleInOrder } from '../card-order';
 import { sortedCards } from '../hand-order';
 import { FormationEntryComponent } from './formation-entry.component';
+import { replaceLabel } from './replace-label';
 
 /** The zones whose cards are listed sorted (by kind, level and name), as the hand and their own lists. */
 const SORTED_ZONES = new Set([ZONE_LABELS.hand, ZONE_LABELS.tributeZone, ZONE_LABELS.discardPile]);
+
+/** How quick the second tap of a double tap is, at most. */
+const DOUBLE_TAP_MS = 400;
 
 export interface EffectPromptData {
   prompt: EffectPrompt;
@@ -103,7 +108,6 @@ export class EffectPromptDialogComponent {
   protected readonly restOrder = signal<string[]>([]);
   /** The cards not taken, as the engine listed them. */
   private readonly rest = computed(() => this.prompt.cards.filter((c) => !this.chosen().has(c.instanceId)).map((c) => c.instanceId));
-  protected readonly restCount = computed(() => this.rest().length);
   /** They are ordered only when there are two or more; one alone just goes. */
   protected readonly needsOrder = computed(() => this.ordering && this.rest().length > 1);
   private readonly orderReady = computed(() => !this.needsOrder() || orderComplete(this.restOrder(), this.rest()));
@@ -146,31 +150,18 @@ export class EffectPromptDialogComponent {
   /** Sending the rest: every card numbered (one alone needs none). */
   protected readonly canSend = computed(() => !this.sending() && this.orderReady());
 
-  /** Optional choices can be confirmed with nothing chosen ("No bloquear"). */
+  /** The choice can be answered with nothing ("No bloquear"): its own button, always beside the one that confirms. */
+  protected readonly canDecline =
+    (!this.required.size || this.oneRequiredFirst) && (this.prompt.min === 0 || this.prompt.purpose === 'SPECIAL' || this.prompt.purpose === 'RITUAL');
+  /** The two buttons of a yes / no. */
+  protected readonly answers = answerLabels(this.prompt);
+  protected readonly declineLabel = declineLabel(this.prompt);
+  /** A search: its rest is sent next (with nothing left to order, it goes with this answer). */
   protected readonly confirmLabel = computed(() => {
-    if (this.chosen().size > 0 && this.prompt.purpose === 'RITUAL') return this.prompt.summonerId ? 'Invocar' : 'Continuar';
-    if (this.chosen().size > 0 && this.prompt.purpose === 'SPECIAL') return this.prompt.chosenLabel === 'Material' ? 'Invocar' : 'Continuar';
-    if (this.prompt.purpose === 'SPECIAL') return 'No invocar';
-    if (this.chosen().size > 0 && this.prompt.purpose === 'PRIORITY') return 'Activar';
-    if (this.prompt.purpose === 'ORDER') return 'Encadenar';
-    if (this.prompt.purpose === 'REPLACE') return this.chosen().size > 0 ? 'Usar en su lugar' : 'No evitarlo';
-    if (this.prompt.purpose === 'OPTIONAL') return this.chosen().size > 0 ? 'Encadenar' : 'No encadenar más';
-    if (this.prompt.purpose === 'END_PHASE_CHOICE') {
-      // Forced (both passed): a delayed effect must be applied, there is no passing
-      if (this.chosen().size === 0) return this.prompt.min > 0 ? 'Aplicar el diferido' : 'Pasar';
-      return this.chosen().has('regular') ? 'Encadenar los efectos de fin de turno' : 'Aplicar el diferido';
-    }
-    if (this.prompt.purpose === 'FORMATION_ENTRY') return this.chosen().size > 0 ? (this.prompt.chosenLabel ?? 'Confirmar') : 'Dejarla donde está';
-    // A search: its rest is sent next (with nothing left to order, it goes with this answer)
     if (this.ordering && this.needsOrder()) return 'Continuar';
-    if (this.chosen().size === 0 && this.prompt.purpose === 'RITUAL') return 'No invocar';
-    if (this.chosen().size > 0 || this.prompt.min > 0) return 'Confirmar';
-    if (this.prompt.purpose === 'RITUAL') return 'No invocar';
-    if (this.prompt.purpose === 'PRIORITY') return 'Pasar';
-    if (this.prompt.purpose === 'BLOCK') return 'No bloquear';
-    if (this.prompt.purpose === 'PROVOKE') return 'No provocar';
-    if (this.prompt.purpose === 'ADVANCE') return 'No subir ninguna';
-    return this.prompt.chosenLabel === 'Atacar' ? 'Atacar al rival' : 'Continuar sin elegir';
+    const effects = this.prompt.effects ?? [];
+    if (this.prompt.purpose === 'REPLACE') return replaceLabel(effects, effects.find((e) => this.chosen().has(this.effectKey(e))) ?? effects[0]);
+    return confirmLabel(this.prompt, this.chosen());
   });
 
   constructor() {
@@ -292,10 +283,20 @@ export class EffectPromptDialogComponent {
     this.chosen.set(id ? new Set([id]) : new Set());
   }
 
-  /** A tap on an offered effect chooses it; on one already chosen, it confirms (while more must be chosen, it lets it go). */
+  /** The effect chosen by the last tap, and when: a quick second tap on it confirms. */
+  private lastTap: { id: string; at: number } | null = null;
+
+  /** A tap on an offered effect chooses it or lets it go; a quick double tap chooses it and confirms. */
   protected tapEffect(id: string): void {
-    if (this.chosen().has(id) && this.canConfirm()) this.confirm();
-    else this.toggle(id);
+    const now = Date.now();
+    const double = this.lastTap?.id === id && now - this.lastTap.at <= DOUBLE_TAP_MS;
+    this.lastTap = null;
+    if (double && this.chosen().has(id) && this.canConfirm()) {
+      this.confirm();
+      return;
+    }
+    this.toggle(id);
+    if (this.chosen().has(id)) this.lastTap = { id, at: now };
   }
 
   protected toggle(id: string): void {
@@ -347,6 +348,13 @@ export class EffectPromptDialogComponent {
   protected answer(yes: boolean): void {
     this.sending.set(true);
     this.game.resolvePrompt(this.prompt.id, yes ? this.prompt.validIds.slice(0, 1) : []);
+  }
+
+  /** Answers with nothing, whatever was chosen so far. */
+  protected decline(): void {
+    if (!this.canDecline || this.sending()) return;
+    this.chosen.set(new Set());
+    this.confirm();
   }
 
   /**

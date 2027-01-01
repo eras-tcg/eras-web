@@ -1,26 +1,11 @@
 <eras-page [title]="deck()?.deckName ?? 'Mazo'" width="wide" fill [back]="back">
-  <!-- Row kept for the buttons even while loading; only the body below scrolls. The main one (edit, or copy a deck
-       that is not yours) in gold, the rest in glass -->
-  <div class="actions" role="toolbar" aria-label="Acciones del mazo">
-    @if (canEdit()) {
-      <a erasButton variant="float" routerLink="/deck-builder" [queryParams]="editQuery()" [state]="editState"><eras-icon name="edit" /> Editar</a>
-      @if (!deck()?.systemDeck) {
-        <button erasButton variant="glass" type="button" [disabled]="deleting()" (click)="remove()"><eras-icon name="trash" /> Borrar</button>
-      }
-      @if (canManageBoxes() && !deck()?.systemDeck) {
-        <button erasButton variant="glass" type="button" (click)="pickBox()"><eras-icon name="box" /> Deckbox</button>
-      }
-    }
-    <button erasButton variant="glass" type="button" [disabled]="total() === 0" (click)="openProxies()">Proxies</button>
-    @if (canSetBotDeck()) {
-      <button erasButton variant="glass" type="button" [attr.aria-pressed]="!!deck()?.botDeck" [disabled]="savingBotDeck()" (click)="toggleBotDeck()">
-        <eras-icon name="bot" /> {{ deck()?.botDeck ? 'Quitar del bot' : 'Dar al bot' }}
-      </button>
-    }
-    @if (canCopy()) {
-      <a erasButton [variant]="canEdit() ? 'glass' : 'float'" routerLink="/deck-builder" [queryParams]="copyQuery()"><eras-icon name="plus" /> Crear copia</a>
-    }
-  </div>
+  <!-- On phones, icons in the page's top row; otherwise a row of their own, kept even while loading. Only the body
+       below scrolls -->
+  @if (phone()) {
+    <ng-container page-actions [ngTemplateOutlet]="toolbar" />
+  } @else {
+    <ng-container [ngTemplateOutlet]="toolbar" />
+  }
 
   @if (inBox(); as box) {
     <a class="in-box" routerLink="/my-decks" [queryParams]="{ box: box.id }" [attr.aria-label]="'En la deckbox ' + box.name">
@@ -54,3 +39,38 @@
     }
   </div>
 </eras-page>
+
+<!-- The main one (edit, or copy a deck that is not yours) in gold, the rest in glass; deleting goes last, apart -->
+<ng-template #toolbar>
+  <div class="actions" [class.icons]="phone()" role="toolbar" aria-label="Acciones del mazo">
+    @if (canEdit()) {
+      <a erasButton variant="float" routerLink="/deck-builder" [queryParams]="editQuery()" [state]="editState" [attr.aria-label]="name('Editar')" [attr.title]="name('Editar')">
+        <eras-icon name="edit" /> <span class="text">Editar</span>
+      </a>
+    }
+    @if (canCopy()) {
+      <a erasButton [variant]="canEdit() ? 'glass' : 'float'" routerLink="/deck-builder" [queryParams]="copyQuery()" [attr.aria-label]="name('Crear copia')" [attr.title]="name('Crear copia')">
+        <eras-icon name="copy" /> <span class="text">Crear copia</span>
+      </a>
+    }
+    @if (canEdit() && canManageBoxes() && !deck()?.systemDeck) {
+      <button erasButton variant="glass" type="button" [attr.aria-label]="name('Deckbox')" [attr.title]="name('Deckbox')" (click)="pickBox()">
+        <eras-icon name="deckbox" /> <span class="text">Deckbox</span>
+      </button>
+    }
+    <button erasButton variant="glass" type="button" [disabled]="total() === 0" [attr.aria-label]="name('Proxies')" [attr.title]="name('Proxies')" (click)="openProxies()">
+      <eras-icon name="printer" /> <span class="text">Proxies</span>
+    </button>
+    @if (canSetBotDeck()) {
+      @let bot = deck()?.botDeck ? 'Quitar del bot' : 'Dar al bot';
+      <button erasButton variant="glass" type="button" [attr.aria-pressed]="!!deck()?.botDeck" [disabled]="savingBotDeck()" [attr.aria-label]="name(bot)" [attr.title]="name(bot)" (click)="toggleBotDeck()">
+        <eras-icon name="bot" /> <span class="text">{{ bot }}</span>
+      </button>
+    }
+    @if (canEdit() && !deck()?.systemDeck) {
+      <button erasButton variant="glass" type="button" class="delete" [disabled]="deleting()" [attr.aria-label]="name('Borrar')" [attr.title]="name('Borrar')" (click)="remove()">
+        <eras-icon name="trash" /> <span class="text">Borrar</span>
+      </button>
+    }
+  </div>
+</ng-template>

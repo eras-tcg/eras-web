@@ -1,9 +1,9 @@
-import { Location } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { ScreenLink } from '@core/navigation/screens';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
+  TemplateRef,
   computed,
   effect,
   inject,
@@ -15,11 +15,11 @@ import {
 import { AuthService } from '@core/auth/auth.service';
 import { EditModeService } from '@core/auth/edit-mode.service';
 import { persistedFlag } from '@core/storage/persisted-flag';
+import { isPhone } from '@core/layout/phone';
 import { apiErrorMessage } from '@core/http/api-error';
 import {
-  CARD_POOL_LABELS,
   CardFilters,
-  CardPool,
+  CardSortKey,
   EMPTY_FILTERS,
   filterCards,
   hasActiveFilters,
@@ -89,21 +89,26 @@ import { ModalService } from '@ui/surfaces/modal/modal.service';
 import { openCardDetailDialog } from '@features/cards/card-detail-dialog/card-detail-dialog.component';
 import { InViewDirective } from '@ui/utilities/in-view.directive';
 import { cardDetailView } from '../../cards/card-detail-view';
-import { CardView, DEFAULT_VIEW } from '../../cards/card-view';
+import { CardView, DEFAULT_VIEW, SORT_OPTIONS } from '../../cards/card-view';
 import {
   ProxyPrintDialogComponent,
   ProxyPrintDialogData,
 } from '../proxy-print-dialog/proxy-print-dialog.component';
 import {
-  BuilderFiltersData,
-  BuilderFiltersDialogComponent,
-} from './builder-filters-dialog.component';
+  CardFiltersDialogData,
+  CardFiltersDialogComponent,
+} from '../../cards/card-filters-dialog/card-filters-dialog.component';
 import { CollectionPanelComponent } from './collection-panel.component';
 import { FragmentsBarComponent } from './fragments-bar.component';
+import { BuilderCardData, BuilderCardDialogComponent } from './builder-card-dialog.component';
+import { BuilderSheetComponent, BuilderSheetData } from './builder-sheet.component';
 import { DeckDraft } from './deck-draft';
+import { DismantlerDialogComponent } from './dismantler-dialog.component';
 import { DeckMetricsComponent } from './deck-metrics.component';
 
 const PAGE_SIZE = 60;
+/** A phone in landscape, as the styles ask for it. */
+const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 30rem)';
 const DRAG_TYPE = 'application/x-eras-card';
 
 /**
@@ -119,6 +124,7 @@ const DRAWER_KEEPERS = '[pane-start], eras-card-thumb, .entry, eras-modal, [role
 @Component({
   selector: 'eras-deck-builder-page',
   imports: [
+    NgTemplateOutlet,
     PageComponent,
     WorkbenchComponent,
     StackComponent,
@@ -237,6 +243,8 @@ export class DeckBuilderPage {
   protected readonly loadError = signal<string | null>(null);
   protected readonly saveError = signal<string | null>(null);
   protected readonly savedNotice = signal(false);
+  /** The deck is saved on this device only: the server takes it when it can be reached. */
+  protected readonly onDevice = computed(() => this.decks.waiting(this.draft.id()));
   protected readonly importWarnings = signal<string[]>([]);
   protected readonly copyNotice = signal(false);
 
@@ -247,12 +255,28 @@ export class DeckBuilderPage {
   /** Marks, on the card itself, the cards the simulator does not run yet (in the deck and in the search). */
   protected readonly showUnprogrammed = persistedFlag('eras-deck-builder-mark-unprogrammed');
   protected readonly renderCount = signal(PAGE_SIZE);
-  protected readonly poolOptions: ToggleOption[] = (Object.keys(CARD_POOL_LABELS) as CardPool[]).map((value) => ({ value, label: CARD_POOL_LABELS[value] }));
   protected readonly ownershipOptions: ToggleOption[] = [
     { value: 'all', label: 'Todas' },
     { value: 'owned', label: 'Las que tengo', text: 'Tengo' },
     { value: 'missing', label: 'Las que no tengo', text: 'No tengo' },
   ];
+  /** At hand, over the results: only the player's cards, or all. */
+  protected readonly quickOwnership: ToggleOption[] = [
+    { value: 'owned', label: 'Solo obtenidas', text: 'Obtenidas' },
+    { value: 'all', label: 'Todas' },
+  ];
+  protected setOwnership(value: string): void {
+    this.ownership.set(value === 'owned' || value === 'missing' ? value : '');
+  }
+
+  protected readonly sortOptions = SORT_OPTIONS;
+  protected setSort(sort: CardSortKey): void {
+    this.view.set({ ...this.view(), sort });
+  }
+  protected flipSort(): void {
+    this.view.set({ ...this.view(), direction: this.view().direction === 'asc' ? 'desc' : 'asc' });
+  }
+
   /** "Mostrar todas las…": printings, finishes (signed in) and the cards not programmed yet, each on or off. */
   protected readonly showOptions = computed<ToggleOption[]>(() => [
     { value: 'printings', label: 'Todas las impresiones', text: 'Impresiones' },
@@ -278,8 +302,9 @@ export class DeckBuilderPage {
   protected readonly allFinishes = signal(false);
   /** Only the cards the player has, or only the ones they lack ('' for all). */
   protected readonly ownership = signal<'' | 'owned' | 'missing'>('');
+  /** "Obtenidas" or "Todas" is how the player looks at the search, not a filter; "No tengo" (only in the dialog) is one. */
   protected readonly filtersActive = computed(
-    () => hasActiveFilters(this.filters()) || !!this.query() || !!this.ownership(),
+    () => hasActiveFilters(this.filters()) || !!this.query() || this.ownership() === 'missing',
   );
 
   private readonly results = computed(() => {
@@ -323,20 +348,33 @@ export class DeckBuilderPage {
     return card ? cardDetailView(card, this.cards.ref(), this.cards.unprogrammedOf(card)) : null;
   });
 
+  /** The selected card as the deck has it (its own art, as the cover keeps it); null when the deck has none. */
+  protected readonly selectedInDeck = computed(() => {
+    const id = this.selected()?.id;
+    return this.draft.entries().find((e) => e.card.id === id)?.card ?? null;
+  });
+
+  protected readonly isCoverPicked = computed(() => {
+    const card = this.selectedInDeck();
+    return !!card && this.draft.isCover(card);
+  });
+  protected coverPicked(): void {
+    const card = this.selectedInDeck();
+    if (card) this.draft.setCover(card);
+  }
+
   /** A phone in landscape (read once, like the other screens): the deck's column is short, so the metrics start closed. */
-  private readonly phoneLandscape =
+  protected readonly phoneLandscape =
     typeof window !== 'undefined' &&
-    window.matchMedia('(orientation: landscape) and (max-height: 30rem)').matches;
+    window.matchMedia(PHONE_LANDSCAPE).matches;
   /** The metrics at the bottom of the deck, open or compact (remembered on the device, except on phones in landscape). */
   protected readonly showMetrics = this.phoneLandscape
     ? signal(false)
     : persistedFlag('eras-deck-builder-metrics-open', true);
   /** A touch screen (no hover, no right click): the empty deck says how to add cards there. */
   protected readonly touch = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
-  /** The selected card's pane: on a phone held upright it sits between the deck and the search, out of sight. */
-  private readonly detailPane = viewChild<ElementRef<HTMLElement>>('detailPane');
-  /** The search's quick filters unfolded (they fold on phones, to leave room for the cards). */
-  protected readonly searchOptionsOpen = signal(false);
+  /** The selected card as phones show it, in a dialog (see pick). */
+  private readonly cardDialog = viewChild.required<TemplateRef<unknown>>('cardDialog');
   protected readonly dragOver = signal(false);
 
   private loadedFor: string | null = null;
@@ -357,11 +395,12 @@ export class DeckBuilderPage {
       const id = this.id();
       const copy = this.copy() === 'true';
       const catalog = this.cards.cards();
-      if (!id || catalog.length === 0) return;
-      const key = `${id}|${copy}`;
+      if (catalog.length === 0) return;
+      const key = `${id ?? ''}|${copy}`;
       if (this.loadedFor === key) return;
       this.loadedFor = key;
-      untracked(() => void this.loadDeck(id, copy, catalog));
+      // (A new deck: what an earlier visit left unsaved, if anything)
+      untracked(() => (id ? void this.loadDeck(id, copy, catalog) : this.draft.keep(catalog, null, false)));
     });
 
     // A new search starts again from the first page
@@ -388,6 +427,7 @@ export class DeckBuilderPage {
     const notMine = deck.systemDeck ? !this.editMode.allows('simulator_admin') : deck.userId !== this.auth.user()?.id;
     this.copyNotice.set(!copy && notMine);
     this.draft.load(deck, catalog, copy || notMine);
+    this.draft.keep(catalog, deck.id, copy || notMine);
     this.shownDeck.set(`${id}|${copy}`);
   }
 
@@ -427,11 +467,12 @@ export class DeckBuilderPage {
     this.select(null);
   }
 
-  /** A card tapped in the search: on a phone held upright its detail (with −1 / +1) is brought into sight. */
+  /** A card tapped in the deck or in the search: shown on the left, or on a phone (no pane there) in a dialog. */
   protected pick(card: CatalogCard, finish?: Finish | null): void {
     this.select(card, finish);
-    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 48rem) and (orientation: portrait)').matches) return;
-    setTimeout(() => this.detailPane()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (!isPhone()) return;
+    const data: BuilderCardData = { body: this.cardDialog() };
+    this.modal.open(BuilderCardDialogComponent, { data });
   }
 
   protected add(card: CatalogCard): void {
@@ -454,11 +495,11 @@ export class DeckBuilderPage {
     this.saveError.set(null);
     const isNew = this.draft.id() === null;
     try {
-      await this.draft.save();
       // A new deck started inside a deckbox ("Nuevo mazo" there) goes into it
       const box = this.box();
-      const savedId = this.draft.id();
-      if (isNew && box && savedId) await this.deckBoxes.moveDeck(savedId, box);
+      await this.draft.save(isNew ? (box ?? null) : null);
+      const userId = this.auth.user()?.id;
+      if (isNew && box && userId) await this.deckBoxes.load(userId, true);
       this.savedNotice.set(true);
       this.copyNotice.set(false);
     } catch (e) {
@@ -466,20 +507,35 @@ export class DeckBuilderPage {
     }
   }
 
-  protected openFilters(): void {
-    const data: BuilderFiltersData = {
+  protected openSheet(title: string, body: TemplateRef<unknown>): void {
+    const data: BuilderSheetData = { title, body };
+    this.modal.sheet(BuilderSheetComponent, { data });
+  }
+
+  /** "Filtros": every filter, the builder's own (`body`) first. */
+  protected openFilters(body: TemplateRef<unknown>): void {
+    const data: CardFiltersDialogData = {
+      body,
+      ownActive: () => (this.ownership() === 'missing' ? 1 : 0),
+      clear: () => this.clearFilters(),
       filters: this.filters,
       view: this.view,
       options: this.cards.options(),
       editions: this.editions.catalogEditions(),
     };
-    this.modal.open(BuilderFiltersDialogComponent, { data });
+    this.modal.open(CardFiltersDialogComponent, { data });
+  }
+
+  /** The card dismantler, over the builder: the deck being edited stays as it is. */
+  protected openDismantler(): void {
+    this.collection.error.set(null);
+    this.modal.open(DismantlerDialogComponent);
   }
 
   protected clearFilters(): void {
     this.filters.set(EMPTY_FILTERS);
     this.query.set('');
-    this.ownership.set('');
+    if (this.ownership() === 'missing') this.ownership.set('');
   }
 
   /** One printing per name, as collapsed, but one the player owns when they have any of that name. */
@@ -496,18 +552,6 @@ export class DeckBuilderPage {
     return collapsed.map((c) =>
       this.collection.owned(c.id) > 0 ? c : (owned.get((c.name ?? '').toLowerCase()) ?? c),
     );
-  }
-
-  /** Breaks every copy beyond the 4 a deck can use, keeping the finest, after asking. */
-  protected async breakExtras(): Promise<void> {
-    const extras = this.collection.extras();
-    const ok = await this.modal.confirm({
-      title: 'Romper copias sobrantes',
-      message: `Tienes ${extras} ${extras === 1 ? 'copia' : 'copias'} de más (más de 4 de una misma carta). Se rompen por fragmentos y te quedas con las 4 mejores de cada una.`,
-      confirmLabel: 'Romper',
-      danger: true,
-    });
-    if (ok) await this.collection.breakExtras();
   }
 
   protected showMore(): void {
@@ -632,12 +676,18 @@ export class DeckBuilderPage {
 
   /** Used by the route's canDeactivate guard: with unsaved changes it asks whether to save or discard them. */
   async confirmLeave(): Promise<boolean> {
-    if (!this.draft.dirty() || this.draft.total() === 0) return true;
+    if (!this.draft.dirty() || this.draft.total() === 0) {
+      this.draft.forget();
+      return true;
+    }
     const data: LeaveDeckData = { canSave: this.canSave() };
     const choice = await firstValueFrom(
       this.modal.open<LeaveChoice, LeaveDeckData>(LeaveDeckDialogComponent, { data }).closed,
     );
-    if (choice === 'discard') return true;
+    if (choice === 'discard') {
+      this.draft.forget();
+      return true;
+    }
     if (choice !== 'save') return false;
     await this.save();
     return !this.draft.dirty();

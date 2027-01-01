@@ -35,7 +35,7 @@ async function player(browser: Browser, account: Account): Promise<Page> {
 
 /** Picks a starter deck (they all have an "Iniciador" creature): that creates/joins the room and opens the board. */
 async function enterWithDeck(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Ver ST2', exact: true }).click();
+  await page.getByRole('button', { name: 'Ver ST6', exact: true }).click();
   await expect(page).toHaveURL(/\/board$/);
 }
 

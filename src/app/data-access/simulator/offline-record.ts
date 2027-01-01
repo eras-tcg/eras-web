@@ -1,4 +1,4 @@
-import type { FinishedGame, LocalDeckSpec, LocalMatchConfig, MatchResult, RecordedStep } from './engine-protocol';
+import type { FinishedGame, GameSoFar, LocalDeckSpec, LocalMatchConfig, MatchResult, RecordedStep } from './engine-protocol';
 import { LOCAL_USER_ID } from './engine-protocol';
 
 /**
@@ -46,6 +46,11 @@ export class GameRecorder {
     private readonly startedAt: number,
   ) {}
 
+  /** The game so far. */
+  soFar(): GameSoFar {
+    return { startedAt: this.startedAt, steps: this.steps.map((s) => ({ ...s })) };
+  }
+
   /** The player's action, as sent to the engine. */
   action(body: string): void {
     this.steps.push({ body, botMoves: 0 });
@@ -81,5 +86,36 @@ export class GameRecorder {
       actions: this.steps.map((s) => ({ ...s })),
       result: JSON.parse(result()) as MatchResult,
     };
+  }
+}
+
+/** The part of the engine's `LocalMatch` a game is played again with. */
+export interface ReplayedMatch {
+  send(body: string): unknown;
+  step(): unknown;
+  status(): string;
+  result(): string;
+}
+
+/**
+ * Plays a game again up to where it was: each action and the bot's moves after it, recorded as the first time. What it
+ * says on the way is dropped, and so is an end already passed (a rematch's first game: it was kept when it ended).
+ * Throws when the bot does not move as it did: then it is not the same game.
+ */
+export function replaySteps(match: ReplayedMatch, recorder: GameRecorder, steps: readonly RecordedStep[], now: number): void {
+  for (const step of steps) {
+    recorder.action(step.body);
+    try {
+      match.send(step.body);
+    } catch {
+      // An action the engine refused then is refused again
+    }
+    recorder.check(match.status(), () => match.result(), now);
+    for (let i = 0; i < step.botMoves; i++) {
+      const moves = match.step();
+      if (moves === null || moves === undefined) throw new Error('La partida guardada no se pudo retomar');
+      recorder.botMoved();
+      recorder.check(match.status(), () => match.result(), now);
+    }
   }
 }

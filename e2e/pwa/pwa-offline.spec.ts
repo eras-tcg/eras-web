@@ -1,7 +1,7 @@
 import { Page, expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { E2E_USER, signIn } from '../fixtures';
+import { E2E_USER, endTurn, signIn } from '../fixtures';
 import { PLAIN_IMAGES_PORT, PWA_PORT, PwaServers, startPwaServers } from './pwa-server';
 
 /**
@@ -74,7 +74,7 @@ test('la app instalada abre y juega contra el bot sin conexión, con el mazo pro
 
   // 1. Online, once: the service worker installs, the decks are kept, the pictures are downloaded
   await page.goto(`${BASE}/play`);
-  await expect(page.getByRole('button', { name: 'Modo solo sin conexión' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Modo solo', exact: true })).toBeVisible();
   // Installable: the page's manifest link gives the web app manifest (not the page) and its icons are pictures
   const manifest = await page.evaluate(async () => {
     const href = document.querySelector<HTMLLinkElement>('link[rel=manifest]')!.href;
@@ -114,6 +114,8 @@ test('la app instalada abre y juega contra el bot sin conexión, con el mazo pro
   await page.getByRole('button', { name: 'Fácil' }).click();
   await page.getByRole('button', { name: 'Ver Mazo e2e', exact: true }).click();
   await page.getByRole('button', { name: 'Comenzar partida' }).click();
+  // The deck has two Iniciadores: the game asks which one starts
+  await page.getByRole('button', { name: /^Elegir / }).first().click({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Quedarme con todas' }).click({ timeout: 30_000 });
 
   const turn = page.locator('.strip .turn');
@@ -138,7 +140,7 @@ test('la app instalada abre y juega contra el bot sin conexión, con el mazo pro
     const now = (await turn.textContent())?.trim();
     if (now === 'Turno oponente') botPlayed = true;
     else if (now === 'Turno aliado' && botPlayed) back = true;
-    else if (now === 'Turno aliado') await page.getByRole('button', { name: /^Final/ }).click({ timeout: 1000 }).catch(() => undefined);
+    else if (now === 'Turno aliado') await endTurn(page);
     await page.waitForTimeout(500);
   }
   expect(botPlayed).toBe(true);

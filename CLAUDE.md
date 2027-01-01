@@ -30,9 +30,10 @@ npm run e2e:pwa                      # Playwright contra los builds de producci�
 ## Modos de la app (`core/pwa/app-mode.ts`)
 
 - **`app`**: la PWA instalada (display-mode standalone o fullscreen), la app nativa (Capacitor) o la de Windows (Electron, `window.erasDesktop`).
-  - **Local primero**: no llama a `/api` ni a `/wake` hasta que el jugador pide algo online o toca "Conectar" (`core/server/connection*.ts` y el interceptor `connection-gate`). Lo que funciona sin servidor está en `routeNeedsServer`.
+  - **Local primero**: no llama a `/api` ni a `/wake` hasta que el jugador pide algo online o toca "Conectar" (`core/server/connection*.ts` y el interceptor `connection-gate`). Lo que funciona sin servidor está en `routeNeedsServer`; lo que prefiere el servidor pero abre con la copia del dispositivo (cartas, mazo, constructor), en `worksFromDevice`.
   - Siempre horizontal y en pantalla completa. Las barras del sistema nunca achican la vista: `--app-width`, `--app-height`, `--app-vw` y `--app-vh` en `core/pwa/app-screen.ts`.
   - Guarda solas las imágenes de las cartas al conectar (`offline-pictures-auto.ts`) y envía las partidas offline al conectar (`offline-games-upload.ts`).
+- **Sin conexión, en los dos modos**: los mazos se guardan en el dispositivo y se envían al volver (`data-access/decks/pending-decks*.ts`), y una partida contra el bot se retoma tras recargar (`offline-match.ts`). Un cambio del protocolo del worker debe mantener `progress` y `replaySteps`.
 - **`browser`**: la pestaña del navegador, que se comporta como siempre.
 
 ## Versiones y actualizaciones

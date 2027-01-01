@@ -3,6 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 /** Turns any backend or network error into a readable message (same rules as the Vue app). */
 export function apiErrorMessage(error: unknown, fallback = 'Ocurrió un error'): string {
   if (error instanceof HttpErrorResponse) {
+    // Without internet the service worker answers by itself with a 504: not a failure of the server
+    if (offline() && [0, 502, 503, 504].includes(error.status) && error.statusText !== 'Not connected') return 'Sin internet: conéctate a una red para usar esta función.';
     const data = errorBody(error);
     if (typeof data === 'string' && data.trim()) return translateServerMessage(data.replace(/^Error: /, ''));
     if (data && typeof data === 'object') {
@@ -21,6 +23,10 @@ export function apiErrorMessage(error: unknown, fallback = 'Ocurrió un error'):
   }
   if (error instanceof Error && error.message) return error.message;
   return fallback;
+}
+
+function offline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
 }
 
 /**

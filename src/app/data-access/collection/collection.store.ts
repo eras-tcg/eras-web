@@ -1,11 +1,12 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
+import { OnlineStatus, isUnreachable } from '@core/server/online-status';
 import { ServerAccess } from '@core/server/server-access';
 import { apiErrorMessage } from '@core/http/api-error';
 import { firstValueFrom } from 'rxjs';
 import { CollectionApi } from './collection.api';
 import { Collection, Finish } from './collection.model';
-import { FINISHES, breakPlan, extraCopies, ownedCount } from './collection-rules';
+import { FINISHES, breakPlan, ownedCount } from './collection-rules';
 
 /**
  * The signed-in player's cards and fragments, kept by the server: loaded for whoever signs in, and replaced by what
@@ -17,21 +18,24 @@ export class CollectionStore {
   private readonly auth = inject(AuthService);
   /** The installed app asks the server nothing before connecting (ServerAccess). */
   private readonly access = inject(ServerAccess);
+  private readonly network = inject(OnlineStatus);
 
   readonly collection = signal<Collection | null>(null);
   readonly busy = signal(false);
   /** Why the last change was refused, in Spanish (null when it went through). */
   readonly error = signal<string | null>(null);
   readonly fragments = computed(() => this.collection()?.fragments ?? {});
-  readonly extras = computed(() => extraCopies(this.collection()));
+
+  private owner: string | null = null;
 
   constructor() {
     effect(() => {
       const id = this.auth.user()?.id ?? null;
-      const allowed = this.access.allowed();
+      const reachable = this.access.allowed() && this.network.online();
       untracked(() => {
-        this.collection.set(null);
-        if (id && allowed) void this.load();
+        if (id !== this.owner) this.collection.set(null);
+        this.owner = id;
+        if (id) void (reachable ? this.load() : this.loadKept(id));
       });
     });
   }
@@ -44,8 +48,22 @@ export class CollectionStore {
   async load(): Promise<void> {
     try {
       this.collection.set(await firstValueFrom(this.api.mine()));
-    } catch {
+    } catch (e) {
       // An older server without collections: nothing owned
+      const id = this.auth.user()?.id;
+      if (id && isUnreachable(e)) await this.loadKept(id);
+    }
+  }
+
+  /** Without the server: the collection kept on the device (offline-library.ts), unless this visit read it. */
+  private async loadKept(userId: string): Promise<void> {
+    if (this.collection()) return;
+    try {
+      const { offlineLibrary } = await import('../simulator/offline-library');
+      const kept = (await offlineLibrary.load(userId))?.collection;
+      if (kept && !this.collection() && this.auth.user()?.id === userId) this.collection.set(kept);
+    } catch {
+      // Nothing kept (or no IndexedDB): unknown until connected
     }
   }
 
@@ -82,10 +100,6 @@ export class CollectionStore {
     const id = this.auth.user()?.id;
     if (!id) return Promise.resolve(false);
     return this.change(() => firstValueFrom(this.api.setFragments(id, fragments)), 'No se pudieron guardar los fragmentos');
-  }
-
-  breakExtras(): Promise<boolean> {
-    return this.change(() => firstValueFrom(this.api.breakExtras()), 'No se pudieron romper las copias sobrantes');
   }
 
   private async crafting(request: () => Promise<{ finishes: Finish[]; collection: Collection }>): Promise<Finish[]> {

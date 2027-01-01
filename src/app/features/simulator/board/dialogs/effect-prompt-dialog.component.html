@@ -121,9 +121,6 @@
         @if (canGoBack) {
           <button erasButton variant="ghost" type="button" [disabled]="sending()" (click)="back()">Volver</button>
         }
-        @if (needsOrder()) {
-          <span class="count">{{ restOrder().length }} de {{ restCount() }}</span>
-        }
         @if (orderOnly) {
           <button erasButton variant="secondary" class="big-choice" type="button" [disabled]="!canSend()" (click)="send('bottom')"><eras-icon name="chevron-down" /> Enviar al fondo</button>
           <button erasButton class="big-choice" type="button" [disabled]="!canSend()" [loading]="sending()" (click)="send('top')"><eras-icon name="chevron-up" /> Enviar al tope</button>
@@ -133,8 +130,8 @@
           </button>
         }
       } @else if (prompt.kind === 'CONFIRM') {
-        <button erasButton variant="secondary" class="big-choice" type="button" [disabled]="sending()" (click)="answer(false)">No</button>
-        <button erasButton class="big-choice" type="button" [disabled]="sending()" [loading]="sending()" (click)="answer(true)">Sí</button>
+        <button erasButton variant="secondary" class="big-choice" type="button" [disabled]="sending()" (click)="answer(false)">{{ answers.no }}</button>
+        <button erasButton class="big-choice" type="button" [disabled]="sending()" [loading]="sending()" (click)="answer(true)">{{ answers.yes }}</button>
       } @else {
         @if (hiddenCount() > 0) {
           <!-- The cards that do not meet it, shown locked or hidden: a switch, no line of its own -->
@@ -151,8 +148,14 @@
             (click)="showAll.set(!showAll())"
           ></button>
         }
-        <span class="count">{{ chosen().size }} de {{ prompt.max }}</span>
-        <button erasButton type="button" [disabled]="!canConfirm()" [loading]="sending()" (click)="confirm()">{{ confirmLabel() }}</button>
+        <!-- Effects chained one at a time: nothing to count -->
+        @if (!prompt.effects?.length || prompt.max > 1) {
+          <span class="count">{{ chosen().size }} de {{ prompt.max }}</span>
+        }
+        @if (canDecline) {
+          <button erasButton variant="secondary" type="button" [disabled]="sending()" (click)="decline()">{{ declineLabel }}</button>
+        }
+        <button erasButton type="button" [disabled]="!chosen().size || !canConfirm()" [loading]="sending()" (click)="confirm()">{{ confirmLabel() }}</button>
       }
     </eras-stack>
   </ng-container>

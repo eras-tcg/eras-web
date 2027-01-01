@@ -153,7 +153,9 @@ eras-game-card.can-play.can-activate {
     mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
   }
 
-  .action { pointer-events: auto; }
+  .action { min-block-size: 3.5rem; pointer-events: auto; }
+  .action.icon { inline-size: 3.5rem; block-size: 3.5rem; }
+  .action.icon eras-icon { inline-size: 1.75rem; block-size: 1.75rem; }
 }
 eras-game-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 

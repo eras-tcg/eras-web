@@ -1,15 +1,18 @@
+import { DialogRef } from '@angular/cdk/dialog';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { GameStore } from '@data/simulator/game.store';
 import { IconComponent } from '@ui/primitives/icon/icon.component';
+import { ModalService } from '@ui/surfaces/modal/modal.service';
 import { SheetState } from '@ui/surfaces/sheet/sheet-state';
+import { PhaseDialogComponent, PhaseDialogData } from './dialogs/phase-dialog.component';
 
 /**
  * The phases of the turn, in the table's middle strip. They are its controls: on your turn, the next phase you can
  * go to is a button.
- * Phones in landscape: one button with the current phase; on your turn, tapping it unfolds over it every phase of
- * the turn (the current one marked, the ones you can go to enabled); choosing one goes there, tapping the button
- * again, anywhere else or Escape folds them.
+ * One button with the current phase; on your turn, tapping it unfolds over it every phase of the turn (the current one
+ * marked, the ones you can go to enabled); choosing one goes there, tapping the button again, anywhere else or Escape
+ * folds them. Phones in landscape: the phases open in a sheet from the bottom instead (PhaseDialogComponent).
  */
 @Component({
   selector: 'eras-phase-bar',
@@ -41,7 +44,7 @@ import { SheetState } from '@ui/surfaces/sheet/sheet-state';
         [class.open]="open()"
         [attr.aria-expanded]="canChoose() ? open() : null"
         [attr.aria-label]="'Fase ' + currentLabel()"
-        (click)="canChoose() && open.set(!open())"
+        (click)="canChoose() && choose()"
       >{{ currentLabel() }}@if (canChoose()) {<eras-icon class="caret" name="chevron-up" aria-hidden="true" />}</button>
     </div>
 
@@ -277,10 +280,9 @@ import { SheetState } from '@ui/surfaces/sheet/sheet-state';
       color: var(--arcane-gold-light);
     }
 
-    /* Phones in landscape: big enough for a finger. The button grows into the gaps over and under the strip */
+    /* Phones in landscape: the button big enough for a finger. It grows into the gaps over and under the strip */
     @media (orientation: landscape) and (max-height: 30rem) {
       .current-phase { min-block-size: 2rem; margin-block: calc(-1 * var(--space-1)); }
-      .choice { min-block-size: 2.5rem; }
     }
 
     /* Wide screens: the phase button and its phases, a size bigger */
@@ -306,7 +308,7 @@ export class PhaseBarComponent {
   ];
   protected readonly currentPhase = computed(() => (this.game.phase() === 'END' ? 'END_PHASE' : this.game.phase()));
   protected readonly currentLabel = computed(() => this.phases.find((p) => p.id === this.currentPhase())?.label ?? '');
-  /** Phones: the phases unfolded over the button. */
+  /** The phases unfolded over the button. */
   protected readonly open = signal(false);
   /** Phones: some phase can be chosen now (on your turn, with nothing pending). */
   protected readonly canChoose = computed(() => this.phases.some((p) => this.canGoTo(p.id)));
@@ -317,13 +319,42 @@ export class PhaseBarComponent {
     return this.currentPhase() === id ? `${label} · terminar turno` : `${label} ›`;
   }
 
+  private readonly modal = inject(ModalService);
+  private readonly window = inject(DOCUMENT).defaultView;
+  /** Phones: the sheet with the phases, while it is open. */
+  private sheetRef: DialogRef<string, PhaseDialogComponent> | null = null;
+
+  /** The phases to choose from: unfolded over the button, or on a phone in a sheet from the bottom. */
+  protected choose(): void {
+    if (!this.window?.matchMedia?.('(orientation: landscape) and (max-height: 30rem)').matches) {
+      this.open.set(!this.open());
+      return;
+    }
+    const data: PhaseDialogData = {
+      phases: this.phases.map((p) => ({
+        id: p.id,
+        label: this.choiceLabel(p.id, p.label),
+        current: this.currentPhase() === p.id,
+        enabled: this.canGoTo(p.id),
+      })),
+    };
+    const ref = this.modal.sheet<string, PhaseDialogData, PhaseDialogComponent>(PhaseDialogComponent, { data });
+    this.sheetRef = ref;
+    ref.closed.subscribe((phase) => {
+      if (this.sheetRef === ref) this.sheetRef = null;
+      if (phase) this.goTo(phase);
+    });
+  }
+
   constructor() {
     // Folded again whenever the phase or the turn changes
     effect(() => {
       this.currentPhase();
       this.game.isMyTurn();
       this.open.set(false);
+      this.sheetRef?.close();
     });
+    inject(DestroyRef).onDestroy(() => this.sheetRef?.close());
     // A press outside folds them too. Captured: the table's cards and zones keep some presses to themselves
     const document = inject(DOCUMENT);
     const pressed = (event: Event): void => {

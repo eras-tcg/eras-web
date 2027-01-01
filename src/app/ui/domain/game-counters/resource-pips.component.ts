@@ -102,9 +102,10 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } f
     @media not all and (orientation: landscape) and (max-height: 30rem) {
       :host { --pip: 0.8rem; --btn: 1.25rem; padding: 0.1rem; }
     }
-    /* Phones in landscape: small enough (with − and +) for the table's narrow side column */
+    /* Phones in landscape: small enough for the table's narrow side column, and only the gems (no − and +) */
     @media (orientation: landscape) and (max-height: 30rem) {
-      :host { --pip: 0.6rem; --btn: 1.05rem; gap: 2px; padding: 2px; }
+      :host { --pip: 0.6rem; gap: 2px; padding: 2px; }
+      .step { display: none; }
       .pip.on { box-shadow: 0 0 0 1px rgb(255 255 255 / 55%), 0 0 5px 1px rgb(34 197 94 / 55%); }
     }
     /* "Estilo de la mesa: arcano" (the table sets --arcane-*): the tray and its − and + in the game's cut

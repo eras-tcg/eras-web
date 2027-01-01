@@ -129,41 +129,28 @@ eras-game-card.can-play.can-activate {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 55%), 0 0 14px 3px color-mix(in srgb, currentColor 55%, transparent), 0 4px 12px rgb(0 0 0 / 65%);
 }
 .action:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
-.action-name { display: none; }
 
-// Phones in landscape: always in the middle of the screen, wherever the card is, with their names; floating over a soft
-// shade (no panel, and the table around them still takes the taps)
+// Phones in landscape: always at the same place, centered just over the raised hand, wherever the card is; floating
+// over a soft shade (no panel, and the table around them still takes the taps)
 @media (orientation: landscape) and (max-height: 30rem) {
   .actions {
     position: fixed;
-    inset: 0;
+    inset: auto 0 7rem;
     inline-size: max-content;
     max-inline-size: 60vw;
-    block-size: max-content;
-    margin: auto;
-    gap: var(--space-3);
+    margin-inline: auto;
     pointer-events: none;
   }
 
   .actions:has(.action)::before {
     content: '';
     position: absolute;
-    inset: -2.75rem -4.5rem;
+    inset: -2rem -3.5rem;
     z-index: -1;
     background: radial-gradient(closest-side, rgb(0 0 0 / 85%), rgb(0 0 0 / 65%) 55%, transparent);
   }
 
-  .action,
-  .action.icon {
-    inline-size: auto;
-    block-size: auto;
-    min-block-size: 2.75rem;
-    padding: 0.4rem 1.1rem;
-    border-width: 2px;
-    pointer-events: auto;
-  }
-
-  .action-name { display: inline; color: var(--color-text); }
+  .action { pointer-events: auto; }
 }
 eras-game-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 

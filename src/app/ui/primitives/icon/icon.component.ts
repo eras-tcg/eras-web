@@ -37,6 +37,7 @@ const ICONS = {
   'chevron-right': 'M9 18l6-6-6-6',
   // Enlace: two creatures pointing to each other
   'link-both': 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',
+  chart: 'M4 21h16M6 17v-5M12 17V4M18 17V9',
   filter: 'M3 5h18l-7 8v6l-4 2v-8L3 5z',
   'sort-asc': 'M4 6h7M4 12h5M4 18h3M17 20V4m0 0-3 3m3-3 3 3',
   'sort-desc': 'M4 6h3M4 12h5M4 18h7M17 4v16m0 0-3-3m3 3 3-3',

@@ -1,9 +1,10 @@
-import { Location } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { ScreenLink } from '@core/navigation/screens';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  TemplateRef,
   computed,
   effect,
   inject,
@@ -100,10 +101,13 @@ import {
 } from './builder-filters-dialog.component';
 import { CollectionPanelComponent } from './collection-panel.component';
 import { FragmentsBarComponent } from './fragments-bar.component';
+import { BuilderSheetComponent, BuilderSheetData } from './builder-sheet.component';
 import { DeckDraft } from './deck-draft';
 import { DeckMetricsComponent } from './deck-metrics.component';
 
 const PAGE_SIZE = 60;
+/** A phone in landscape, as the styles ask for it. */
+const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 30rem)';
 const DRAG_TYPE = 'application/x-eras-card';
 
 /**
@@ -119,6 +123,7 @@ const DRAWER_KEEPERS = '[pane-start], eras-card-thumb, .entry, eras-modal, [role
 @Component({
   selector: 'eras-deck-builder-page',
   imports: [
+    NgTemplateOutlet,
     PageComponent,
     WorkbenchComponent,
     StackComponent,
@@ -324,9 +329,9 @@ export class DeckBuilderPage {
   });
 
   /** A phone in landscape (read once, like the other screens): the deck's column is short, so the metrics start closed. */
-  private readonly phoneLandscape =
+  protected readonly phoneLandscape =
     typeof window !== 'undefined' &&
-    window.matchMedia('(orientation: landscape) and (max-height: 30rem)').matches;
+    window.matchMedia(PHONE_LANDSCAPE).matches;
   /** The metrics at the bottom of the deck, open or compact (remembered on the device, except on phones in landscape). */
   protected readonly showMetrics = this.phoneLandscape
     ? signal(false)
@@ -464,6 +469,17 @@ export class DeckBuilderPage {
     } catch (e) {
       this.saveError.set(e instanceof Error ? e.message : 'No se pudo guardar el mazo');
     }
+  }
+
+  /** "Filtros": unfolds the quick filters in their place, or on a phone in landscape brings them in a sheet. */
+  protected toggleSearchOptions(body: TemplateRef<unknown>): void {
+    if (window.matchMedia(PHONE_LANDSCAPE).matches) this.openSheet('Filtros', body);
+    else this.searchOptionsOpen.set(!this.searchOptionsOpen());
+  }
+
+  protected openSheet(title: string, body: TemplateRef<unknown>): void {
+    const data: BuilderSheetData = { title, body };
+    this.modal.sheet(BuilderSheetComponent, { data });
   }
 
   protected openFilters(): void {

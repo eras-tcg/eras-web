@@ -353,6 +353,16 @@ eras-card-thumb {
   }
 }
 
+// Their own rows, as if they were not grouped; on phones in landscape each group is a single row (below)
+.deck-top,
+.search-top {
+  display: contents;
+}
+
+.metrics-btn {
+  display: none;
+}
+
 // The count of copies on one line, between −1 and +1
 .copy-count {
   white-space: nowrap;
@@ -362,10 +372,9 @@ eras-card-thumb {
 // side (see eras-workbench), smaller cards so more fit
 @media (orientation: landscape) and (max-height: 30rem) {
   .builder.builder {
-    --search-column: 4rem;
-    --deck-column: 4.75rem;
-    --copy-column: 3.25rem;
-    --thumb: 3.75rem;
+    // The deck and the search as wide, their cards filling the width in as many columns as fit
+    --bench-phone-columns: 12rem minmax(0, 1fr) minmax(0, 1fr);
+    --thumb: 3.5rem;
 
     block-size: calc(var(--app-height, 100dvh) - var(--app-header-height, 0px));
   }
@@ -378,20 +387,87 @@ eras-card-thumb {
     overflow: auto;
   }
 
-  .metrics-drawer {
-    margin-inline: calc(var(--space-2) * -1);
-    margin-block-end: calc(var(--space-2) * -1);
+  // The metrics and the quick filters come in a sheet: here they would leave no room for the cards
+  .metrics-drawer,
+  .search-options.search-options {
+    display: none;
   }
 
-  // Open metrics take at most half the column, scrolling inside: the deck's list stays in sight
-  .drawer-body {
-    max-block-size: 40dvh;
-    overflow: auto;
+  .metrics-btn {
+    display: inline-grid;
+  }
+
+  .wide-only {
+    display: none;
+  }
+
+  .thumbs,
+  .copies {
+    grid-template-columns: repeat(auto-fill, minmax(var(--thumb), 1fr));
+    gap: var(--space-1);
+  }
+
+  // No room around the deck's list (nothing is dragged onto it with a finger)
+  .deck-list {
+    min-block-size: 0;
+    // The selected card rises a little: room above the first row
+    padding: var(--space-1) 0 0;
+    border: 0;
+    border-radius: 0;
+    overflow-y: auto;
+  }
+
+  // The name, the count and the icons in one row; so the search's count, its field and "Filtros"
+  .deck-top,
+  .search-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .deck-top {
+    gap: var(--space-1);
+  }
+
+  // Smaller icons: the deck's name gets the rest of the row
+  .deck-top button {
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+
+  // Typing the name, it takes the whole row
+  .deck-top:has(.deck-name:focus) .deck-bar {
+    display: none;
+  }
+
+  // −1 / +1 beside the small picture
+  eras-card-detail eras-stack button {
     padding-inline: var(--space-2);
   }
 
-  .drawer-handle {
-    padding: var(--space-1) var(--space-2);
+  .deck-head {
+    flex: 1;
+    min-inline-size: 0;
+    gap: var(--space-1);
+  }
+
+  .search-top > eras-stack {
+    display: contents;
+  }
+
+  .search-field {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .search-top eras-stack eras-stack {
+    order: 1;
+    flex: none;
+  }
+
+  .result-count {
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
   }
 
   .deck-name {
@@ -405,10 +481,6 @@ eras-card-thumb {
   .deck-bar strong {
     font-size: var(--font-size-sm);
     white-space: nowrap;
-  }
-
-  .search-options {
-    gap: var(--space-2);
   }
 
   // The deck's corner buttons, smaller, so they fit on the smaller cards

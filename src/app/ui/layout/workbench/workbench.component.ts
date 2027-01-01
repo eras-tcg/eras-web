@@ -88,7 +88,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     @media (orientation: landscape) and (max-height: 30rem) {
       :host {
         display: grid;
-        grid-template-columns: minmax(9.5rem, 12rem) minmax(0, 1fr) minmax(0, 1.4fr);
+        grid-template-columns: var(--bench-phone-columns, minmax(9.5rem, 12rem) minmax(0, 1fr) minmax(0, 1.4fr));
         grid-template-areas: 'start main end';
         grid-template-rows: minmax(0, 1fr);
         gap: var(--space-2);

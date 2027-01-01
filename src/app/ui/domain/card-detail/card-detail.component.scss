@@ -250,6 +250,57 @@
   }
 }
 
+// Stacked on a phone in landscape: the picture small, with the printing and the controls beside it, so the effects show
+// right under them without scrolling; what goes under the image, last
+@media (orientation: landscape) and (max-height: 30rem) {
+  :host(.stacked) .detail {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: var(--space-2);
+  }
+
+  :host(.stacked) .name {
+    grid-column: 1 / -1;
+    font-size: var(--font-size-md);
+  }
+
+  :host(.stacked) .image {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    inline-size: 100%;
+    align-self: start;
+  }
+
+  :host(.stacked) .image:not(.with-rarity) {
+    margin-block-start: 0;
+  }
+
+  :host(.stacked) .printing {
+    grid-column: 2;
+    grid-row: 2;
+    gap: var(--space-1);
+    margin-block-start: 0;
+  }
+
+  :host(.stacked) .top {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+    margin-block-start: 0;
+  }
+
+  :host(.stacked) :is(.notice, .facts, .text-group, .actions, .under) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: stretch;
+  }
+
+  :host(.stacked) .under {
+    order: 3;
+  }
+}
+
 // Fill: the whole container, its size fixed from card to card. The image, as tall as the height left after the
 // controls under it, and those controls stay put; the text takes the rest of the width and scrolls alone
 :host(.fill) {

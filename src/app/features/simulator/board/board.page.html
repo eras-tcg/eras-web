@@ -123,7 +123,7 @@
   <div class="table" [class.arcane]="prefs.arcane()" [class.zones-soft]="prefs.zoneLook() === 1" [class.zones-none]="prefs.zoneLook() === 2" [class.tilted]="prefs.tilted()" [style.--tilt]="prefs.tiltAngle()">
     <!-- The plane of the table: the two halves and the middle strip. "Mesa en perspectiva" leans it back; the alerts
          and panels below stay flat over it -->
-    <div class="plane">
+    <div #plane class="plane">
       @if (game.myState(); as me) {
         @if (game.opponentState(); as opp) {
           <eras-player-half [player]="opp" opponent />

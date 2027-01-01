@@ -130,6 +130,19 @@
     gap: var(--space-1);
   }
 
+  // Your hand's strip is 2rem taller than the rival's (--hand-peek, player-half.component.phone.scss): your half takes
+  // them on top of its share, so the lines of both are as tall
+  .plane {
+    --card-clear: 12px;
+    --pile-clear: 6px;
+
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) calc(2rem - var(--space-1));
+  }
+
+  .plane > eras-player-half:last-child {
+    grid-row: 3 / span 2;
+  }
+
   // The notices (the chain's button, the rival choosing) lie over the gem marker, between the turn and the phase, so
   // they do not cover the rival's name and cards. With the chain's list or a choice open they stay at the top
   .toasts {

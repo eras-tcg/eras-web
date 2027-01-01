@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -21,6 +23,7 @@ import {
   isMatchActive,
 } from '@data/simulator/game-rules';
 import { GameStore } from '@data/simulator/game.store';
+import { watchTableCard } from './table-card-size';
 import { maintenanceNotice } from './maintenance-notice';
 import { CardBackFrameComponent } from '@ui/surfaces/card-back-frame/card-back-frame.component';
 import { ChainListComponent } from './chain-list.component';
@@ -167,6 +170,8 @@ export class BoardPage {
     () => this.sheet.open() > 0 || !!this.game.state()?.chain?.length,
   );
   private readonly document = inject(DOCUMENT);
+  private readonly plane = viewChild<ElementRef<HTMLElement>>('plane');
+  private readonly hasBothSides = computed(() => !!this.game.myState() && !!this.game.opponentState());
   protected readonly dialogs = inject(BoardDialogs);
   private readonly cards = inject(CardsStore);
   private readonly modal = inject(ModalService);
@@ -286,6 +291,13 @@ export class BoardPage {
 
     effect(() => {
       if (!this.opponentLeft()) this.dismissedLeft.set(false);
+    });
+
+    // All the cards of the table as big as the field's: measured again when a side enters
+    afterRenderEffect((onCleanup) => {
+      const plane = this.plane()?.nativeElement;
+      this.hasBothSides();
+      if (plane) onCleanup(watchTableCard(plane));
     });
 
     // Rules-engine choices: one blocking dialog per prompt; it closes when the engine moves on

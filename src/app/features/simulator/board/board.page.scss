@@ -145,6 +145,18 @@
 
 // The plane of the table: rival's half, middle strip, your half
 .plane {
+  // Every card on the table (the lines, the lives, the piles) is as big as the field allows: its lowest line
+  // (--line-block, measured by table-card-size.ts) less the room a pile needs under its card for its edge. Never so big
+  // that the side columns, which make room for two piles side by side, leave the field without width
+  --card-clear: 24px;
+  --pile-clear: 14px;
+  --table-card: min(
+    var(--field-card-max),
+    calc((var(--line-block, 8rem) - var(--card-clear)) * 63 / 88),
+    calc(var(--table-inline, 100vw) * 0.11)
+  );
+  --table-side: max(var(--side), calc(2 * (var(--table-card) + var(--pile-clear)) + var(--space-2)));
+
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: var(--space-2);

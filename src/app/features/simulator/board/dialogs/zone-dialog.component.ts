@@ -15,6 +15,7 @@ import { ModalComponent } from '@ui/surfaces/modal/modal.component';
 import { ModalService } from '@ui/surfaces/modal/modal.service';
 import { PluralPipe } from '@ui/utilities/plural.pipe';
 import { SendToData, SendToOption, chooseSendTo, destinationOptions } from './send-to-dialog.component';
+import { sortedCards } from '../hand-order';
 import { SendDestination, destinationOf } from '../send-destinations';
 import { CardPeekComponent, openCardDetail } from '../card-peek.component';
 import { CardsStore } from '@data/cards/cards.store';
@@ -48,7 +49,7 @@ export interface ZoneDialogData {
           </eras-stack>
         }
         <ol class="cards" [attr.aria-label]="title()">
-          @for (c of cards(); track c.instanceId; let i = $index) {
+          @for (c of listed(); track c.instanceId; let i = $index) {
             <li>
               <button
                 erasPickCard
@@ -74,8 +75,8 @@ export interface ZoneDialogData {
                     role="button"
                     tabindex="0"
                     [attr.aria-label]="'Enviar ' + (c.cardName ?? 'la carta') + ' a…'"
-                    (click)="$event.stopPropagation(); sendOne(c, i)"
-                    (keydown.enter)="$event.stopPropagation(); sendOne(c, i)"
+                    (click)="$event.stopPropagation(); sendOne(c)"
+                    (keydown.enter)="$event.stopPropagation(); sendOne(c)"
                   ><eras-icon name="external" /></span>
                 }
                 <span class="position">{{ positionLabel(i) }}</span>
@@ -139,6 +140,12 @@ export class ZoneDialogComponent {
   protected readonly selected = signal(new Set<string>());
   protected readonly peeked = signal(new Set<string>());
   protected readonly cards = computed<CardSlot[]>(() => (this.data.opponent ? this.game.opponentState() : this.game.myState())?.[this.data.zone] ?? []);
+  /** As listed: the Tributos and the Descarte sorted (the cards hidden to me last, as they are); the other zones in their real order. */
+  protected readonly listed = computed<CardSlot[]>(() => {
+    const cards = this.cards();
+    if (this.data.zone !== 'tributeZone' && this.data.zone !== 'discardPile') return cards;
+    return [...sortedCards(cards.filter((c) => !this.isHidden(c))), ...cards.filter((c) => this.isHidden(c))];
+  });
   protected readonly title = computed(() => `${ZONE_LABELS[this.data.zone]}${this.data.opponent ? ' del rival' : ''}`);
   /** My zone, or in a test room either side's (the other side's actions are done as that side). */
   /** Moving cards by hand: in a test room, or for the site's editors (the server refuses it to anyone else online). */
@@ -190,7 +197,9 @@ export class ZoneDialogComponent {
   }
 
   /** "Enviar a…" for one card: its destinations, then what else can be done with it here. */
-  protected async sendOne(c: CardSlot, i: number): Promise<void> {
+  protected async sendOne(c: CardSlot): Promise<void> {
+    // Its real place in the zone, not where it is listed
+    const i = this.cards().findIndex((x) => x.instanceId === c.instanceId);
     const last = this.cards().length - 1;
     const other: SendToOption[] = [];
     if (this.editable()) {
@@ -329,7 +338,7 @@ export class ZoneDialogComponent {
   }
 
   protected bulkBottom(random: boolean): void {
-    const ids = this.cards().filter((c) => this.selected().has(c.instanceId)).map((c) => c.instanceId);
+    const ids = this.listed().filter((c) => this.selected().has(c.instanceId)).map((c) => c.instanceId);
     this.game.bulkToDeckBottom(this.data.zone, ids, random);
     this.selected.set(new Set());
   }

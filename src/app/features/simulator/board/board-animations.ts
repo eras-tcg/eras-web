@@ -18,6 +18,8 @@ export class BoardAnimations {
   readonly pace = computed(() => 1 / (ANIMATION_SPEEDS[Math.round(this.prefs.animationSpeed())] ?? 1));
   /** A card shown on top of its pile (the Descarte, the Tributos) while its effect's activation plays there. */
   readonly onTop = signal<string | null>(null);
+  /** The cards of your turn's draw you have not taken from your deck yet: your hand does not show them, nor room for them. */
+  readonly toTake = signal<ReadonlySet<string>>(new Set());
   /** Nothing moves: the animations are off, or the device asks for reduced motion. */
   still(): boolean {
     return this.off() || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);

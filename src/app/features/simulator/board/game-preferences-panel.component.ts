@@ -141,7 +141,7 @@ type Section = 'interface' | 'table' | 'hand' | 'screen' | 'bots';
           </button>
           <button type="button" class="pref" role="switch" [attr.aria-checked]="prefs.sortedHand()" (click)="prefs.sortedHand.set(!prefs.sortedHand())">
             <eras-icon name="sort-asc" />
-            <span class="text"><strong>Ordenar la mano</strong><small>Criaturas, estructuras y utilidades</small></span>
+            <span class="text"><strong>Ordenar la mano</strong><small>Por tipo, nivel y nombre</small></span>
             <span class="state">{{ prefs.sortedHand() ? 'Sí' : 'No' }}</span>
           </button>
           <label class="pref tilt">

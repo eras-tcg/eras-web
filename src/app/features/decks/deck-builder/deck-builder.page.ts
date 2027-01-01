@@ -330,6 +330,12 @@ export class DeckBuilderPage {
     return card ? cardDetailView(card, this.cards.ref(), this.cards.unprogrammedOf(card)) : null;
   });
 
+  /** The selected card as the deck has it (its own art, as the cover keeps it); null when the deck has none. */
+  protected readonly selectedInDeck = computed(() => {
+    const id = this.selected()?.id;
+    return this.draft.entries().find((e) => e.card.id === id)?.card ?? null;
+  });
+
   /** A phone in landscape (read once, like the other screens): the deck's column is short, so the metrics start closed. */
   protected readonly phoneLandscape =
     typeof window !== 'undefined' &&

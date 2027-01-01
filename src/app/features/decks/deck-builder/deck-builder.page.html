@@ -220,7 +220,6 @@
                 @for (copy of copies(entry); track $index) {
                   <div
                     class="entry"
-                    [class.picked]="selected()?.id === entry.card.id"
                     [class.lacking]="copy.finish === null && !testCard(entry.card)"
                     [attr.title]="
                       copy.finish === null && !testCard(entry.card) ? 'No tienes esta copia' : null
@@ -456,6 +455,19 @@
           <div ngProjectAs="[detail-top]" class="card-actions">
             <div class="copies-bar">
               <ng-container [ngTemplateOutlet]="copiesBar" [ngTemplateOutletContext]="{ $implicit: card }" />
+              @if (selectedInDeck(); as inDeck) {
+                <button
+                  erasButton
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  [attr.aria-pressed]="draft.isCover(inDeck)"
+                  [disabled]="draft.isCover(inDeck)"
+                  (click)="draft.setCover(inDeck)"
+                >
+                  <eras-icon name="image" /> {{ draft.isCover(inDeck) ? 'Es la portada' : 'Usar de portada' }}
+                </button>
+              }
             </div>
             @if (signedIn() && card.meta && !testCard(card)) {
               <eras-collection-panel inline [card]="card" />

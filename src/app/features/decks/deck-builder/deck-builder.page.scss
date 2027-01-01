@@ -377,6 +377,7 @@ eras-card-thumb {
 
 .copies-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
@@ -489,29 +490,11 @@ eras-card-thumb {
     font-size: var(--font-size-sm);
     white-space: nowrap;
   }
+}
 
-  // The deck's corner buttons, as big as the small card lets them be for a finger
-  .entry-actions button {
-    inline-size: 46cqi;
-    block-size: 2rem;
-    font-size: 1.1rem;
-  }
-
-  .entry-actions eras-icon {
-    inline-size: 1rem;
-    block-size: 1rem;
-  }
-
-  // Only on the picked card: over every one they would cover the deck. A tap on any other card picks it
-  .entry .entry-actions {
-    visibility: hidden;
-    opacity: 0;
-  }
-
-  .entry.picked .entry-actions {
-    // Over the picked card, which rises above the rest
-    z-index: 3;
-    visibility: visible;
-    opacity: 1;
+// Phones, either way up: no buttons over the cards, they are in the picked card's dialog
+@media (orientation: landscape) and (max-height: 30rem), (max-width: 47.99rem) {
+  .entry-actions {
+    display: none;
   }
 }

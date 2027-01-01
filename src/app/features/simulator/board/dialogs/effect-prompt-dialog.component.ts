@@ -107,7 +107,6 @@ export class EffectPromptDialogComponent {
   protected readonly restOrder = signal<string[]>([]);
   /** The cards not taken, as the engine listed them. */
   private readonly rest = computed(() => this.prompt.cards.filter((c) => !this.chosen().has(c.instanceId)).map((c) => c.instanceId));
-  protected readonly restCount = computed(() => this.rest().length);
   /** They are ordered only when there are two or more; one alone just goes. */
   protected readonly needsOrder = computed(() => this.ordering && this.rest().length > 1);
   private readonly orderReady = computed(() => !this.needsOrder() || orderComplete(this.restOrder(), this.rest()));

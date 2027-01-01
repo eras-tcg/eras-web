@@ -121,9 +121,6 @@
         @if (canGoBack) {
           <button erasButton variant="ghost" type="button" [disabled]="sending()" (click)="back()">Volver</button>
         }
-        @if (needsOrder()) {
-          <span class="count">{{ restOrder().length }} de {{ restCount() }}</span>
-        }
         @if (orderOnly) {
           <button erasButton variant="secondary" class="big-choice" type="button" [disabled]="!canSend()" (click)="send('bottom')"><eras-icon name="chevron-down" /> Enviar al fondo</button>
           <button erasButton class="big-choice" type="button" [disabled]="!canSend()" [loading]="sending()" (click)="send('top')"><eras-icon name="chevron-up" /> Enviar al tope</button>

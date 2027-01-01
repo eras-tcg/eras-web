@@ -125,6 +125,26 @@
     --strip-side: 9.5rem;
   }
 
+  // The options sidebar, collapsed: no bar with its icons, only a round button at the top right (the menu's, at the
+  // other end), so the table takes the whole width
+  :host(.in-game.with-sidebar) {
+    --sidebar-btn-clear: 2.75rem;
+
+    padding-inline-end: max(var(--space-3), env(safe-area-inset-right));
+  }
+
+  .sidebar:not(.open) {
+    display: none;
+  }
+
+  .sidebar-btn {
+    position: absolute;
+    inset-block-start: calc(var(--space-4) + 0.2rem);
+    inset-inline-end: max(var(--space-2), env(safe-area-inset-right));
+    z-index: var(--z-sim-menu);
+    display: inline-flex;
+  }
+
   .table,
   .plane {
     gap: var(--space-1);

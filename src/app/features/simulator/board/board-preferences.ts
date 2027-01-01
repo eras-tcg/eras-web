@@ -2,6 +2,9 @@ import { Injectable, computed, signal } from '@angular/core';
 import { persistedFlag } from '@core/storage/persisted-flag';
 import { persistedNumber } from '@core/storage/persisted-number';
 
+/** A phone in landscape (as the board's styles ask for it). */
+const PHONE = '(orientation: landscape) and (max-height: 30rem)';
+
 /** "Mesa en perspectiva" at the end of its slider: how far the table leans back, in degrees. */
 const TABLE_TILT_MAX = 24;
 
@@ -47,7 +50,17 @@ export class BoardPreferences {
   readonly sidebarExpanded = persistedFlag('eras-sim-sidebar-expanded');
   readonly sidebarDynamic = persistedFlag('eras-sim-sidebar-dynamic');
   readonly sidebarHover = signal(false);
-  readonly sidebarOpen = computed(() => (this.sidebarDynamic() ? this.sidebarHover() : this.sidebarExpanded()));
+  /** On a phone it only opens with its button (there is no pointer to rest on it). */
+  private readonly phone = signal(false);
+  readonly sidebarByHover = computed(() => this.sidebarDynamic() && !this.phone());
+  readonly sidebarOpen = computed(() => (this.sidebarByHover() ? this.sidebarHover() : this.sidebarExpanded()));
+
+  constructor() {
+    const phone = typeof window === 'undefined' ? null : window.matchMedia?.(PHONE);
+    if (!phone) return;
+    this.phone.set(phone.matches);
+    phone.addEventListener?.('change', (e) => this.phone.set(e.matches));
+  }
 
   toggleSidebar(): void {
     this.sidebarExpanded.update((on) => !on);

@@ -119,6 +119,8 @@
 
   :host(.opponent) eras-player-plate {
     margin-block: var(--space-1) 0;
+    // Beside the button that opens the options sidebar, when there is one (from the board)
+    margin-inline-end: var(--sidebar-btn-clear, 0px);
   }
 }
 

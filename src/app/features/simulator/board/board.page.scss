@@ -60,6 +60,11 @@
   cursor: default;
 }
 
+// Only on phones (board.page.phone.scss): what opens the sidebar there
+.sidebar-btn {
+  display: none;
+}
+
 .sidebar {
   position: absolute;
   inset-block: 0;

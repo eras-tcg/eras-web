@@ -24,7 +24,7 @@
 
   <!-- Options: a sidebar on the right, only icons when collapsed (their name on hover) -->
   @if (inGame()) {
-  @if (hasSidebar() && prefs.sidebarExpanded() && !prefs.sidebarDynamic()) {
+  @if (hasSidebar() && prefs.sidebarExpanded() && !prefs.sidebarByHover()) {
     <!-- Expanded by hand it lies over the table, like a modal: a click outside collapses it -->
     <button type="button" class="sidebar-backdrop" aria-label="Contraer el menú" (click)="prefs.toggleSidebar(); $event.stopPropagation()"></button>
   }
@@ -58,6 +58,10 @@
     </eras-menu>
   </ng-template>
   @if (hasSidebar()) {
+  @if (!prefs.sidebarOpen()) {
+    <!-- Phones: the collapsed sidebar is this button alone, at the table's top right (shown by the styles only) -->
+    <button type="button" erasIconButton icon="chevron-left" class="sidebar-btn" aria-label="Expandir el menú" title="Expandir el menú" (click)="prefs.toggleSidebar()"></button>
+  }
   <aside
     class="sidebar"
     [class.open]="prefs.sidebarOpen()"
@@ -65,7 +69,7 @@
     (mouseenter)="prefs.sidebarHover.set(true)"
     (mouseleave)="prefs.sidebarHover.set(false)"
   >
-    @if (!prefs.sidebarDynamic()) {
+    @if (!prefs.sidebarByHover()) {
       <button type="button" erasSidebarItem [icon]="prefs.sidebarExpanded() ? 'chevron-right' : 'chevron-left'" (click)="prefs.toggleSidebar()">
         {{ prefs.sidebarExpanded() ? 'Contraer el menú' : 'Expandir el menú' }}
       </button>

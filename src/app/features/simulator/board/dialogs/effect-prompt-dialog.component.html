@@ -151,7 +151,10 @@
             (click)="showAll.set(!showAll())"
           ></button>
         }
-        <span class="count">{{ chosen().size }} de {{ prompt.max }}</span>
+        <!-- Effects chained one at a time: nothing to count -->
+        @if (!prompt.effects?.length || prompt.max > 1) {
+          <span class="count">{{ chosen().size }} de {{ prompt.max }}</span>
+        }
         @if (canDecline) {
           <button erasButton variant="secondary" type="button" [disabled]="sending()" (click)="decline()">{{ declineLabel }}</button>
         }

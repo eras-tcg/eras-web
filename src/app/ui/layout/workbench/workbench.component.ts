@@ -98,6 +98,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       .pane { overflow: auto; padding: var(--space-2); }
       .start { max-block-size: none; }
       .end { max-block-size: none; }
+      /* With nothing picked the start pane is left out, and the other two share its room */
+      .start:has(> [data-idle]) { display: none; }
+      :host(:has(> .start > [data-idle])) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: 'main end';
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

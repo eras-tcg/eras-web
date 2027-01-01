@@ -243,6 +243,7 @@
                 @for (copy of copies(entry); track $index) {
                   <div
                     class="entry"
+                    [class.picked]="selected()?.id === entry.card.id"
                     [class.lacking]="copy.finish === null && !testCard(entry.card)"
                     [attr.title]="
                       copy.finish === null && !testCard(entry.card) ? 'No tienes esta copia' : null

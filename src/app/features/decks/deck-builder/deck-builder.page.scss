@@ -374,6 +374,7 @@ eras-card-thumb {
   .builder.builder {
     // The deck and the search as wide, their cards filling the width in as many columns as fit
     --bench-phone-columns: 12rem minmax(0, 1fr) minmax(0, 1fr);
+    --page-title-size: 1rem;
     --thumb: 3.5rem;
 
     block-size: calc(var(--app-height, 100dvh) - var(--app-header-height, 0px));
@@ -483,15 +484,29 @@ eras-card-thumb {
     white-space: nowrap;
   }
 
-  // The deck's corner buttons, smaller, so they fit on the smaller cards
+  // The deck's corner buttons, as big as the small card lets them be for a finger
   .entry-actions button {
-    inline-size: min(1.35rem, 40cqi);
-    block-size: min(1.35rem, 40cqi);
+    inline-size: 46cqi;
+    block-size: 2rem;
+    font-size: 1.1rem;
   }
 
   .entry-actions eras-icon {
-    inline-size: min(0.8rem, 24cqi);
-    block-size: min(0.8rem, 24cqi);
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  // Only on the picked card: over every one they would cover the deck. A tap on any other card picks it
+  .entry .entry-actions {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .entry.picked .entry-actions {
+    // Over the picked card, which rises above the rest
+    z-index: 3;
+    visibility: visible;
+    opacity: 1;
   }
 }
 

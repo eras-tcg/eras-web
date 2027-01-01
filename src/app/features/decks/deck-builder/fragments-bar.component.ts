@@ -66,6 +66,11 @@ import { FragmentsEditDialogComponent } from './fragments-edit-dialog.component'
     @media (min-width: 48rem) {
       :host, .edit { flex-wrap: nowrap; }
     }
+    /* Phones in landscape: small, so the screen's title fits whole beside them */
+    @media (orientation: landscape) and (max-height: 30rem) {
+      .item { min-inline-size: 0; gap: 0; padding: 0 0.25rem; font-size: 0.6875rem; line-height: 1.1; }
+      .shard.shard { inline-size: 0.7rem; block-size: 0.95rem; }
+    }
     // A shard: a broken piece of a gem, in the rarity's color
     .shard {
       inline-size: 1.1rem;

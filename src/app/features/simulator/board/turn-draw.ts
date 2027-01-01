@@ -5,11 +5,14 @@ import { TableMeasure } from './card-seen';
 import { LAYER, TIMING } from './timing';
 import { cardFaceStyle } from '@ui/domain/card-face/card-face-style';
 
-/** A card the turn's draw put in the hand: its place there (hidden until it lands) and its face. */
+/** A card the turn's draw put in the hand: its id and its face. */
 export interface TurnDrawCard {
-  element: HTMLElement;
+  id: string;
   imageUrl: string | null;
 }
+
+/** Puts the cards drawn in the hand, which makes room for them only now: the place of each one there. */
+export type TakeIn = () => (HTMLElement | null)[];
 
 /** How tall the deck stands at the middle of the screen, of the screen's height. */
 const BIG_DECK = 0.6;
@@ -27,12 +30,9 @@ const REVEAL_HOLD_MS = 350;
  * Your draw at the start of your turn, played by you: your deck rises from its zone to the middle of the screen, big,
  * with the volume it has there, and glows until you click it; then the card drawn rises off it and turns over, and
  * once it is shown it flies to your hand while the deck goes back to its zone. The server has drawn already: only the
- * drawing waits (the card stays hidden in the hand, the engine's next choices wait for it as for any animation).
+ * drawing waits (the hand does not show the card, nor room for it, until it is shown; the engine's next choices wait for it as for any animation).
  */
 export class TurnDraw {
-  /** Lets the hand make room for the cards drawn (it waits for them to be taken from the deck). */
-  private openHand: () => void = () => undefined;
-
   constructor(
     private readonly document: Document,
     private readonly animations: BoardAnimations,
@@ -41,23 +41,20 @@ export class TurnDraw {
   ) {}
 
   /** Plays it for `cards` (drawn from `deck`, the deck pile), once what plays now has ended. */
-  play(deck: HTMLElement, cards: TurnDrawCard[], openHand: () => void = () => undefined): void {
-    this.openHand = openHand;
-    cards.forEach((c) => (c.element.style.visibility = 'hidden'));
+  play(deck: HTMLElement, cards: TurnDrawCard[], takeIn: TakeIn): void {
     const done = this.animations.begin();
     // After what this update started (the turn's pop-up, a card breaking…), with the table as it is then
     queueMicrotask(() => {
       done();
-      this.animations.whenIdle(() => this.rise(deck, cards));
+      this.animations.whenIdle(() => this.rise(deck, cards, takeIn));
     });
   }
 
-  private rise(deck: HTMLElement, cards: TurnDrawCard[]): void {
+  private rise(deck: HTMLElement, cards: TurnDrawCard[], takeIn: TakeIn): void {
     const top = deck.querySelector<HTMLElement>('eras-game-card');
     const view = this.document.defaultView;
     if (!top || !view) {
-      cards.forEach((c) => (c.element.style.visibility = ''));
-      this.openHand();
+      takeIn();
       return;
     }
     const done = this.animations.begin();
@@ -215,13 +212,18 @@ export class TurnDraw {
       // Once shown: it flies to just over its place in your hand and is set down into it, while the deck goes back to its zone
       setTimeout(() => {
         // The hand makes room for them only now
-        this.openHand();
+        const places = takeIn();
         shownCards.forEach(({ card, place }, i) => {
+          const element = places[i];
+          if (!element) {
+            place.remove();
+            return;
+          }
           const seen = this.measure.seenOf(place, { imageUrl: card.imageUrl });
-          this.flyer.fly(seen, card.element, false, {
+          this.flyer.fly(seen, element, false, {
             delay: i * TIMING.drawStagger,
             duration: TIMING.draw + TIMING.drawHold + TIMING.drawDown,
-            hide: card.element,
+            hide: element,
             now: true,
             settle: { hold: TIMING.drawHold, down: TIMING.drawDown },
           });

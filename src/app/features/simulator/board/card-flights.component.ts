@@ -60,9 +60,10 @@ export class CardFlightsComponent {
   private readonly motions = new CardMotions(this.document, this.animations, this.measure, (fn) => this.run(fn));
   private readonly lives = new LifeFlights(this.document, this.measure, this.flyer);
   private readonly turnDraw = new TurnDraw(this.document, this.animations, this.measure, this.flyer);
+  private readonly app = inject(ApplicationRef);
   private readonly timeline = new TimelineCursor();
   private readonly cards = inject(CardsStore);
-  private readonly creatures = new CreatureMoments(this.document, inject(ApplicationRef), inject(EnvironmentInjector));
+  private readonly creatures = new CreatureMoments(this.document, this.app, inject(EnvironmentInjector));
 
   /** Where each field card was drawn last time: it flies from there when it leaves the field. */
   private seen = new Map<string, Seen>();
@@ -117,7 +118,7 @@ export class CardFlightsComponent {
         this.lives.park(state);
         // A jump through time: nothing flies, the cards are just where they are now
         if (this.game.jumped()) {
-          this.openHand(true);
+          this.animations.toTake.set(new Set());
           this.seen = this.measure.field(state);
           this.handSeen = this.measure.hands(state);
           this.deckIds = new Set(Object.values(state.players ?? {}).flatMap((p) => p.deck.map((c) => c.instanceId)));
@@ -145,8 +146,6 @@ export class CardFlightsComponent {
           Object.values(state.players ?? {}).flatMap((p) => PILES.flatMap((z) => (p[z] as CardSlot[]).map((c) => [c.instanceId, `${p.userId}:${z}`] as const))),
         );
         this.draws(state);
-        // No turn draw took the hand's held room: it opens now
-        this.openHand();
         this.mulliganTop = new Map(
           Object.values(state.players ?? {})
             .filter((p) => state.status === 'MULLIGAN' && !p.hand.length)
@@ -208,15 +207,11 @@ export class CardFlightsComponent {
       const fromDeck = (id: string) => before.has(id) || drawnByEvent.has(id) || (!!known && !known.has(id));
       const drawn = p.hand.filter((c) => fromDeck(c.instanceId) && !this.settled.has(c.instanceId));
       if (p.userId === me && myTurnStarted && drawn.length && !this.animations.still()) {
-        const cards = drawn.flatMap((c) => {
-          const element = handCard(this.document, c.instanceId);
-          return element ? [{ element, imageUrl: c.imageUrl }] : [];
-        });
-        if (cards.length) {
-          const held = this.heldHand.splice(0);
-          this.turnDraw.play(deck, cards, () => this.release(held));
-          continue;
-        }
+        const ids = drawn.map((c) => c.instanceId);
+        // Out of the hand before it is painted: room for them would tell what they are (a sorted hand)
+        this.animations.toTake.set(new Set(ids));
+        this.turnDraw.play(deck, drawn.map((c) => ({ id: c.instanceId, imageUrl: c.imageUrl })), () => this.takeIn(ids));
+        continue;
       }
       drawn.forEach((c, i) => {
         const card = handCard(this.document, c.instanceId);
@@ -436,49 +431,47 @@ export class CardFlightsComponent {
     const half = (this.document.defaultView?.innerHeight ?? 0) / 2;
     for (const p of Object.values(state.players ?? {})) {
       const was = this.previous.players?.[p.userId]?.hand.map((c) => c.instanceId).join(',');
+      // Your turn's draw waits for you to take it: your hand stays as it is until then (takeIn)
+      if (turnDraw && p.userId === me) continue;
       if (was === undefined || was === p.hand.map((c) => c.instanceId).join(',')) continue;
       for (const c of p.hand) {
-        const from = this.handSeen.get(c.instanceId);
-        const place = handPlace(this.document, c.instanceId);
-        const card = place?.querySelector('eras-game-card');
-        if (!from || !place || !card) continue;
-        const r = card.getBoundingClientRect();
-        const dx = from.x - (r.left + r.width / 2);
-        const dy = from.y - (r.top + r.height / 2);
-        // A card that was on the other side of the table (it changed sides) just appears there
-        if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || Math.abs(dy) > half) continue;
-        // Your turn's draw waits for you to take it: the hand keeps its cards where they were until then
-        if (turnDraw && p.userId === this.me()) {
-          place.style.translate = `${dx}px ${dy}px`;
-          this.heldHand.push(place);
-        } else this.slideHome(place, `${dx}px ${dy}px`);
+        this.slideFrom(c.instanceId, this.handSeen.get(c.instanceId), half);
       }
     }
+  }
+
+  /** A card of a hand slides from where it was drawn (`from`) to its place. */
+  private slideFrom(id: string, from: Seen | undefined, half: number): void {
+    const place = handPlace(this.document, id);
+    const card = place?.querySelector('eras-game-card');
+    if (!from || !place || !card) return;
+    const r = card.getBoundingClientRect();
+    const dx = from.x - (r.left + r.width / 2);
+    const dy = from.y - (r.top + r.height / 2);
+    // A card that was on the other side of the table (it changed sides) just appears there
+    if ((Math.abs(dx) < 1 && Math.abs(dy) < 1) || Math.abs(dy) > half) return;
+    place.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: TIMING.slide, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
   }
 
   /** Whose side of the table the hands were seen from last time (a test room turns it round with the turn). */
   private slidFor: string | undefined;
 
-  /** A card of a hand slides from `from` (a translate) to its place. */
-  private slideHome(place: HTMLElement, from: string): void {
-    place.animate([{ translate: from }, { translate: '0 0' }], { duration: TIMING.slide, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
-  }
-
-  /** Cards of your hand kept where they were while your turn's draw waits to be taken. */
-  private heldHand: HTMLElement[] = [];
-
-  /** The held cards no turn draw took slide to their places (at once on a jump through time, `now`). */
-  private openHand(now = false): void {
-    this.release(this.heldHand.splice(0), now);
-  }
-
-  /** Held cards of a hand slide from where they were kept to their places (or just go there, `now`). */
-  private release(held: HTMLElement[], now = false): void {
-    for (const place of held) {
-      const from = place.style.translate;
-      place.style.translate = '';
-      if (!now && from) this.slideHome(place, from);
-    }
+  /**
+   * You took your turn's draw: your hand shows its cards now, the others sliding to make room for them. The place of
+   * each card taken (null when it is no longer in the hand).
+   */
+  private takeIn(ids: string[]): (HTMLElement | null)[] {
+    const state = this.game.state();
+    const before = state ? this.measure.hands(state) : new Map<string, Seen>();
+    this.animations.toTake.set(new Set());
+    // Drawn at once: their places are where they fly to
+    this.app.tick();
+    const half = (this.document.defaultView?.innerHeight ?? 0) / 2;
+    const me = this.me();
+    const hand = me ? (state?.players?.[me]?.hand ?? []) : [];
+    if (!this.animations.still()) hand.forEach((c) => this.slideFrom(c.instanceId, before.get(c.instanceId), half));
+    if (state) this.handSeen = this.measure.hands(state);
+    return ids.map((id) => handCard(this.document, id));
   }
 
   /** This update starts your turn and its draw will wait for you to take it (TurnDraw). */

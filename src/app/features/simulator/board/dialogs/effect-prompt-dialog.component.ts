@@ -19,7 +19,11 @@ import { SheetState } from '@ui/surfaces/sheet/sheet-state';
 import { IconName } from '@ui/primitives/icon/icon.component';
 import { EffectCardPanelComponent } from '../effect-card-panel.component';
 import { OrderEnd, orderComplete, toggleInOrder } from '../card-order';
+import { sortedCards } from '../hand-order';
 import { FormationEntryComponent } from './formation-entry.component';
+
+/** The zones whose cards are listed sorted (by kind, level and name), as the hand and their own lists. */
+const SORTED_ZONES = new Set([ZONE_LABELS.hand, ZONE_LABELS.tributeZone, ZONE_LABELS.discardPile]);
 
 export interface EffectPromptData {
   prompt: EffectPrompt;
@@ -208,7 +212,8 @@ export class EffectPromptDialogComponent {
       if (box) box.cards.push(c);
       else boxes.push({ zone, cards: [c] });
     }
-    return boxes.length === 1 && boxes[0].zone === 'Otras' ? [] : boxes;
+    if (boxes.length === 1 && boxes[0].zone === 'Otras') return [];
+    return boxes.map((b) => (SORTED_ZONES.has(b.zone) ? { ...b, cards: sortedCards(b.cards) } : b));
   });
 
   /** The icon of a zone, beside its name. */
@@ -285,6 +290,12 @@ export class EffectPromptDialogComponent {
   /** Enlace: one position (and link) at most, or none (it stays where it is). */
   protected chooseEntry(id: string | null): void {
     this.chosen.set(id ? new Set([id]) : new Set());
+  }
+
+  /** A tap on an offered effect chooses it; on one already chosen, it confirms (while more must be chosen, it lets it go). */
+  protected tapEffect(id: string): void {
+    if (this.chosen().has(id) && this.canConfirm()) this.confirm();
+    else this.toggle(id);
   }
 
   protected toggle(id: string): void {

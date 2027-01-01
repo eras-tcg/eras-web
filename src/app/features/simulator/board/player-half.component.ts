@@ -17,7 +17,7 @@ import { BoardDialogs } from './board-dialogs';
 import { LineScrollDirective } from './line-scroll';
 import { BoardDrag } from './board-drag';
 import { BoardPreferences } from './board-preferences';
-import { sortedHand } from './hand-order';
+import { sortedCards } from './hand-order';
 import { PlayerPlateComponent } from './player-plate.component';
 import { RowSlide } from './row-slide';
 import { SimCardComponent } from './sim-card.component';
@@ -32,6 +32,9 @@ import { DOCUMENT } from '@angular/common';
 const HAND_UPRIGHT_FAN = 3.9;
 /** A sideways swipe on the hand turns it half a card every this many pixels. */
 const SWIPE_STEP_PX = 28;
+
+/** No card of a turn's draw waits to be taken. */
+const NONE: ReadonlySet<string> = new Set();
 
 type Pile = 'deck' | 'tributeZone' | 'discardPile' | 'lifeStack';
 
@@ -73,10 +76,12 @@ export class PlayerHalfComponent {
   protected readonly mirrored = computed(() => this.opponent() && this.prefs.mirrored());
   /** "Mano recta": the hand in a row instead of a fan. */
   protected readonly straightHand = this.prefs.straightHand;
-  /** The hand as drawn: yours sorted by kind when "Ordenar la mano" is on; the rival's as it is (its kinds are hidden). */
+  /** The hand as drawn: yours without the cards still to take from the deck, sorted when "Ordenar la mano" is on; the rival's as it is (its kinds are hidden). */
   protected readonly hand = computed(() => {
-    const hand = this.player().hand;
-    return this.opponent() || !this.prefs.sortedHand() ? hand : sortedHand(hand);
+    if (this.opponent()) return this.player().hand;
+    const toTake = this.animations?.toTake() ?? NONE;
+    const hand = toTake.size ? this.player().hand.filter((c) => !toTake.has(c.instanceId)) : this.player().hand;
+    return this.prefs.sortedHand() ? sortedCards(hand) : hand;
   });
   /** "Mesa en perspectiva": the table leans back; your hand and both players' plates stand up from it, facing you. */
   protected readonly tilted = this.prefs.tilted;
@@ -175,7 +180,7 @@ export class PlayerHalfComponent {
       const row = this.handCards()?.nativeElement;
       const place = row?.offsetParent as HTMLElement | null;
       const card = row?.firstElementChild as HTMLElement | null;
-      const n = this.player().hand.length;
+      const n = this.hand().length;
       if (!row || !place || !card || !n) return this.handTurnMax.set(0);
       const step = card.offsetWidth * 0.84;
       const outside = (n * step - place.clientWidth) / 2;

@@ -22,7 +22,7 @@
             [class.chosen]="chosen().has(effectKey(e))"
             [disabled]="sending()"
             [attr.aria-pressed]="chosen().has(effectKey(e))"
-            (click)="toggle(effectKey(e))"
+            (click)="tapEffect(effectKey(e))"
           >
             <eras-card-peek [card]="cardOf(e.sourceId)" />
             <!-- Inherited: the Recurso that gives it, small at the corner -->

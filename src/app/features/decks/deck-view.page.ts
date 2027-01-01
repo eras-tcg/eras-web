@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { EditModeService } from '@core/auth/edit-mode.service';
+import { PHONE } from '@core/layout/phone';
 import { apiErrorMessage } from '@core/http/api-error';
 import { cardImageUrl } from '@data/cards/card-rules';
 import { CardsStore } from '@data/cards/cards.store';
@@ -29,9 +30,6 @@ import { chooseDeckBox } from './deckbox-picker-dialog.component';
 import { DeckArrival, deckBackLink, deckBuilderQuery } from './deck-links';
 import { ProxyPrintDialogComponent, ProxyPrintDialogData } from './proxy-print-dialog/proxy-print-dialog.component';
 
-
-/** Phones, either way up. */
-const PHONE = '(max-width: 47.99rem), (orientation: landscape) and (max-height: 30rem)';
 
 /**
  * Read-only view of a deck: every copy side by side (creatures, then structures and utilities), card detail, proxies, edit (owner) and copy (signed in). One

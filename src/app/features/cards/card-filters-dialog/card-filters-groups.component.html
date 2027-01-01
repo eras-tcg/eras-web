@@ -5,6 +5,12 @@
 <div class="groups">
   <section class="card" [class.current]="group() === 'card'" aria-label="Carta">
     <h3>Carta</h3>
+    @if (withName()) {
+      <eras-form-field label="Nombre">
+        <input type="search" placeholder="Buscar por nombre…" [value]="f.name" (input)="setText('name', $event)" />
+      </eras-form-field>
+      <ng-container [ngTemplateOutlet]="type" />
+    }
     @if (o.colors.length) {
       <eras-toggle-group label="Color" [options]="colorOptions()" [selected]="activeColors()" (toggled)="toggleColor($event)" />
       <eras-toggle-group
@@ -14,15 +20,8 @@
         (toggled)="set('colorMode', $any($event))"
       />
     }
-    @if (o.types.length) {
-      <eras-form-field label="Tipo de carta">
-        <select (change)="setText('type', $event)">
-          <option value="">Todos</option>
-          @for (t of o.types; track t) {
-            <option [value]="t" [selected]="t === f.type">{{ typeLabels[t] ?? t }}</option>
-          }
-        </select>
-      </eras-form-field>
+    @if (!withName()) {
+      <ng-container [ngTemplateOutlet]="type" />
     }
     @if (o.classes.length) {
       <eras-multiselect label="Clases" [options]="o.classes" [value]="f.classes" (valueChange)="setList('classes', $event)" />
@@ -95,3 +94,17 @@
     <eras-toggle-group label="Cartas" [options]="poolOptions" [selected]="[f.pool]" (toggled)="set('pool', $any($event))" />
   </section>
 </div>
+
+<!-- Beside the name when there is one, so the colors stay with how they match -->
+<ng-template #type>
+  @if (o.types.length) {
+    <eras-form-field label="Tipo de carta">
+      <select (change)="setText('type', $event)">
+        <option value="">Todos</option>
+        @for (t of o.types; track t) {
+          <option [value]="t" [selected]="t === f.type">{{ typeLabels[t] ?? t }}</option>
+        }
+      </select>
+    </eras-form-field>
+  }
+</ng-template>

@@ -15,6 +15,7 @@ import {
 import { AuthService } from '@core/auth/auth.service';
 import { EditModeService } from '@core/auth/edit-mode.service';
 import { persistedFlag } from '@core/storage/persisted-flag';
+import { isPhone } from '@core/layout/phone';
 import { apiErrorMessage } from '@core/http/api-error';
 import {
   CardFilters,
@@ -94,9 +95,9 @@ import {
   ProxyPrintDialogData,
 } from '../proxy-print-dialog/proxy-print-dialog.component';
 import {
-  BuilderFiltersData,
-  BuilderFiltersDialogComponent,
-} from './builder-filters-dialog.component';
+  CardFiltersDialogData,
+  CardFiltersDialogComponent,
+} from '../../cards/card-filters-dialog/card-filters-dialog.component';
 import { CollectionPanelComponent } from './collection-panel.component';
 import { FragmentsBarComponent } from './fragments-bar.component';
 import { BuilderCardData, BuilderCardDialogComponent } from './builder-card-dialog.component';
@@ -108,8 +109,6 @@ import { DeckMetricsComponent } from './deck-metrics.component';
 const PAGE_SIZE = 60;
 /** A phone in landscape, as the styles ask for it. */
 const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 30rem)';
-/** A phone, either way up: only the deck and the search (see eras-workbench). */
-const PHONE = `${PHONE_LANDSCAPE}, (max-width: 47.99rem)`;
 const DRAG_TYPE = 'application/x-eras-card';
 
 /**
@@ -467,7 +466,7 @@ export class DeckBuilderPage {
   /** A card tapped in the deck or in the search: shown on the left, or on a phone (no pane there) in a dialog. */
   protected pick(card: CatalogCard, finish?: Finish | null): void {
     this.select(card, finish);
-    if (typeof window === 'undefined' || !window.matchMedia(PHONE).matches) return;
+    if (!isPhone()) return;
     const data: BuilderCardData = { body: this.cardDialog() };
     this.modal.open(BuilderCardDialogComponent, { data });
   }
@@ -511,7 +510,7 @@ export class DeckBuilderPage {
 
   /** "Filtros": every filter, the builder's own (`body`) first. */
   protected openFilters(body: TemplateRef<unknown>): void {
-    const data: BuilderFiltersData = {
+    const data: CardFiltersDialogData = {
       body,
       ownActive: () => (this.ownership() === 'missing' ? 1 : 0),
       clear: () => this.clearFilters(),
@@ -520,7 +519,7 @@ export class DeckBuilderPage {
       options: this.cards.options(),
       editions: this.editions.catalogEditions(),
     };
-    this.modal.open(BuilderFiltersDialogComponent, { data });
+    this.modal.open(CardFiltersDialogComponent, { data });
   }
 
   /** The card dismantler, over the builder: the deck being edited stays as it is. */

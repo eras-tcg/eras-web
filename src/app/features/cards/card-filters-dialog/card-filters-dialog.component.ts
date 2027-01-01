@@ -6,30 +6,33 @@ import { FilterOptions } from '@data/cards/card-rules';
 import { Edition } from '@data/editions/edition.model';
 import { ButtonComponent } from '@ui/primitives/button/button.component';
 import { ModalComponent } from '@ui/surfaces/modal/modal.component';
-import { CardView } from '../../cards/card-view';
-import { BuilderFiltersPanelComponent } from './builder-filters-panel.component';
+import { CardView } from '../card-view';
+import { CardFiltersGroupsComponent } from './card-filters-groups.component';
 
-export interface BuilderFiltersData {
-  /** The builder's own filters, from its page: they go in the last group. */
+export interface CardFiltersDialogData {
+  /** What the page adds (its own filters, how its cards show): it goes in the last group. */
   body: TemplateRef<unknown>;
-  /** How many of them are set. */
+  /** How many of the page's own filters are set. */
   ownActive: () => number;
-  /** Clears every filter, the builder's own too. */
+  /** Clears every filter, the page's own too. */
   clear: () => void;
   filters: WritableSignal<CardFilters>;
   view: WritableSignal<CardView>;
   options: FilterOptions;
   editions: readonly Edition[];
+  /** With the search by name, for a page without one at hand. */
+  withName?: boolean;
 }
 
-/** Every filter of the builder's search, in a dialog (its order is at hand, over the results); changes apply live to the builder's search. */
+/** Every filter of a card search (the deck builder's, the catalog's on phones) in a dialog; changes apply live. */
 @Component({
-  selector: 'eras-builder-filters-dialog',
-  imports: [NgTemplateOutlet, ModalComponent, ButtonComponent, BuilderFiltersPanelComponent],
+  selector: 'eras-card-filters-dialog',
+  imports: [NgTemplateOutlet, ModalComponent, ButtonComponent, CardFiltersGroupsComponent],
   template: `
     <eras-modal title="Filtros de búsqueda" size="xl" (closed)="ref.close()">
-      <eras-builder-filters-panel
+      <eras-card-filters-groups
         [ownActive]="data.ownActive()"
+        [withName]="!!data.withName"
         [filters]="data.filters()"
         [view]="data.view()"
         [options]="data.options"
@@ -38,7 +41,7 @@ export interface BuilderFiltersData {
         (viewChange)="data.view.set($event)"
       >
         <ng-container [ngTemplateOutlet]="data.body" />
-      </eras-builder-filters-panel>
+      </eras-card-filters-groups>
       <ng-container modal-footer>
         <button erasButton variant="ghost" type="button" (click)="data.clear()">Limpiar filtros</button>
         <button erasButton type="button" (click)="ref.close()">Listo</button>
@@ -47,7 +50,7 @@ export interface BuilderFiltersData {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BuilderFiltersDialogComponent {
-  protected readonly data = inject<BuilderFiltersData>(DIALOG_DATA);
+export class CardFiltersDialogComponent {
+  protected readonly data = inject<CardFiltersDialogData>(DIALOG_DATA);
   protected readonly ref = inject(DialogRef);
 }

@@ -59,6 +59,15 @@ h3 {
   white-space: normal;
 }
 
+:host ::ng-deep input[type='range'] {
+  margin-inline: 0;
+}
+
+// The page's check boxes after the wider pieces, so these pair up in the columns
+:host ::ng-deep .show > .eras-form-field__text {
+  order: 1;
+}
+
 // Phones: one group at a time under its tab, always as tall, so nothing moves from one to another
 @media (max-width: 47.99rem), (orientation: landscape) and (max-height: 30rem) {
   :host {
@@ -87,6 +96,7 @@ h3 {
     flex: 1;
     min-block-size: 0;
     min-inline-size: 0;
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: none;
   }
@@ -141,5 +151,6 @@ h3 {
 
   section.current {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-2);
   }
 }

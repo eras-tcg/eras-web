@@ -35,7 +35,7 @@
             [marked]="!showFilters() && filtersActive()"
             [attr.aria-label]="showFilters() ? 'Ocultar filtros' : 'Mostrar filtros'"
             [attr.aria-expanded]="showFilters()"
-            (click)="showFilters.set(!showFilters())"
+            (click)="toggleFilters(shownAs)"
           >
             <eras-icon [name]="showFilters() ? 'chevron-left' : 'filter'" />
           </button>
@@ -75,4 +75,46 @@
       }
     </eras-stack>
   </eras-split>
+
+  <!-- On phones the filters open in a dialog: with them, in its last group, how the cards are shown -->
+  <ng-template #shownAs>
+    <eras-form-field label="Ordenar por">
+      <eras-stack direction="row" [gap]="2" align="center">
+        <select (change)="setView({ sort: $any($event.target).value })">
+          @for (s of sortOptions; track s.value) {
+            <option [value]="s.value" [selected]="s.value === view().sort">{{ s.label }}</option>
+          }
+        </select>
+        <button
+          erasButton
+          variant="glass"
+          size="sm"
+          type="button"
+          [attr.aria-label]="view().direction === 'asc' ? 'Orden ascendente' : 'Orden descendente'"
+          (click)="setView({ direction: view().direction === 'asc' ? 'desc' : 'asc' })"
+        >
+          <eras-icon [name]="view().direction === 'asc' ? 'sort-asc' : 'sort-desc'" />
+        </button>
+      </eras-stack>
+    </eras-form-field>
+    <eras-form-field [label]="'Tamaño de cartas (' + view().size + 'px)'">
+      <input type="range" min="100" max="500" step="10" [value]="view().size" (input)="setView({ size: $any($event.target).valueAsNumber })" />
+    </eras-form-field>
+    <eras-toggle-group
+      label="Vista de cartas"
+      [options]="collapseOptions"
+      [selected]="[view().collapse ? 'collapse' : 'all']"
+      (toggled)="setView({ collapse: $event === 'collapse' })"
+    />
+    <label class="eras-form-field__text" title="Cada carta en el mejor acabado que tienes; en gris las que no tienes">
+      <input type="checkbox" [checked]="showCollection()" (change)="showCollection.set($any($event.target).checked)" />
+      Mostrar obtenidas
+    </label>
+    @if (canManage()) {
+      <label class="eras-form-field__text" title="Cartas sin metadatos">
+        <input type="checkbox" [checked]="showNoMeta()" (change)="showNoMeta.set($any($event.target).checked)" />
+        Marcar las sin metadatos
+      </label>
+    }
+  </ng-template>
 </eras-page>

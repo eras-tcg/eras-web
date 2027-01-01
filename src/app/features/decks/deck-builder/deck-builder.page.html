@@ -44,7 +44,28 @@
               align="center"
               justify="center"
             >
-              <ng-container [ngTemplateOutlet]="copiesBar" [ngTemplateOutletContext]="{ $implicit: card }" />
+              <button
+                erasButton
+                variant="secondary"
+                size="sm"
+                type="button"
+                aria-label="Quitar una copia"
+                [disabled]="draft.countOf(card.id) === 0"
+                (click)="remove(card)"
+              >
+                −1
+              </button>
+              <span class="copy-count">{{ draft.countOf(card.id) }} en el mazo</span>
+              <button
+                erasButton
+                size="sm"
+                type="button"
+                aria-label="Añadir una copia"
+                [disabled]="!draft.canAdd(card)"
+                (click)="add(card)"
+              >
+                +1
+              </button>
             </eras-stack>
             @if (signedIn() && card.meta && !testCard(card)) {
               <eras-collection-panel ngProjectAs="[detail-under-image]" [card]="card" />
@@ -411,70 +432,74 @@
     </div>
   </eras-workbench>
 
-  <!-- −1, the copies in the deck and +1: in the pane, or on phones in the card's dialog -->
-  <ng-template #copiesBar let-card>
-    <button
-      erasButton
-      variant="secondary"
-      size="sm"
-      type="button"
-      aria-label="Quitar una copia"
-      [disabled]="draft.countOf(card.id) === 0"
-      (click)="remove(card)"
-    >
-      −1
-    </button>
-    <span class="copy-count">{{ draft.countOf(card.id) }} en el mazo</span>
-    <button
-      erasButton
-      size="sm"
-      type="button"
-      aria-label="Añadir una copia"
-      [disabled]="!draft.canAdd(card)"
-      (click)="add(card)"
-    >
-      +1
-    </button>
-  </ng-template>
   <!-- Phones: the picked card, in a dialog (pick) -->
   <ng-template #cardDialog>
     @if (selected(); as card) {
       @if (detail(); as v) {
-        <eras-card-detail
-          fill
-          imageFirst
-          [name]="v.name"
-          [edition]="v.edition"
-          [number]="v.number"
-          [color]="v.color"
-          [colorLabel]="v.colorLabel"
-          [imageUrl]="v.imageUrl"
-          [foil]="detailShine()"
-          [textGroups]="v.groups"
-          [notice]="v.notice"
-        >
-          <div ngProjectAs="[detail-top]" class="card-actions">
-            <div class="copies-bar">
-              <ng-container [ngTemplateOutlet]="copiesBar" [ngTemplateOutletContext]="{ $implicit: card }" />
-              @if (selectedInDeck(); as inDeck) {
+        <div class="card-dialog">
+          <eras-card-detail
+            fill
+            imageFirst
+            [name]="v.name"
+            [edition]="v.edition"
+            [number]="v.number"
+            [color]="v.color"
+            [colorLabel]="v.colorLabel"
+            [imageUrl]="v.imageUrl"
+            [foil]="detailShine()"
+            [textGroups]="v.groups"
+            [notice]="v.notice"
+          >
+          </eras-card-detail>
+          <!-- Everything to touch, in one column at the right edge, each button always in the same place: the deck's
+               copies, the most used, at the bottom, where the thumb rests -->
+          <div class="card-rail">
+            @if (signedIn() && card.meta && !testCard(card)) {
+              <section class="rail-group" aria-label="En tu colección">
+                <p class="rail-title">En tu colección <strong>{{ collection.owned(card.id) }}</strong></p>
+                <eras-collection-panel touch [card]="card" />
+              </section>
+            }
+            <section class="rail-group" aria-label="En el mazo">
+              <p class="rail-title">En el mazo <strong>{{ draft.countOf(card.id) }}</strong></p>
+              <button
+                erasButton
+                variant="secondary"
+                size="sm"
+                type="button"
+                class="rail-wide"
+                [attr.aria-pressed]="isCoverPicked()"
+                [disabled]="!selectedInDeck() || isCoverPicked()"
+                (click)="coverPicked()"
+              >
+                <eras-icon name="image" /> {{ isCoverPicked() ? 'Es la portada' : 'Usar de portada' }}
+              </button>
+              <div class="rail-pair">
                 <button
                   erasButton
                   variant="secondary"
-                  size="sm"
                   type="button"
-                  [attr.aria-pressed]="draft.isCover(inDeck)"
-                  [disabled]="draft.isCover(inDeck)"
-                  (click)="draft.setCover(inDeck)"
+                  class="rail-step"
+                  aria-label="Quitar una copia"
+                  [disabled]="draft.countOf(card.id) === 0"
+                  (click)="remove(card)"
                 >
-                  <eras-icon name="image" /> {{ draft.isCover(inDeck) ? 'Es la portada' : 'Usar de portada' }}
+                  −1
                 </button>
-              }
-            </div>
-            @if (signedIn() && card.meta && !testCard(card)) {
-              <eras-collection-panel inline [card]="card" />
-            }
+                <button
+                  erasButton
+                  type="button"
+                  class="rail-step"
+                  aria-label="Añadir una copia"
+                  [disabled]="!draft.canAdd(card)"
+                  (click)="add(card)"
+                >
+                  +1
+                </button>
+              </div>
+            </section>
           </div>
-        </eras-card-detail>
+        </div>
       }
     }
   </ng-template>

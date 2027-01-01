@@ -336,6 +336,15 @@ export class DeckBuilderPage {
     return this.draft.entries().find((e) => e.card.id === id)?.card ?? null;
   });
 
+  protected readonly isCoverPicked = computed(() => {
+    const card = this.selectedInDeck();
+    return !!card && this.draft.isCover(card);
+  });
+  protected coverPicked(): void {
+    const card = this.selectedInDeck();
+    if (card) this.draft.setCover(card);
+  }
+
   /** A phone in landscape (read once, like the other screens): the deck's column is short, so the metrics start closed. */
   protected readonly phoneLandscape =
     typeof window !== 'undefined' &&

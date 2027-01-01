@@ -17,6 +17,10 @@ export interface BuilderCardData {
       <ng-container [ngTemplateOutlet]="data.body" />
     </eras-detail-frame>
   `,
+  styles: `
+    /* The column of buttons reaches the edge, under the close button */
+    eras-detail-frame { --detail-frame-end: var(--space-4); }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BuilderCardDialogComponent {

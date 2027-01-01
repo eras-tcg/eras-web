@@ -15,9 +15,9 @@ import { CollectionAction, CollectionActionData, CollectionActionDialogComponent
   imports: [ButtonComponent],
   template: `
     <div class="row">
-      <button erasButton size="sm" type="button" [disabled]="fragments() < cost || store.busy()" (click)="open('craft')">Fabricar −{{ cost }}</button>
+      <button erasButton size="sm" type="button" [disabled]="fragments() < cost || store.busy()" (click)="open('craft')">Fabricar <span>−{{ cost }}</span></button>
       <button erasButton variant="secondary" size="sm" type="button" [disabled]="!plainest() || store.busy()" (click)="open('break')">
-        Romper +{{ gain() }}
+        Romper <span>+{{ gain() }}</span>
       </button>
     </div>
     <button erasButton variant="secondary" size="sm" type="button" class="wide" [disabled]="fragments() < cost || store.busy()" (click)="open('finish')">
@@ -26,21 +26,23 @@ import { CollectionAction, CollectionActionData, CollectionActionDialogComponent
   `,
   styles: `
     :host { display: flex; flex-direction: column; gap: var(--space-2); }
+    button { gap: 0.3em; }
     /* Side by side when they fit; one under the other in a narrow pane */
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr)); gap: var(--space-2); }
     .wide { inline-size: 100%; }
-    /* inline: the three in one row, as they fit */
-    :host(.inline) { flex-flow: row wrap; }
-    :host(.inline) .row { display: contents; }
-    :host(.inline) .wide { inline-size: auto; }
+    /* touch: for a finger; breaking on the left and crafting on the right, as the deck's −1 and +1 under them */
+    :host(.touch) .row { grid-template-columns: 1fr 1fr; }
+    :host(.touch) .row > :first-child { order: 1; }
+    :host(.touch) .row button { flex-direction: column; min-block-size: 3rem; }
+    :host(.touch) .wide { order: -1; min-block-size: 2.25rem; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.inline]': 'inline()' },
+  host: { '[class.touch]': 'touch()' },
 })
 export class CollectionPanelComponent {
   readonly card = input.required<CatalogCard>();
-  /** In a row, where there is width for it, instead of a narrow column. */
-  readonly inline = input(false, { transform: booleanAttribute });
+  /** Bigger buttons, for a finger (phones). */
+  readonly touch = input(false, { transform: booleanAttribute });
 
   protected readonly store = inject(CollectionStore);
   private readonly modal = inject(ModalService);

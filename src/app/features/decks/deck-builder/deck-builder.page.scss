@@ -370,18 +370,88 @@ eras-card-thumb {
   white-space: nowrap;
 }
 
-// Phones: the picked card's dialog, its copies and then crafting, under the name
-.card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+// Phones: the picked card's dialog, the card and its text, and the column of buttons at the right edge
+.card-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-3);
+  block-size: 100%;
 }
 
-.copies-bar {
+.card-rail {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-block-size: 0;
+}
+
+.rail-group {
+  display: grid;
   gap: var(--space-2);
+}
+
+.rail-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.rail-title strong {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.rail-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.rail-wide {
+  min-block-size: 2.25rem;
+}
+
+.rail-step {
+  min-block-size: 3rem;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+// The lowest screens: tighter, clear of the close button
+@media (orientation: landscape) and (max-height: 21rem) {
+  .card-rail {
+    gap: var(--space-2);
+  }
+
+  .rail-group {
+    gap: var(--space-1);
+  }
+}
+
+// Held upright: the buttons along the bottom, the two groups side by side
+@media (orientation: portrait) {
+  .card-dialog {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .card-rail {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .rail-group {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
 }
 
 // Phones in landscape (after the narrow rules, which it overrides): one screen high again, the two panes side by

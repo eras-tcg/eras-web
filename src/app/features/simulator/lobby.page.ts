@@ -244,13 +244,30 @@ export class LobbyPage {
     }
   }
 
+  private async resumeLocal(): Promise<void> {
+    this.busy.set(LOCAL_ROOM_ID);
+    let roomId: string | null;
+    try {
+      const { OfflineGame } = await import('@data/simulator/offline-game');
+      roomId = await this.injector.get(OfflineGame).resume();
+    } catch (e) {
+      // "Jugar" shows no game to go on with: said here
+      this.error.set(apiErrorMessage(e, 'No se pudo retomar la partida'));
+      this.busy.set(null);
+      return;
+    }
+    if (this.destroyed) return;
+    await this.router.navigateByUrl(roomId ? `/simulator/${roomId}/board` : '/play', { replaceUrl: true });
+  }
+
   /** Joins a room after checking it exists and has room for me. */
   protected async join(id: string): Promise<void> {
     const room = id.trim();
     if (!room || this.busy()) return;
-    // The offline game's room lives in this page only: once it is gone (a reload), it is opened again from "Jugar"
+    // The offline game's room lives in this page only: once it is gone (a reload), the game goes on
+    // where it was if it was being played; otherwise another is opened from "Jugar"
     if (room === LOCAL_ROOM_ID && !this.game.local()) {
-      void this.router.navigateByUrl('/play', { replaceUrl: true });
+      void this.resumeLocal();
       return;
     }
     if (this.search()) this.cancelSearch();

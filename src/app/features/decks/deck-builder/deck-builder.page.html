@@ -174,7 +174,17 @@
           <eras-alert tone="danger">{{ message }}</eras-alert>
         }
         @if (savedNotice()) {
-          <eras-alert tone="success">Mazo guardado.</eras-alert>
+          @if (onDevice()) {
+            <eras-alert tone="success">Mazo guardado en este dispositivo. Se enviará a tu cuenta cuando te conectes.</eras-alert>
+          } @else {
+            <eras-alert tone="success">Mazo guardado.</eras-alert>
+          }
+        }
+        @if (draft.recovered()) {
+          <eras-alert>
+            Recuperamos los cambios que no habías guardado.
+            <button erasButton variant="ghost" size="sm" type="button" (click)="draft.dropRecovered()">Descartarlos</button>
+          </eras-alert>
         }
         @if (draft.missing() > 0) {
           <eras-alert

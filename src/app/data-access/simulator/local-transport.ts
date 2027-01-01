@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ENGINE_BUILD } from './engine-build';
-import type { CardsVersion, EngineAssets, FromEngine, LocalMatchConfig, ToEngine } from './engine-protocol';
+import type { CardsVersion, EngineAssets, FromEngine, GameSoFar, LocalMatchConfig, ToEngine } from './engine-protocol';
 import { GameTransport, TransportEvents } from './game-transport';
 import { OWN_CARDS, publishedCards } from './published-cards';
 
@@ -72,7 +72,7 @@ export class LocalEngine {
   }
 
   /** A new game in the worker: resolves with its id once it is made (any game before it is dropped). */
-  async create(config: LocalMatchConfig): Promise<{ id: number; roomId: string; userId: string }> {
+  async create(config: LocalMatchConfig, resume?: GameSoFar): Promise<{ id: number; roomId: string; userId: string }> {
     await this.prepare();
     const id = this.nextId++;
     const created = new Promise<{ id: number; roomId: string; userId: string }>((resolve, reject) => {
@@ -83,7 +83,7 @@ export class LocalEngine {
         off();
       });
     });
-    this.worker?.postMessage({ kind: 'create', id, config });
+    this.worker?.postMessage({ kind: 'create', id, config, ...(resume ? { resume } : {}) });
     return created;
   }
 
@@ -132,6 +132,7 @@ export class LocalTransport implements GameTransport {
   constructor(
     private readonly engine: LocalEngine,
     private readonly config: LocalMatchConfig,
+    private readonly resume?: GameSoFar,
   ) {}
 
   get isOpen(): boolean {
@@ -140,7 +141,7 @@ export class LocalTransport implements GameTransport {
 
   async open(roomId: string, events: TransportEvents): Promise<void> {
     this.close();
-    const { id, roomId: room } = await this.engine.create({ ...this.config, roomId });
+    const { id, roomId: room } = await this.engine.create({ ...this.config, roomId }, this.resume);
     if (room !== roomId) throw new Error(`La partida local abrió la sala ${room}, no ${roomId}`);
     this.game = id;
     this.off = this.engine.on((m) => {

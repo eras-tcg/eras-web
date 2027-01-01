@@ -62,6 +62,17 @@ export function routeNeedsServer(url: string): boolean {
 }
 
 /**
+ * Screens that prefer the server but also open with what the device keeps (offline-library.ts): the cards, the editions'
+ * cards, the collection, a deck of the player and the deck builder (its changes wait on the device, pending-decks.ts).
+ */
+const DEVICE_SCREENS = [/^library$/, /^cards(\/|$)/, /^deck\/[^/]+$/, /^deck-builder$/];
+
+export function worksFromDevice(url: string): boolean {
+  const path = pathOf(url);
+  return DEVICE_SCREENS.some((screen) => screen.test(path));
+}
+
+/**
  * Pages that use nothing of the server: opened directly they show at once, in the browser too, and a server that sleeps
  * is not woken up for them (it is once the player goes on to another screen, ConnectionService.start).
  */

@@ -1,10 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { apiErrorMessage, fieldErrors } from './api-error';
 
 const http = (status: number, error: unknown) => new HttpErrorResponse({ status, error });
 
 describe('apiErrorMessage', () => {
+  it('without internet, the service worker\'s 504 is not a failure of the server', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    expect(apiErrorMessage(http(504, null), 'No se pudo guardar')).toContain('Sin internet');
+    online.mockReturnValue(true);
+    expect(apiErrorMessage(http(504, null), 'No se pudo guardar')).toBe('No se pudo guardar: error del servidor');
+    online.mockRestore();
+  });
+
   it('reads string, error and message bodies, translating known server messages', () => {
     expect(apiErrorMessage(http(401, 'Error: Invalid credentials'))).toBe('Invalid credentials');
     expect(apiErrorMessage(http(400, { error: 'Email should be valid' }))).toBe('Ingresa un correo válido');

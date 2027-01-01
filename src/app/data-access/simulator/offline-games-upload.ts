@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { ApiConfig } from '@core/http/api-config';
 import { apiErrorMessage } from '@core/http/api-error';
+import { ENGINE_BUILD } from './engine-build';
 import { OfflineGameQueue, PendingGame, offlineGameQueue, toUpload } from './offline-games';
 
 /** The server's verdict on one offline game (DriveManager's OfflineGames.Outcome). */
@@ -18,13 +19,15 @@ export interface OfflineGameVerdict {
 
 /** How long the notice stays (as ConnectionService's notices). */
 export const NOTICE_MS = 5000;
+/** One that says why a game does not count: longer, to be read. */
+const REASONS_NOTICE_MS = 12_000;
 
 /**
  * The app's notice at the bottom, as App shows ConnectionService's (the same look: its .notice styles), drawn by this
  * chunk itself: importing ConnectionService here would split the first screen's code, and the first screen carries
  * nothing for it.
  */
-export function showNotice(text: string, doc: Document = document): void {
+export function showNotice(text: string, doc: Document = document, ms = NOTICE_MS): void {
   doc.getElementById('eras-offline-notice')?.remove();
   const p = doc.createElement('p');
   p.id = 'eras-offline-notice';
@@ -46,7 +49,7 @@ export function showNotice(text: string, doc: Document = document): void {
     textAlign: 'center',
   });
   doc.body.appendChild(p);
-  setTimeout(() => p.remove(), NOTICE_MS);
+  setTimeout(() => p.remove(), ms);
 }
 
 /**
@@ -59,6 +62,15 @@ export interface UploadSummary {
   missions: number;
   rejected: number;
   pending: number;
+  /** Why the refused ones do not count, each reason once. */
+  reasons?: string[];
+}
+
+/** Why the server refused a game, for the player: its own words, or that the game's rules were updated since. */
+export function rejectionReason(verdict: Pick<OfflineGameVerdict, 'reason' | 'message'>, engineBuild: string, current = ENGINE_BUILD): string | null {
+  if (verdict.reason === 'mismatch' && engineBuild !== current) return 'el juego se actualizó después de esa partida y ya no se puede revisar';
+  const text = verdict.message?.trim();
+  return text ? text.charAt(0).toLowerCase() + text.slice(1).replace(/\.$/, '') : null;
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -81,7 +93,9 @@ export function summaryText(s: UploadSummary): string | null {
         : `${plural(s.rejected, 'partida sin conexión', 'partidas sin conexión')} no se ${s.rejected === 1 ? 'pudo' : 'pudieron'} registrar`,
     );
   }
-  return parts.length ? parts.join(' · ') : null;
+  if (!parts.length) return null;
+  const reasons = s.reasons?.length ? `. Motivo: ${s.reasons.join('; ')}` : '';
+  return parts.join(' · ') + reasons;
 }
 
 /**
@@ -112,6 +126,7 @@ export class OfflineGamesUpload {
   private async run(userId: string): Promise<UploadSummary> {
     const summary: UploadSummary = { accepted: 0, won: 0, missions: 0, rejected: 0, pending: 0 };
     const games = await this.queue.list(userId);
+    const reasons: string[] = [];
     let i = 0;
     for (; i < games.length; i++) {
       // Signed out (or another account) meanwhile: not their games
@@ -125,16 +140,19 @@ export class OfflineGamesUpload {
         if (verdict.credit?.progress?.length) summary.missions++;
       } else if (verdict.status === 'rejected') {
         summary.rejected++;
+        const why = rejectionReason(verdict, games[i].engineBuild);
+        if (why && !reasons.includes(why)) reasons.push(why);
       }
     }
     summary.pending = games.length - i;
+    if (reasons.length) summary.reasons = reasons;
     const text = summaryText(summary);
-    if (text) this.announce(text);
+    if (text) this.announce(text, reasons.length ? REASONS_NOTICE_MS : NOTICE_MS);
     return summary;
   }
 
   /** The app's notice at the bottom for a few seconds (a test gives its own). */
-  announce: (text: string) => void = showNotice;
+  announce: (text: string, ms?: number) => void = (text, ms) => showNotice(text, document, ms);
 
   /** One game's verdict; null when it could not be sent (it stays). A body the server cannot take is refused for good. */
   private async upload(game: PendingGame): Promise<OfflineGameVerdict | null> {

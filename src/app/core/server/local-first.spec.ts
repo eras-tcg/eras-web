@@ -11,7 +11,7 @@ import { AppMode } from '../pwa/app-mode';
 import { ConnectionState, connectionView, nextConnectionState } from './connection';
 import { NOT_CONNECTED_MESSAGE, connectionGateInterceptor, isNotConnected } from './connection-gate.interceptor';
 import { ConnectionService } from './connection.service';
-import { APP_MODE, ServerAccess, isServerRequest, routeNeedsServer, shouldWakeServerOnStart } from './server-access';
+import { APP_MODE, ServerAccess, isServerRequest, routeNeedsServer, shouldWakeServerOnStart, worksFromDevice } from './server-access';
 import { WAKE_URL } from './server-warmup.service';
 import { apiErrorMessage } from '../http/api-error';
 
@@ -78,6 +78,11 @@ describe('local-first decisions', () => {
     for (const url of ['/simulator', '/simulator/abc', '/simulator/abc/board', '/missions', '/editions', '/editions/E1', '/cards', '/social', '/public-decks', '/ranking', '/tierlist', '/deck/1', '/deck-builder', '/admin', '/booster-result', '/validate']) {
       expect(routeNeedsServer(url)).toBe(true);
     }
+  });
+
+  it('knows which of them also open with what the device keeps', () => {
+    for (const url of ['/cards', '/library', '/deck/1', '/deck-builder?id=1']) expect(worksFromDevice(url)).toBe(true);
+    for (const url of ['/simulator', '/missions', '/ranking', '/public-decks', '/deck/1/x']) expect(worksFromDevice(url)).toBe(false);
   });
 
   it('what counts as asking the server: the API, the wake-up and the socket', () => {
@@ -239,7 +244,7 @@ describe('ConnectionService', () => {
     expect(connection.needsConnect()).toBe(true);
   });
 
-  it('"Seguir sin conexión" while it wakes: back to the app without the server', async () => {
+  it('"Seguir sin conexión" while it wakes: back to the app without the server, at once for the screen that waited', async () => {
     signedIn();
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)));
     setUp('app', '/wake');
@@ -249,7 +254,7 @@ describe('ConnectionService', () => {
     expect(connection.state()).toBe('idle');
     expect(connection.warmupShown()).toBe(false);
     expect(connection.needsConnect()).toBe(true);
-    void result;
+    expect(await result).toBe('cancelled');
   });
 
   it('a backend always on (no wake-up): connecting is immediate, without a warm-up screen', async () => {

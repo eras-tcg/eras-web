@@ -98,6 +98,9 @@
       @if (game.local()) {
         <!-- Offline: friendly only (ranked needs the server, which keeps the rank) -->
         <span class="first">Tipo de partida: <strong>Amistosa</strong> <span class="muted">(sin conexión)</span></span>
+        @if (noRewards(); as why) {
+          <span class="first no-rewards" role="status">{{ why }}</span>
+        }
       } @else if (game.queuedRoom()) {
         <span class="first">Tipo de partida: <strong>Ranked</strong> <span class="muted">(de la cola, por tu rango)</span></span>
       } @else if (game.isHost()) {

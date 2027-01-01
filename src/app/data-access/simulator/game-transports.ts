@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { socketUrl } from '@core/http/api-config';
-import type { LocalMatchConfig } from './engine-protocol';
+import type { GameSoFar, LocalMatchConfig } from './engine-protocol';
 import { GameTransport, StompTransport } from './game-transport';
 import { LocalEngine, LocalTransport } from './local-transport';
 
@@ -18,7 +18,7 @@ export class GameTransports {
     return new StompTransport(wsUrl(), () => this.auth.token(), timeoutMs);
   }
 
-  local(config: LocalMatchConfig): GameTransport {
-    return new LocalTransport(this.engine, config);
+  local(config: LocalMatchConfig, resume?: GameSoFar): GameTransport {
+    return new LocalTransport(this.engine, config, resume);
   }
 }

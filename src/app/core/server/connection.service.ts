@@ -5,7 +5,7 @@ import { filter, take } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { ConnectionEvent, ConnectionState, connectionView, nextConnectionState } from './connection';
 import { OnlineStatus } from './online-status';
-import { ServerAccess, isServerlessPage, routeNeedsServer, shouldWakeServerOnStart } from './server-access';
+import { ServerAccess, isServerlessPage, routeNeedsServer, shouldWakeServerOnStart, worksFromDevice } from './server-access';
 import { ServerWarmupService, WAKE_URL } from './server-warmup.service';
 
 /** How connecting ended: connected, no internet, the server did not wake up, the player went on without it, or the session had expired (to the login). */
@@ -60,6 +60,8 @@ export class ConnectionService {
 
   private running: Promise<ConnectResult> | null = null;
   private generation = 0;
+  /** Ends the wait of the connection under way ("Seguir sin conexión", disconnecting): whoever waits for it goes on at once. */
+  private stopWaiting: (() => void) | null = null;
   /** Where the player was going when connecting failed: "Reintentar" goes on there. */
   private target: string | null = null;
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -135,6 +137,7 @@ export class ConnectionService {
   /** "Seguir sin conexión": back to the app without the server (the warm-up may go on behind; nothing waits for it). */
   cancel(): void {
     this.generation++;
+    this.stopWaiting?.();
     this.running = null;
     this.target = null;
     this.dispatch('cancel');
@@ -143,7 +146,7 @@ export class ConnectionService {
   private async run(): Promise<ConnectResult> {
     const generation = ++this.generation;
     this.dispatch('connect');
-    await this.warmup.start();
+    await Promise.race([this.warmup.start(), new Promise<void>((resolve) => (this.stopWaiting = resolve))]);
     if (generation !== this.generation) return 'cancelled';
     if (!this.warmup.ready()) {
       if (this.warmup.state() === 'offline') {
@@ -178,15 +181,19 @@ export class ConnectionService {
 
 /**
  * On the shell's screens: in the installed app, a screen that needs the server (routeNeedsServer) connects first (the
- * warm-up shows), then opens. If it cannot connect the screen does not open (the first screen of a visit falls back
- * to the home). The browser, and the app once connected, go straight through.
+ * warm-up shows), then opens. If it cannot connect, the ones with a copy on the device (worksFromDevice: the cards, the
+ * player's decks and the deck builder) open with it; the others do not open (the first screen of a visit falls back to
+ * the home). The browser, and the app once connected, go straight through.
  */
 export const connectionGuard: CanActivateChildFn = async (_route, state) => {
   const connection = inject(ConnectionService);
   if (!connection.needsConnect() || !routeNeedsServer(state.url)) return true;
   const router = inject(Router);
+  const kept = worksFromDevice(state.url);
+  if (kept && !inject(OnlineStatus).online()) return true;
   const result = await connection.connect(state.url);
   if (result === 'connected') return true;
   if (result === 'login') return false;
+  if (kept) return true;
   return router.navigated ? false : router.createUrlTree(['/home']);
 };

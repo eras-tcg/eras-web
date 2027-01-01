@@ -1,10 +1,11 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { CatalogCard } from '@data/cards/card.model';
 import { cardImageUrl } from '@data/cards/card-rules';
 import { addCard, canAdd, clampDeckName, copiesOfName, copyDeckName, entriesFromIds, groupByType, idsFromEntries, removeCard, resolveCover, totalCards } from '@data/decks/deck-rules';
 import { Deck, DeckEntry } from '@data/decks/deck.model';
 import { DecksStore } from '@data/decks/decks.store';
+import { draftKey, dropDraft, readDraft, writeDraft } from './deck-draft-storage';
 
 interface Snapshot {
   name: string;
@@ -15,7 +16,10 @@ interface Snapshot {
 
 const EMPTY: Snapshot = { name: 'Nuevo mazo', entries: [], cover: null, isPrivate: false };
 
-/** The deck being edited in the builder. Provided per builder page, so each visit starts clean. */
+/**
+ * The deck being edited in the builder. Provided per builder page, so each visit starts clean; what is not saved yet is
+ * kept on the device (deck-draft-storage.ts) from `keep` on, so closing ERAS does not lose it.
+ */
 @Injectable()
 export class DeckDraft {
   private readonly decks = inject(DecksStore);
@@ -49,6 +53,56 @@ export class DeckDraft {
     );
   });
   readonly canDiscard = computed(() => this.saved() !== null && this.dirty());
+
+  /** Where the unsaved changes are kept (null: not yet, the deck is still loading). */
+  private readonly keptUnder = signal<string | null>(null);
+  /** The changes on screen were kept from an earlier visit. */
+  readonly recovered = signal(false);
+
+  constructor() {
+    effect(() => {
+      const key = this.keptUnder();
+      const dirty = this.dirty() && this.total() > 0;
+      const s = this.state();
+      if (!key) return;
+      if (dirty) writeDraft(key, { name: s.name, cards: idsFromEntries(s.entries), cover: s.cover, isPrivate: s.isPrivate, savedAt: Date.now() });
+      else {
+        dropDraft(key);
+        untracked(() => this.recovered.set(false));
+      }
+    });
+  }
+
+  /**
+   * The deck is loaded: from now on its unsaved changes are kept, and those an earlier visit left are put back
+   * (`source`: the deck opened, null for a new one).
+   */
+  keep(cards: readonly CatalogCard[], source: string | null, copy: boolean): void {
+    const key = draftKey(this.auth.user()?.id ?? null, source, copy);
+    const kept = this.dirty() && this.saved() ? null : readDraft(key);
+    if (kept) {
+      const { entries } = entriesFromIds(kept.cards, cards);
+      if (entries.length) {
+        this.state.set({ name: clampDeckName(kept.name), entries, cover: resolveCover(entries, kept.cover), isPrivate: kept.isPrivate });
+        this.recovered.set(this.dirty());
+      }
+    }
+    this.keptUnder.set(key);
+  }
+
+  /** Nothing is kept of the unsaved changes (the player discards them). */
+  forget(): void {
+    const key = this.keptUnder();
+    this.keptUnder.set(null);
+    this.recovered.set(false);
+    if (key) dropDraft(key);
+  }
+
+  /** The recovered changes go: the deck as it was saved, or an empty one. */
+  dropRecovered(): void {
+    this.state.set(this.saved() ?? EMPTY);
+    this.recovered.set(false);
+  }
 
   /** Loads a saved deck; `copy` starts a new unsaved deck from it. */
   load(deck: Deck, cards: readonly CatalogCard[], copy: boolean): void {
@@ -129,7 +183,7 @@ export class DeckDraft {
   }
 
   /** Saves (create or update). Needs manage_decks; throws a readable message on failure. */
-  async save(): Promise<void> {
+  async save(box: string | null = null): Promise<void> {
     const user = this.auth.user();
     if (!user) throw new Error('Inicia sesión para guardar el mazo');
     const s = this.state();
@@ -142,9 +196,12 @@ export class DeckDraft {
         userId: user.id,
         username: user.username,
         privateDeck: s.isPrivate,
-      });
+      }, box);
+      // (A new deck, or a copy, is that deck from now on: its next changes are kept under its own id)
+      this.forget();
       this.id.set(saved.id ?? this.id());
       this.saved.set(s);
+      this.keptUnder.set(draftKey(user.id, this.id()));
     } finally {
       this.saving.set(false);
     }

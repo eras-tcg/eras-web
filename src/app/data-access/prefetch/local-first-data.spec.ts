@@ -27,7 +27,7 @@ describe('the installed app before connecting: data from the device', () => {
 
   beforeEach(async () => {
     signedIn();
-    await offlineLibrary.save(libraryRecord('u1', { decks: [deck], images: [image], meta: [{ id: 'm-a', cardName: 'Alfa', edition: 'E1' }], starters: null }));
+    await offlineLibrary.save(libraryRecord('u1', { decks: [deck], images: [image], meta: [{ id: 'm-a', cardName: 'Alfa', edition: 'E1' }] }));
     await erasStore.set('editions', [{ editionId: 'E1', editionName: 'Primera' }]);
     TestBed.configureTestingModule({
       providers: [

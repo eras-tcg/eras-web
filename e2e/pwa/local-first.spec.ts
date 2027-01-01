@@ -1,7 +1,7 @@
 import { Browser, BrowserContext, Page, expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { E2E_USER, signIn } from '../fixtures';
+import { E2E_USER, endTurn, signIn } from '../fixtures';
 import { AWS_ROOT, CORS_IMAGES_PORT, PWA_PORT, PwaServers, startPwaServers } from './pwa-server';
 
 /**
@@ -164,7 +164,7 @@ test('la app instalada abre sin despertar al servidor, juega sin conexión y con
   await menu.getByRole('button', { name: 'Modo solo sin conexión' }).click();
   await expect(page).toHaveURL(/\/simulator\/local\/board$/, { timeout: 60_000 });
   await page.getByRole('button', { name: 'Fácil' }).click();
-  await page.getByRole('button', { name: 'Ver ST1', exact: true }).click();
+  await page.getByRole('button', { name: 'Ver ST5', exact: true }).click();
   await page.getByRole('button', { name: 'Comenzar partida' }).click();
   await page.getByRole('button', { name: 'Quedarme con todas' }).click({ timeout: 30_000 });
   const turn = page.locator('.strip .turn');
@@ -179,7 +179,7 @@ test('la app instalada abre sin despertar al servidor, juega sin conexión y con
     const now = (await turn.textContent())?.trim();
     if (now === 'Turno oponente') botPlayed = true;
     else if (now === 'Turno aliado' && botPlayed) back = true;
-    else if (now === 'Turno aliado') await page.getByRole('button', { name: /^Final/ }).click({ timeout: 1000 }).catch(() => undefined);
+    else if (now === 'Turno aliado') await endTurn(page);
     await page.waitForTimeout(500);
   }
   expect(botPlayed).toBe(true);
@@ -203,7 +203,7 @@ test('la app instalada abre sin despertar al servidor, juega sin conexión y con
   // Connected: the data loads, the offline library is synced again
   await expect.poll(() => servers!.backendHits.filter((h) => h.startsWith('GET /api/drive/decklists')).length, { timeout: 15_000 }).toBeGreaterThan(0);
   await page.goto(`${BASE}/home`);
-  await expect(page.getByRole('button', { name: /Conexión con el servidor: Conectado/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Conectado: toca para jugar sin conexión/ })).toBeVisible();
   await page.screenshot({ path: join(SHOTS, 'local-first-hub-conectado.png') });
   console.log(`backend requests before connecting: 0; on connecting: ${hits.length} (${hits.join(', ')}); in all: ${servers!.backendHits.length}`);
   await context.close();
@@ -245,7 +245,7 @@ test('una partida sin conexión se guarda en el dispositivo y se envía al conec
   await page.getByRole('navigation', { name: 'Modos de juego' }).getByRole('button', { name: 'Modo solo sin conexión' }).click();
   await expect(page).toHaveURL(/\/simulator\/local\/board$/, { timeout: 60_000 });
   await page.getByRole('button', { name: 'Fácil' }).click();
-  await page.getByRole('button', { name: 'Ver ST1', exact: true }).click();
+  await page.getByRole('button', { name: 'Ver ST5', exact: true }).click();
   await page.getByRole('button', { name: 'Comenzar partida' }).click();
   await page.getByRole('button', { name: 'Quedarme con todas' }).click({ timeout: 30_000 });
   await expect(page.locator('.strip .turn')).toBeVisible({ timeout: 30_000 });
@@ -260,7 +260,7 @@ test('una partida sin conexión se guarda en el dispositivo y se envía al conec
   // Connecting sends it to be counted, and the device forgets it once the server answered
   await page.goto(`${BASE}/home`);
   await connect.click();
-  await expect(page.getByRole('button', { name: /Conexión con el servidor: Conectado/ })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: /^Conectado: toca para jugar sin conexión/ })).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => servers!.offlineUploads.length, { timeout: 20_000 }).toBe(1);
   const [sent] = servers!.offlineUploads[0].games;
   expect(servers!.offlineUploads[0].games).toHaveLength(1);
@@ -298,7 +298,7 @@ test('"Conectar" en la app instalada: el estado Conectando… y luego Conectado'
   await page.screenshot({ path: join(SHOTS, 'local-first-hub-conectando.png') });
   // Asleep: the warm-up while it wakes up
   await expect(page.getByText('Encendiendo el servidor…')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('button', { name: /Conexión con el servidor: Conectado/ })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: /^Conectado: toca para jugar sin conexión/ })).toBeVisible({ timeout: 30_000 });
   expect(servers!.backendHits).toContain('POST /wake');
   await page.screenshot({ path: join(SHOTS, 'local-first-hub-conectado-tras-conectar.png') });
   // Stays on the hub, now connected
@@ -310,7 +310,7 @@ test('"Conectar" en la app instalada: el estado Conectando… y luego Conectado'
   // (they may start downloading as soon as the library syncs, so only that the image hosts were reached is checked)
   expect(servers!.imageHits.cors + servers!.imageHits.plain).toBeGreaterThan(0);
   await page.goto(`${BASE}/play`);
-  await expect(page.getByRole('button', { name: 'Modo solo sin conexión' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Modo solo', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Descargar ERAS' })).toHaveCount(0);
   await context.close();
 });

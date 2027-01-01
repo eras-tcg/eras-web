@@ -151,7 +151,7 @@
   --card-clear: 24px;
   --pile-clear: 14px;
   --table-card: min(
-    var(--field-card-max),
+    var(--field-card-max, calc(9 * var(--bu))),
     calc((var(--line-block, 8rem) - var(--card-clear)) * 63 / 88),
     calc(var(--table-inline, 100vw) * 0.11)
   );

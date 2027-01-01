@@ -62,6 +62,10 @@ const TARGETS: ToggleOption[] = [
   `,
   styles: `
     .form { display: flex; flex-direction: column; gap: var(--space-3); }
+    /* Typed only: without the browser's own up and down arrows */
+    input[type='number'] { appearance: textfield; }
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button { margin: 0; appearance: none; }
     .hint, .result { margin: 0; color: var(--color-text-muted); }
     .result { color: var(--color-text); }
   `,

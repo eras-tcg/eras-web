@@ -128,7 +128,7 @@ export const routes: Routes = [
       },
       {
         path: 'profile/history',
-        title: 'Historial de partidas · ERAS',
+        title: 'Historial · ERAS',
         canMatch: [authGuard],
         loadComponent: () => import('@features/profile/match-history.page').then((m) => m.MatchHistoryPage),
       },

@@ -182,7 +182,7 @@
   // Wider than the table, so the field gets the room: the lives and the piles go out to the sides (the leaning leaves
   // the far corners empty) and nearest you they may slip a little past the edge. The cards keep their size
   .table.tilted .plane {
-    --spread: 5.5cqw;
+    --spread: 2.5cqw;
     --card-share: 0.1;
 
     position: absolute;

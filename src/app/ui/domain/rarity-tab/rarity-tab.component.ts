@@ -50,6 +50,10 @@ export function rarityColor(rarity: string | null | undefined): string {
     }
     /* Over the card: inside its top-right corner (rounded like it), above it, the slant leaning the other way */
     :host(.over) {
+      /* The card's own corner (--radius-card: 3.2% of its width; the card is the size container), or its black
+         corner would show around the tab on small cards */
+      --corner: 3.2cqi;
+
       z-index: 2;
       inset-block: 0 auto;
       block-size: var(--rarity-tab-height, 1.5rem);

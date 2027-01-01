@@ -1,8 +1,8 @@
 {
-  "commit": "f4d40be5ec200996fd6e05fe892d5e69af1eaf8c",
+  "commit": "ad7cf8397d6286db5c3c94df95e77dc650006289",
   "dirty": false,
-  "subject": "feat(engine): Tenacidad de Hydra is played from the hand before an ally is removed",
-  "copiedAt": "2027-01-01T21:29:18.093Z",
+  "subject": "fix(cards): Cofre Mímico is summoned into the Retaguardia",
+  "copiedAt": "2027-01-01T21:47:01.511Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

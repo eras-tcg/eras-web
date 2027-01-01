@@ -368,12 +368,23 @@ eras-card-thumb {
   white-space: nowrap;
 }
 
-// Phones in landscape (after the narrow rules, which it overrides): one screen high again, the three panes side by
+// Phones: the picked card's dialog, its copies and then crafting, under the name
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.copies-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// Phones in landscape (after the narrow rules, which it overrides): one screen high again, the two panes side by
 // side (see eras-workbench), smaller cards so more fit
 @media (orientation: landscape) and (max-height: 30rem) {
   .builder.builder {
-    // The deck and the search as wide, their cards filling the width in as many columns as fit
-    --bench-phone-columns: 12rem minmax(0, 1fr) minmax(0, 1fr);
     --page-title-size: 1rem;
     --thumb: 3.5rem;
 
@@ -441,11 +452,6 @@ eras-card-thumb {
     display: none;
   }
 
-  // −1 / +1 beside the small picture
-  eras-card-detail eras-stack button {
-    padding-inline: var(--space-2);
-  }
-
   .deck-head {
     flex: 1;
     min-inline-size: 0;
@@ -508,9 +514,4 @@ eras-card-thumb {
     visibility: visible;
     opacity: 1;
   }
-}
-
-// Brought into sight when a card is tapped on a phone (pick): a little room above it
-[pane-start] {
-  scroll-margin-block-start: var(--space-8);
 }

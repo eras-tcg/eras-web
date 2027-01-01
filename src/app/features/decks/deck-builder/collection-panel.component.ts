@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { CatalogCard } from '@data/cards/card.model';
 import { CRAFT_COST, FINISHES, FRAGMENTS_OF } from '@data/collection/collection-rules';
 import { CollectionStore } from '@data/collection/collection.store';
@@ -26,14 +26,21 @@ import { CollectionAction, CollectionActionData, CollectionActionDialogComponent
   `,
   styles: `
     :host { display: flex; flex-direction: column; gap: var(--space-2); }
-    /* Side by side when they fit; one under the other in a narrow pane (phones in landscape) */
+    /* Side by side when they fit; one under the other in a narrow pane */
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr)); gap: var(--space-2); }
     .wide { inline-size: 100%; }
+    /* inline: the three in one row, as they fit */
+    :host(.inline) { flex-flow: row wrap; }
+    :host(.inline) .row { display: contents; }
+    :host(.inline) .wide { inline-size: auto; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.inline]': 'inline()' },
 })
 export class CollectionPanelComponent {
   readonly card = input.required<CatalogCard>();
+  /** In a row, where there is width for it, instead of a narrow column. */
+  readonly inline = input(false, { transform: booleanAttribute });
 
   protected readonly store = inject(CollectionStore);
   private readonly modal = inject(ModalService);

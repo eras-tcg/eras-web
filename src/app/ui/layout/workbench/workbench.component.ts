@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
  * Three working panes: [pane-start] | main | [pane-end]. Each pane scrolls on its own on wide
- * screens; on medium screens the start pane moves below; on narrow ones they stack (main, start, end), and a
- * start pane whose content is marked `data-idle` (nothing selected) is left out.
+ * screens; on medium screens the start pane moves below; on phones only main and
+ * end are left (the page shows what the start pane would in a dialog).
  *
  * A page that scales as a whole (class "scaled") sizes the side panes (--bench-start, --bench-end, --bench-columns)
  * and keeps the three side by side; under 1366px the start pane becomes a drawer over the main one.
@@ -76,34 +76,26 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         block-size: auto;
       }
       .pane { overflow: visible; }
-      /* The start pane (a selected item's detail) right above the search, so it is in sight of what was picked;
-         with nothing to show (marked data-idle) it is left out */
       .main { order: 1; }
-      .start { order: 2; max-block-size: none; }
-      .start:has(> [data-idle]) { display: none; }
+      /* No start pane on phones, either way up: the page shows the selected item in a dialog */
+      .start { display: none; }
       .end { order: 3; max-block-size: 80dvh; overflow: auto; }
     }
-    /* Phones in landscape (after the width rules, which it overrides): little height, so the three panes stay side
+    /* Phones in landscape (after the width rules, which it overrides): little height, so the two panes stay side
        by side, each scrolling on its own, and nothing goes below the screen */
     @media (orientation: landscape) and (max-height: 30rem) {
       :host {
         display: grid;
-        grid-template-columns: var(--bench-phone-columns, minmax(9.5rem, 12rem) minmax(0, 1fr) minmax(0, 1.4fr));
-        grid-template-areas: 'start main end';
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: 'main end';
         grid-template-rows: minmax(0, 1fr);
         gap: var(--space-2);
         block-size: auto;
         min-block-size: 0;
       }
       .pane { overflow: auto; padding: var(--space-2); }
-      .start { max-block-size: none; }
+      .start { display: none; }
       .end { max-block-size: none; }
-      /* With nothing picked the start pane is left out, and the other two share its room */
-      .start:has(> [data-idle]) { display: none; }
-      :host(:has(> .start > [data-idle])) {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-areas: 'main end';
-      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -3,7 +3,6 @@ import { ScreenLink } from '@core/navigation/screens';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   TemplateRef,
   computed,
   effect,
@@ -101,6 +100,7 @@ import {
 } from './builder-filters-dialog.component';
 import { CollectionPanelComponent } from './collection-panel.component';
 import { FragmentsBarComponent } from './fragments-bar.component';
+import { BuilderCardData, BuilderCardDialogComponent } from './builder-card-dialog.component';
 import { BuilderSheetComponent, BuilderSheetData } from './builder-sheet.component';
 import { DeckDraft } from './deck-draft';
 import { DeckMetricsComponent } from './deck-metrics.component';
@@ -108,6 +108,8 @@ import { DeckMetricsComponent } from './deck-metrics.component';
 const PAGE_SIZE = 60;
 /** A phone in landscape, as the styles ask for it. */
 const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 30rem)';
+/** A phone, either way up: only the deck and the search (see eras-workbench). */
+const PHONE = `${PHONE_LANDSCAPE}, (max-width: 47.99rem)`;
 const DRAG_TYPE = 'application/x-eras-card';
 
 /**
@@ -338,8 +340,8 @@ export class DeckBuilderPage {
     : persistedFlag('eras-deck-builder-metrics-open', true);
   /** A touch screen (no hover, no right click): the empty deck says how to add cards there. */
   protected readonly touch = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
-  /** The selected card's pane: on a phone held upright it sits between the deck and the search, out of sight. */
-  private readonly detailPane = viewChild<ElementRef<HTMLElement>>('detailPane');
+  /** The selected card as phones show it, in a dialog (see pick). */
+  private readonly cardDialog = viewChild.required<TemplateRef<unknown>>('cardDialog');
   /** The search's quick filters unfolded (they fold on phones, to leave room for the cards). */
   protected readonly searchOptionsOpen = signal(false);
   protected readonly dragOver = signal(false);
@@ -432,11 +434,12 @@ export class DeckBuilderPage {
     this.select(null);
   }
 
-  /** A card tapped in the search: on a phone held upright its detail (with −1 / +1) is brought into sight. */
+  /** A card tapped in the deck or in the search: shown on the left, or on a phone (no pane there) in a dialog. */
   protected pick(card: CatalogCard, finish?: Finish | null): void {
     this.select(card, finish);
-    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 48rem) and (orientation: portrait)').matches) return;
-    setTimeout(() => this.detailPane()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (typeof window === 'undefined' || !window.matchMedia(PHONE).matches) return;
+    const data: BuilderCardData = { body: this.cardDialog() };
+    this.modal.open(BuilderCardDialogComponent, { data });
   }
 
   protected add(card: CatalogCard): void {

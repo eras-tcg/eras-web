@@ -5,7 +5,7 @@
   }
   <eras-workbench class="bench scaled">
     <!-- ── Left: selected card ─────────────────────────────────────────── -->
-    <div pane-start #detailPane [attr.data-idle]="selected() ? null : ''">
+    <div pane-start [attr.data-idle]="selected() ? null : ''">
       @if (selected(); as card) {
         @if (detail(); as v) {
           <!-- Where the selected card is a drawer over the deck (see eras-workbench), it closes here -->
@@ -44,30 +44,7 @@
               align="center"
               justify="center"
             >
-              <button
-                erasButton
-                variant="secondary"
-                size="sm"
-                type="button"
-                aria-label="Quitar una copia"
-                [disabled]="draft.countOf(card.id) === 0"
-                (click)="remove(card)"
-              >
-                −1
-              </button>
-              <span class="copy-count"
-                >{{ draft.countOf(card.id) }}<span class="wide-only"> en el mazo</span></span
-              >
-              <button
-                erasButton
-                size="sm"
-                type="button"
-                aria-label="Añadir una copia"
-                [disabled]="!draft.canAdd(card)"
-                (click)="add(card)"
-              >
-                +1
-              </button>
+              <ng-container [ngTemplateOutlet]="copiesBar" [ngTemplateOutletContext]="{ $implicit: card }" />
             </eras-stack>
             @if (signedIn() && card.meta && !testCard(card)) {
               <eras-collection-panel ngProjectAs="[detail-under-image]" [card]="card" />
@@ -259,7 +236,7 @@
                       [shineSrc]="copy.art ? shineUrl(entry.card.meta) : null"
                       [noGloss]="!!copy.art"
                       [active]="selected()?.id === entry.card.id"
-                      (selected)="select(altArt(entry.card, copy.art), copy.finish)"
+                      (selected)="pick(altArt(entry.card, copy.art), copy.finish)"
                     />
                     <div class="entry-actions">
                       <button
@@ -435,6 +412,59 @@
     </div>
   </eras-workbench>
 
+  <!-- −1, the copies in the deck and +1: in the pane, or on phones in the card's dialog -->
+  <ng-template #copiesBar let-card>
+    <button
+      erasButton
+      variant="secondary"
+      size="sm"
+      type="button"
+      aria-label="Quitar una copia"
+      [disabled]="draft.countOf(card.id) === 0"
+      (click)="remove(card)"
+    >
+      −1
+    </button>
+    <span class="copy-count">{{ draft.countOf(card.id) }} en el mazo</span>
+    <button
+      erasButton
+      size="sm"
+      type="button"
+      aria-label="Añadir una copia"
+      [disabled]="!draft.canAdd(card)"
+      (click)="add(card)"
+    >
+      +1
+    </button>
+  </ng-template>
+  <!-- Phones: the picked card, in a dialog (pick) -->
+  <ng-template #cardDialog>
+    @if (selected(); as card) {
+      @if (detail(); as v) {
+        <eras-card-detail
+          fill
+          [name]="v.name"
+          [edition]="v.edition"
+          [number]="v.number"
+          [color]="v.color"
+          [colorLabel]="v.colorLabel"
+          [imageUrl]="v.imageUrl"
+          [foil]="detailShine()"
+          [textGroups]="v.groups"
+          [notice]="v.notice"
+        >
+          <div ngProjectAs="[detail-top]" class="card-actions">
+            <div class="copies-bar">
+              <ng-container [ngTemplateOutlet]="copiesBar" [ngTemplateOutletContext]="{ $implicit: card }" />
+            </div>
+            @if (signedIn() && card.meta && !testCard(card)) {
+              <eras-collection-panel inline [card]="card" />
+            }
+          </div>
+        </eras-card-detail>
+      }
+    }
+  </ng-template>
   <!-- The quick filters and the metrics: in their place, or on phones in a sheet (openSheet) -->
   <ng-template #quickFilters>
     <eras-toggle-group

@@ -80,6 +80,8 @@
       @for (a of actions(); track a) {
         <button type="button" class="action icon" [class.attack]="a === 'attack'" [class.play]="a === 'summon' || a === 'play'" [class.special]="a === 'ritual'" [class.activate]="a === 'activate'" [attr.aria-label]="a === 'ritual' ? specialLabel() : actionLabels[a]" [attr.title]="a === 'ritual' ? specialLabel() : actionLabels[a]" (click)="run(a, $event)">
           <eras-icon [name]="actionIcons[a]" />
+          <!-- Shown on phones, where the buttons are away from the card -->
+          <span class="action-name">{{ a === 'ritual' ? specialLabel() : actionLabels[a] }}</span>
         </button>
       }
     }

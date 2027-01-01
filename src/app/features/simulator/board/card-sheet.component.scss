@@ -139,7 +139,10 @@
   // The panel beside the table: the card small, so its effects show under it at once
   // (--font-size-xs: its titles and the effects' chips)
   :host(.column) { --font-size-xs: 0.55rem; --font-size-sm: 0.6rem; gap: var(--space-2); font-size: 0.6rem; }
-  :host(.column) .showcase { --game-card-width: 5rem; }
+  :host(.column) .showcase { --game-card-width: 3.75rem; }
+  // (Its own effects need no title there; the others say where they come from)
+  :host(.column) .own-title { display: none; }
+  :host(.column) .own-title + .effect { padding-block-start: 0; border-block-start: none; }
   :host(.column) .panel { gap: var(--space-1); padding: var(--space-2); }
   :host(.column) .panel p { line-height: 1.35; }
   :host(.column) .panel h4 eras-icon { inline-size: 0.75rem; block-size: 0.75rem; }

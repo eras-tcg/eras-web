@@ -9,7 +9,7 @@ export interface BuilderSheetData {
   body: TemplateRef<unknown>;
 }
 
-/** Phones: a part of the builder (the quick filters, the metrics) in a sheet from the bottom, off the cards' room. */
+/** Phones: a part of the builder (the metrics) in a sheet from the bottom, off the cards' room. */
 @Component({
   selector: 'eras-builder-sheet',
   imports: [SheetComponent, NgTemplateOutlet],

@@ -17,9 +17,8 @@ import { EditModeService } from '@core/auth/edit-mode.service';
 import { persistedFlag } from '@core/storage/persisted-flag';
 import { apiErrorMessage } from '@core/http/api-error';
 import {
-  CARD_POOL_LABELS,
   CardFilters,
-  CardPool,
+  CardSortKey,
   EMPTY_FILTERS,
   filterCards,
   hasActiveFilters,
@@ -89,7 +88,7 @@ import { ModalService } from '@ui/surfaces/modal/modal.service';
 import { openCardDetailDialog } from '@features/cards/card-detail-dialog/card-detail-dialog.component';
 import { InViewDirective } from '@ui/utilities/in-view.directive';
 import { cardDetailView } from '../../cards/card-detail-view';
-import { CardView, DEFAULT_VIEW } from '../../cards/card-view';
+import { CardView, DEFAULT_VIEW, SORT_OPTIONS } from '../../cards/card-view';
 import {
   ProxyPrintDialogComponent,
   ProxyPrintDialogData,
@@ -254,12 +253,28 @@ export class DeckBuilderPage {
   /** Marks, on the card itself, the cards the simulator does not run yet (in the deck and in the search). */
   protected readonly showUnprogrammed = persistedFlag('eras-deck-builder-mark-unprogrammed');
   protected readonly renderCount = signal(PAGE_SIZE);
-  protected readonly poolOptions: ToggleOption[] = (Object.keys(CARD_POOL_LABELS) as CardPool[]).map((value) => ({ value, label: CARD_POOL_LABELS[value] }));
   protected readonly ownershipOptions: ToggleOption[] = [
     { value: 'all', label: 'Todas' },
     { value: 'owned', label: 'Las que tengo', text: 'Tengo' },
     { value: 'missing', label: 'Las que no tengo', text: 'No tengo' },
   ];
+  /** At hand, over the results: only the player's cards, or all. */
+  protected readonly quickOwnership: ToggleOption[] = [
+    { value: 'owned', label: 'Solo obtenidas', text: 'Obtenidas' },
+    { value: 'all', label: 'Todas' },
+  ];
+  protected setOwnership(value: string): void {
+    this.ownership.set(value === 'owned' || value === 'missing' ? value : '');
+  }
+
+  protected readonly sortOptions = SORT_OPTIONS;
+  protected setSort(sort: CardSortKey): void {
+    this.view.set({ ...this.view(), sort });
+  }
+  protected flipSort(): void {
+    this.view.set({ ...this.view(), direction: this.view().direction === 'asc' ? 'desc' : 'asc' });
+  }
+
   /** "Mostrar todas las…": printings, finishes (signed in) and the cards not programmed yet, each on or off. */
   protected readonly showOptions = computed<ToggleOption[]>(() => [
     { value: 'printings', label: 'Todas las impresiones', text: 'Impresiones' },
@@ -357,8 +372,6 @@ export class DeckBuilderPage {
   protected readonly touch = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
   /** The selected card as phones show it, in a dialog (see pick). */
   private readonly cardDialog = viewChild.required<TemplateRef<unknown>>('cardDialog');
-  /** The search's quick filters unfolded (they fold on phones, to leave room for the cards). */
-  protected readonly searchOptionsOpen = signal(false);
   protected readonly dragOver = signal(false);
 
   private loadedFor: string | null = null;
@@ -489,19 +502,16 @@ export class DeckBuilderPage {
     }
   }
 
-  /** "Filtros": unfolds the quick filters in their place, or on a phone in landscape brings them in a sheet. */
-  protected toggleSearchOptions(body: TemplateRef<unknown>): void {
-    if (window.matchMedia(PHONE_LANDSCAPE).matches) this.openSheet('Filtros', body);
-    else this.searchOptionsOpen.set(!this.searchOptionsOpen());
-  }
-
   protected openSheet(title: string, body: TemplateRef<unknown>): void {
     const data: BuilderSheetData = { title, body };
     this.modal.sheet(BuilderSheetComponent, { data });
   }
 
-  protected openFilters(): void {
+  /** "Filtros": every filter, the builder's own (`body`) first. */
+  protected openFilters(body: TemplateRef<unknown>): void {
     const data: BuilderFiltersData = {
+      body,
+      clear: () => this.clearFilters(),
       filters: this.filters,
       view: this.view,
       options: this.cards.options(),

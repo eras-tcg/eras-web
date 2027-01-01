@@ -335,46 +335,65 @@
     <!-- ── Right: search ───────────────────────────────────────────────── -->
     <div pane-end>
       <eras-stack [gap]="3" class="search">
-        <!-- The count, and "Filtros", which unfolds the quick filters (and leads to the rest in its dialog) -->
+        <!-- The count and "Filtros" (every filter, in its dialog); at hand, only what the player has, the order and clearing -->
         <div class="search-top">
           <eras-stack direction="row" [gap]="2" align="center" justify="space-between" wrap>
             <span class="result-count"
               >{{ resultCount() }} {{ resultCount() === 1 ? 'carta' : 'cartas' }}</span
             >
-            <eras-stack direction="row" [gap]="1" justify="end" wrap>
-              @if (filtersActive()) {
-                <button
-                  erasButton
-                  variant="glass"
-                  size="sm"
-                  type="button"
-                  aria-label="Limpiar los filtros"
-                  (click)="clearFilters()"
-                >
-                  <eras-icon name="x" /> <span class="wide-only">Limpiar</span>
-                </button>
-              }
-              <button
-                erasButton
-                variant="float"
-                size="sm"
-                type="button"
-                [marked]="filtersActive()"
-                aria-controls="search-options"
-                [attr.aria-expanded]="searchOptionsOpen()"
-                aria-label="Filtros"
-                (click)="toggleSearchOptions(quickFilters)"
-              >
-                <eras-icon name="filter" /> <span class="wide-only">Filtros</span>
-                <eras-icon
-                  class="wide-only"
-                  [name]="searchOptionsOpen() ? 'chevron-up' : 'chevron-down'"
-                />
-              </button>
-            </eras-stack>
+            <button
+              erasButton
+              variant="float"
+              size="sm"
+              type="button"
+              class="filters-btn"
+              [marked]="filtersActive()"
+              aria-haspopup="dialog"
+              aria-label="Filtros"
+              (click)="openFilters(moreFilters)"
+            >
+              <eras-icon name="filter" /> <span class="wide-only">Filtros</span>
+            </button>
           </eras-stack>
-          <div id="search-options" class="search-options" [class.open]="searchOptionsOpen()">
-            <ng-container [ngTemplateOutlet]="quickFilters" />
+          <div class="quick-row">
+            @if (signedIn()) {
+              <eras-toggle-group
+                label="Colección"
+                class="quick-owned"
+                [options]="quickOwnership"
+                [selected]="[ownership() || 'all']"
+                (toggled)="setOwnership($event)"
+              />
+            }
+            <eras-form-field label="Ordenar por" class="quick-sort">
+              <select (change)="setSort($any($event.target).value)">
+                @for (s of sortOptions; track s.value) {
+                  <option [value]="s.value" [selected]="s.value === view().sort">{{ s.label }}</option>
+                }
+              </select>
+            </eras-form-field>
+            <button
+              erasButton
+              variant="glass"
+              size="sm"
+              type="button"
+              [attr.aria-label]="view().direction === 'asc' ? 'Orden ascendente' : 'Orden descendente'"
+              (click)="flipSort()"
+            >
+              <eras-icon [name]="view().direction === 'asc' ? 'sort-asc' : 'sort-desc'" />
+            </button>
+            <button
+              erasButton
+              variant="glass"
+              size="sm"
+              type="button"
+              aria-label="Limpiar los filtros"
+              title="Limpiar los filtros"
+              [disabled]="!filtersActive()"
+              (click)="clearFilters()"
+            >
+              <eras-icon name="x" />
+            </button>
           </div>
 
           <!-- The text search, last of the options (the type is in the filters' dialog) -->
@@ -503,47 +522,39 @@
       }
     }
   </ng-template>
-  <!-- The quick filters and the metrics: in their place, or on phones in a sheet (openSheet) -->
-  <ng-template #quickFilters>
-    <eras-toggle-group
-      label="Mostrar todas las…"
-      [options]="showOptions()"
-      [selected]="shown()"
-      (toggled)="toggleShown($event)"
-    />
-    <eras-toggle-group
-      label="Cartas"
-      [options]="poolOptions"
-      [selected]="[filters().pool]"
-      (toggled)="filters.update((f) => ({ ...f, pool: $any($event) }))"
-    />
+  <!-- The builder's own filters, first in the filters' dialog -->
+  <ng-template #moreFilters>
     @if (signedIn()) {
       <eras-toggle-group
         label="Colección"
         [options]="ownershipOptions"
         [selected]="[ownership() || 'all']"
-        (toggled)="ownership.set($event === 'all' ? '' : $any($event))"
+        (toggled)="setOwnership($event)"
       />
     }
-    <div class="search-options-foot">
-      @if (signedIn()) {
-        <button
-          erasButton
-          variant="ghost"
-          size="sm"
-          type="button"
-          title="Rompe las copias de más de 4 de una misma carta, por fragmentos"
-          [disabled]="collection.extras() === 0 || collection.busy()"
-          (click)="breakExtras()"
-        >
-          Romper sobrantes ({{ collection.extras() }})
-        </button>
-      }
-      <button erasButton variant="secondary" size="sm" type="button" (click)="openFilters()">
-        Más filtros…
+    <eras-toggle-group
+      label="Mostrar todas las…"
+      class="show-all"
+      [options]="showOptions()"
+      [selected]="shown()"
+      (toggled)="toggleShown($event)"
+    />
+    @if (signedIn()) {
+      <button
+        erasButton
+        variant="secondary"
+        size="sm"
+        type="button"
+        class="break-extras"
+        title="Rompe las copias de más de 4 de una misma carta, por fragmentos"
+        [disabled]="collection.extras() === 0 || collection.busy()"
+        (click)="breakExtras()"
+      >
+        Romper sobrantes ({{ collection.extras() }})
       </button>
-    </div>
+    }
   </ng-template>
+  <!-- The metrics: in their place, or on phones in a sheet (openSheet) -->
   <ng-template #metrics>
     <eras-deck-metrics [entries]="draft.entries()" [total]="draft.total()" />
   </ng-template>

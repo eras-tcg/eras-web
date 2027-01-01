@@ -24,6 +24,13 @@ type ListKey = 'classes' | 'keywords' | 'tags' | 'rarities' | 'frames' | 'border
   selector: 'eras-card-filters-panel',
   imports: [StackComponent, FormFieldComponent, MultiselectComponent, RangeSliderComponent, ButtonComponent, IconComponent, ToggleGroupComponent],
   templateUrl: './card-filters-panel.component.html',
+  styles: `
+    /* In a dialog there is width: as many columns as fit */
+    :host(.filters-only) .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); grid-auto-flow: dense; }
+    /* Long names in a narrow column: smaller, and in two lines before being cut */
+    :host(.filters-only) ::ng-deep .segment:not(.swatch) { min-inline-size: 0; padding-inline: var(--space-1); font-size: var(--font-size-xs); line-height: 1.1; white-space: normal; }
+  `,
+  host: { '[class.filters-only]': 'filtersOnly()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardFiltersPanelComponent {
@@ -33,6 +40,9 @@ export class CardFiltersPanelComponent {
   readonly view = input.required<CardView>();
   /** "Sin metadatos" is for card editors only. */
   readonly canManage = input(false, { transform: booleanAttribute });
+
+  /** Only the filters, in columns (a dialog): no order, view or marks; the host's own filters are projected first. */
+  readonly filtersOnly = input(false, { transform: booleanAttribute });
 
   /** Each card in the player's finest finish; in grey the ones they lack. */
   readonly showCollection = model(false);

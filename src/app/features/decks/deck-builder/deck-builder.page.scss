@@ -305,35 +305,63 @@ eras-card-thumb {
   }
 }
 
-// The quick filters (which printings, which cards, the collection) fold behind "Filtros", on every screen: the search
-// keeps its room for the cards; the type, cost and the rest are in the filters' dialog ("Más filtros")
-.search-options {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
+// At hand over the results: the player's cards or all, the order, and clearing; the rest is in the filters' dialog
+.quick-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
-.search-options:not(.open) {
+.quick-owned {
+  flex: none;
+}
+
+.quick-sort {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.quick-owned ::ng-deep .segment {
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-xs);
+}
+
+.quick-sort ::ng-deep select {
+  padding-block: var(--space-1);
+  padding-inline-start: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.quick-row button {
+  flex: none;
+}
+
+.quick-owned ::ng-deep .label {
   display: none;
 }
 
-// The search field says what it is in its placeholder: its label is left for screen readers, and the cards get the room
-.search-field ::ng-deep .eras-form-field__text {
+// In the filters' dialog: an action, not a filter, so it goes last
+.break-extras {
+  order: 1;
+  align-self: end;
+}
+
+// Three long names: two columns, where there are
+@media (min-width: 40rem) {
+  .show-all {
+    grid-column: span 2;
+  }
+}
+
+// The search field says what it is in its placeholder, and the order shows its value: their labels are left for screen readers, and the cards get the room
+.search-field ::ng-deep .eras-form-field__text,
+.quick-sort ::ng-deep .eras-form-field__text {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.search-options-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
 }
 
 // The close button of the selected card shows only where that card is a drawer over the deck (see eras-workbench)
@@ -472,9 +500,8 @@ eras-card-thumb {
     overflow: auto;
   }
 
-  // The metrics and the quick filters come in a sheet: here they would leave no room for the cards
-  .metrics-drawer,
-  .search-options.search-options {
+  // The metrics come in a sheet: here they would leave no room for the cards
+  .metrics-drawer {
     display: none;
   }
 
@@ -535,14 +562,26 @@ eras-card-thumb {
     display: contents;
   }
 
+  // Two rows: the count, the field and "Filtros"; then what is at hand
+  .search-top {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+
   .search-field {
-    flex: 1;
+    flex: 1 1 calc(100% - 9rem);
     min-inline-size: 0;
   }
 
-  .search-top eras-stack eras-stack {
+  .filters-btn {
     order: 1;
     flex: none;
+  }
+
+  .quick-row {
+    order: 2;
+    flex: 1 1 100%;
+    min-inline-size: 0;
   }
 
   .result-count {

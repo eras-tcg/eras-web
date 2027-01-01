@@ -1,6 +1,8 @@
 @let f = filters();
 @let o = options();
-<eras-stack [gap]="4">
+<eras-stack [gap]="4" class="all">
+  <ng-content />
+  @if (!filtersOnly()) {
   <label class="eras-form-field__text" title="Cada carta en el mejor acabado que tienes; en gris las que no tienes">
     <input type="checkbox" [checked]="showCollection()" (change)="showCollection.set($any($event.target).checked)" />
     Mostrar obtenidas
@@ -25,6 +27,8 @@
       </button>
     </eras-stack>
   </eras-form-field>
+
+  }
 
   <eras-form-field label="Nombre">
     <input type="search" placeholder="Buscar por nombre…" [value]="f.name" (input)="setText('name', $event)" />
@@ -113,18 +117,22 @@
     <eras-multiselect label="Tags de efectos" [options]="o.tags" [value]="f.tags" (valueChange)="setList('tags', $event)" />
   }
 
+  @if (!filtersOnly()) {
   <eras-toggle-group
     label="Vista de cartas"
     [options]="viewOptions"
     [selected]="[view().collapse ? 'collapse' : 'all']"
     (toggled)="setView('collapse', $event === 'collapse')"
   />
+  }
 
   <eras-toggle-group label="Cartas" [options]="poolOptions" [selected]="[f.pool]" (toggled)="set('pool', $any($event))" />
 
+  @if (!filtersOnly()) {
   <eras-form-field [label]="'Tamaño de cartas (' + view().size + 'px)'">
     <input type="range" min="100" max="500" step="10" [value]="view().size" (input)="setSize($event)" />
   </eras-form-field>
+  }
 
   <!-- The editors' mark on the cards, hidden unless asked for (unprogrammed cards are always marked) -->
   @if (canManage()) {

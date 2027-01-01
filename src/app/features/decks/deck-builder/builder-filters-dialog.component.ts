@@ -1,6 +1,7 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, WritableSignal, inject } from '@angular/core';
-import { CardFilters, EMPTY_FILTERS } from '@data/cards/card-filters';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, TemplateRef, WritableSignal, inject } from '@angular/core';
+import { CardFilters } from '@data/cards/card-filters';
 import { FilterOptions } from '@data/cards/card-rules';
 import { Edition } from '@data/editions/edition.model';
 import { ButtonComponent } from '@ui/primitives/button/button.component';
@@ -9,28 +10,35 @@ import { CardFiltersPanelComponent } from '../../cards/card-filters-panel/card-f
 import { CardView } from '../../cards/card-view';
 
 export interface BuilderFiltersData {
+  /** The builder's own filters, from its page: they go first. */
+  body: TemplateRef<unknown>;
+  /** Clears every filter, the builder's own too. */
+  clear: () => void;
   filters: WritableSignal<CardFilters>;
   view: WritableSignal<CardView>;
   options: FilterOptions;
   editions: readonly Edition[];
 }
 
-/** The catalog filters, in a dialog; changes apply live to the builder's search. */
+/** Every filter of the builder's search, in a dialog (its order is at hand, over the results); changes apply live to the builder's search. */
 @Component({
   selector: 'eras-builder-filters-dialog',
-  imports: [ModalComponent, ButtonComponent, CardFiltersPanelComponent],
+  imports: [NgTemplateOutlet, ModalComponent, ButtonComponent, CardFiltersPanelComponent],
   template: `
-    <eras-modal title="Filtros de búsqueda" (closed)="ref.close()">
+    <eras-modal title="Filtros de búsqueda" size="xl" (closed)="ref.close()">
       <eras-card-filters-panel
+        filtersOnly
         [filters]="data.filters()"
         [view]="data.view()"
         [options]="data.options"
         [editions]="data.editions"
         (filtersChange)="data.filters.set($event)"
         (viewChange)="data.view.set($event)"
-      />
+      >
+        <ng-container [ngTemplateOutlet]="data.body" />
+      </eras-card-filters-panel>
       <ng-container modal-footer>
-        <button erasButton variant="ghost" type="button" (click)="data.filters.set(empty)">Limpiar filtros</button>
+        <button erasButton variant="ghost" type="button" (click)="data.clear()">Limpiar filtros</button>
         <button erasButton type="button" (click)="ref.close()">Listo</button>
       </ng-container>
     </eras-modal>
@@ -40,5 +48,4 @@ export interface BuilderFiltersData {
 export class BuilderFiltersDialogComponent {
   protected readonly data = inject<BuilderFiltersData>(DIALOG_DATA);
   protected readonly ref = inject(DialogRef);
-  protected readonly empty = EMPTY_FILTERS;
 }

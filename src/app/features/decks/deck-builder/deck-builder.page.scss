@@ -127,6 +127,8 @@ eras-card-thumb {
 .entry-actions {
   position: absolute;
   inset: 0;
+  // Over the selected card too, which rises above the rest (eras-card-thumb)
+  z-index: 2;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-base) ease;

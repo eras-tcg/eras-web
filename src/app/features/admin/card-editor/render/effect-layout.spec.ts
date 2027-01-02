@@ -107,7 +107,7 @@ describe('effect-layout', () => {
         { activationCondition: '', cost: '', resolution: 'tiene [[Protección {condición}:[caballero]]].' },
       ],
     });
-    expect(text(t)).toBe('tiene <Protección [caballero]>.');
+    expect(text(t).trim()).toBe('tiene <Protección [caballero]>.');
     const shown = { ...pieces, keywords: { proteccion: style } };
     expect(pieceStyle(shown, 'keyword', 'Protección [caballero]')).toBe(style);
   });

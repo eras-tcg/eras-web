@@ -1,8 +1,8 @@
 {
-  "commit": "db848f24146a548f739d9625b873bfeacfbecba8",
+  "commit": "89e82b124e715250f1695d3ce418ffc0196dee2e",
   "dirty": false,
-  "subject": "fix(cards): «esta carta» no pide elegir, rituales por coste o nivel y revisión de T1 a T13",
-  "copiedAt": "2027-01-02T16:52:58.372Z",
+  "subject": "Merge branch 'fix/balance-primera-linea' into fix/arquetipos-kuwal",
+  "copiedAt": "2027-01-02T17:46:42.608Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

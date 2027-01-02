@@ -1,8 +1,8 @@
 {
-  "commit": "a04983f6bb4deddb29fb8340178c70694fad43ac",
+  "commit": "4200ff6148b33484cb6e83778e5861d2bb835f39",
   "dirty": false,
-  "subject": "Behowl: «invocar por Evolución», como las demás cartas",
-  "copiedAt": "2027-01-02T17:51:57.252Z",
+  "subject": "Requerimientos de invocación especial revisados contra el texto de todas las cartas",
+  "copiedAt": "2027-01-02T19:39:56.440Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

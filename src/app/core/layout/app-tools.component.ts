@@ -1,11 +1,13 @@
 import { DOCUMENT, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ModalService } from '@ui/surfaces/modal/modal.service';
 import { IconComponent } from '@ui/primitives/icon/icon.component';
 import { AuthService } from '../auth/auth.service';
 import { EditModeService } from '../auth/edit-mode.service';
 import { ADMIN_PERMISSIONS } from '../navigation/admin-tools';
+import { ScreenTool, screenTools } from '../navigation/screen-tools';
+import { screenPath } from '../navigation/screens';
 import { ThemeService } from '../theme/theme.service';
 import { ConnectionService } from '../server/connection.service';
 import { AppScreen } from '../pwa/app-screen';
@@ -16,14 +18,14 @@ import { ProgressionStore } from '../missions/progression.store';
 import { WalletStore } from '../wallet/wallet.store';
 
 /**
- * Quick buttons at the top right of every screen (icon over a label): the simulated gems (to the shop) and edit mode
- * (administrators only), the missions (their screen on the hub menus, a dialog anywhere else); on the hub screens (`hub`: home, play, social…) also administration (administrators only) and sign out, so the
- * buttons do not change between them;
- * full screen on every screen (with or without a session), only ever followed by sign out (in the browser's tab only:
- * the installed app is always full screen on a phone or tablet, and on a computer it is set in Preferencias). The installed app has, first, "Conectar" with the state of its
+ * Quick buttons at the top right of every screen (icon over a label). Which ones each screen has is declared in one
+ * place, screen-tools.ts: the simulated gems (to the shop), the missions (their screen on the hub menus, `hub`; a dialog
+ * anywhere else), the news, edit mode and administration (administrators only) and sign out.
+ * On every screen: full screen (in the browser's tab only: the installed app is always full screen on a phone or
+ * tablet, and on a computer it is set in Preferencias) and, first in the installed app, "Conectar" with the state of its
  * connection to the server (local-first: Sin conectar / Conectando… / Conectado / Sin internet); the gems and the
  * missions need the server, and say so until it connects.
- * The sections are reached from the home hub; the theme is in the profile's preferences. Without a session only the theme shows. `onArt`: light text with a shadow, over the hub's artwork.
+ * The theme is in the profile's preferences; without a session only the theme and full screen show. `onArt`: light text with a shadow, over the hub's artwork.
  */
 @Component({
   selector: 'eras-app-tools',
@@ -56,10 +58,14 @@ export class AppToolsComponent {
   protected readonly fullscreenToggle = !inject(AppScreen).installed;
 
   readonly onArt = input(false, { transform: booleanAttribute });
-  /** The hub screens: the only ones with administration and sign out. */
+  /** The hub menus: the missions open as a screen, in the same frame. */
   readonly hub = input(false, { transform: booleanAttribute });
-  /** The news bell (the home's bar only). */
-  readonly news = input(false, { transform: booleanAttribute });
+
+  // A page is recreated for each screen, so reading its route once is enough
+  private readonly tools = screenTools(screenPath(inject(ActivatedRoute)));
+  protected has(tool: ScreenTool): boolean {
+    return this.tools.has(tool);
+  }
 
   /** Also follows Esc and the board's own full screen button. */
   protected readonly fullscreen = signal(!!this.document.fullscreenElement);
@@ -93,7 +99,7 @@ export class AppToolsComponent {
 
   /** Off the hub menus the missions open over the screen, which stays where it was (their screen without the dialog). */
   protected async openMissions(): Promise<void> {
-    if ((await this.connection.connect('/missions')) !== 'connected') return;
+    if ((await this.connection.ask('/missions')) !== 'connected') return;
     if (this.missionsDialog) this.modal.open(await this.missionsDialog());
     else void this.router.navigateByUrl('/missions');
   }

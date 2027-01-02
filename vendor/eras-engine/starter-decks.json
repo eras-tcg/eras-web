@@ -3061,20 +3061,6 @@
     "tags": [
      "ofensivo"
     ]
-   },
-   {
-    "instance": "En Invocación",
-    "effectBlocks": [
-     {
-      "activationCondition": "si controlas 3 o más aliados Rojos",
-      "cost": "",
-      "resolution": "puedes mover esta carta a tu línea frontal."
-     }
-    ],
-    "kind": "disparado",
-    "tags": [
-     "colocar criatura"
-    ]
    }
   ],
   "inheritEffects": [],
@@ -3256,7 +3242,7 @@
      {
       "activationCondition": "",
       "cost": "",
-      "resolution": "puedes invocar 1 criatura Roja nivel 3 de tu mano reduciendo su coste en 2."
+      "resolution": "puedes invocar 1 criatura Roja nivel 3 de tu mano reduciendo su coste en 3."
      },
      {
       "activationCondition": "Si lo haces",
@@ -3416,7 +3402,7 @@
     "ussageLimit": "once per turn between copies",
     "effectBlocks": [
      {
-      "activationCondition": "si algún aliado es destruido",
+      "activationCondition": "si algún aliado es destruido por el oponente",
       "cost": "",
       "resolution": "puedes jugar esta carta sin pagar su coste."
      }

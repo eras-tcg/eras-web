@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { renderEffect } from './card-rules';
 import { applyPlaceholder, cleanEffect, effectSummary } from './effect-rules';
 
 describe('effectSummary', () => {
@@ -33,5 +34,13 @@ describe('applyPlaceholder', () => {
   it('leaves everything as is without a placeholder name', () => {
     const effect = { effectBlocks: [{ resolution: 'paga @' }] };
     expect(applyPlaceholder(' Imbloqueable ', effect, '')).toEqual({ keyword: 'Imbloqueable', effect });
+  });
+});
+
+describe('renderEffect', () => {
+  it('keeps the brackets a keyword value brings', () => {
+    const { segments } = renderEffect({ effectBlocks: [{ resolution: 'tiene [[Protección {condición}:[caballero]]].' }] }, null);
+    expect(segments.filter((s) => s.kind === 'keyword').map((s) => s.text)).toEqual(['Protección [caballero]']);
+    expect(segments.map((s) => s.text).join('')).toBe('tiene Protección [caballero].');
   });
 });

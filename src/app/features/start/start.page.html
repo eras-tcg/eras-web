@@ -1,0 +1,43 @@
+<div class="vortex" aria-hidden="true"></div>
+@if (art(); as cover) {
+  <img class="art" [src]="cover" alt="" (error)="art.set(null)" />
+}
+<div class="shade" aria-hidden="true"></div>
+
+<main class="content">
+  <h1 class="brand">
+    <img class="logo" src="favicon.svg" alt="" />
+    ERAS
+  </h1>
+
+  <div class="actions" aria-live="polite">
+    @switch (state().kind) {
+      @case ('working') {
+        <div class="progress">
+          <p class="label">{{ label() }}</p>
+          <div class="bar" role="progressbar" aria-label="Entrando a ERAS" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()">
+            <span [style.inline-size.%]="progress()"></span>
+          </div>
+          <p class="hint">{{ waking() ? 'Suele tardar cerca de un minuto.' : '\u00a0' }}</p>
+        </div>
+      }
+      @default {
+        @let current = state();
+        @if (current.kind === 'failed') {
+          <eras-alert tone="danger">{{ current.message }} Puedes reintentar o jugar sin conexión.</eras-alert>
+        } @else if (current.kind === 'outdated') {
+          <eras-alert>Hay una versión nueva de la app y hace falta para jugar en línea. Instálala encima de esta, sin borrarla.</eras-alert>
+        } @else if (current.kind === 'noAccount') {
+          <eras-alert>Para jugar sin conexión, inicia sesión una vez en este dispositivo con internet. Después podrás entrar aunque no haya red.</eras-alert>
+        }
+        @if (current.kind === 'outdated') {
+          <a erasButton class="main" variant="float" [href]="current.apk" target="_blank" rel="noopener">Descargar</a>
+        } @else {
+          <button erasButton class="main" variant="float" type="button" (click)="flow.play()">{{ current.kind === 'failed' ? 'Reintentar' : mainLabel }}</button>
+        }
+      }
+    }
+    <button erasButton class="offline" variant="ghost" type="button" (click)="flow.offline()">Jugar sin conexión</button>
+  </div>
+</main>
+<eras-version-tag class="version" />

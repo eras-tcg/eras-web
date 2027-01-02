@@ -1,8 +1,8 @@
 {
-  "commit": "ad7cf8397d6286db5c3c94df95e77dc650006289",
+  "commit": "a04983f6bb4deddb29fb8340178c70694fad43ac",
   "dirty": false,
-  "subject": "fix(cards): Cofre Mímico is summoned into the Retaguardia",
-  "copiedAt": "2027-01-01T21:47:01.511Z",
+  "subject": "Behowl: «invocar por Evolución», como las demás cartas",
+  "copiedAt": "2027-01-02T17:51:57.252Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

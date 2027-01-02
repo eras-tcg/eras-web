@@ -38,6 +38,7 @@ const KINDS: Record<string, { icon: string; name: string }> = {
   FORMATION: { icon: 'link', name: 'Formación' },
   POSITION_SWAP: { icon: 'swap', name: 'Cambio de posición' },
   LOOK_TOP: { icon: 'eye', name: 'Mira' },
+  EXCAVATE: { icon: 'eye', name: 'Excava' },
   COMBAT_STEP: { icon: 'clock', name: 'Paso del combate' },
   ATTACK_ENDED: { icon: 'clock', name: 'Fin del combate' },
   TURN_START: { icon: 'clock', name: 'Inicio del turno' },

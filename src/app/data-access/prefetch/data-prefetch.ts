@@ -1,4 +1,4 @@
-import { Injectable, Injector, effect, inject, untracked } from '@angular/core';
+import { DestroyRef, Injectable, Injector, effect, inject, untracked } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { PREFETCH_AFTER_MS } from '@core/navigation/preloading';
 import { OnlineStatus } from '@core/server/online-status';
@@ -25,6 +25,7 @@ export class DataPrefetch {
   private readonly home = inject(HomeStore);
   private readonly decks = inject(DecksStore);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -41,12 +42,21 @@ export class DataPrefetch {
     this.auth.onSignOut(() => void import('../simulator/offline-library').then((m) => m.offlineLibrary.clear()));
   }
 
+  /** Runs what a chunk brings, unless the app was closed while it loaded (its injector answers nothing by then). */
+  private whenLoaded<T>(chunk: Promise<T>, run: (module: T) => void): void {
+    void chunk.then((module) => {
+      if (!this.destroyRef.destroyed) run(module);
+    });
+  }
+
   private fetch(userId: string): void {
     void this.editions.load();
     void this.home.load();
     void this.decks.loadMine(userId);
     void this.cards.load();
     // Its own chunk: what keeps the decks for offline is not part of the first screen's code
-    void import('../simulator/offline-library-sync').then((m) => this.injector.get(m.OfflineLibrarySync));
+    this.whenLoaded(import('../simulator/offline-library-sync'), (m) => this.injector.get(m.OfflineLibrarySync));
+    // Likewise what keeps the cards and the app up to date while it is open
+    this.whenLoaded(import('../freshness/freshness'), (m) => this.injector.get(m.Freshness).watch());
   }
 }

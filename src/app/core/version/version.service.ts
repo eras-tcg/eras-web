@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { isNativeApp } from '../pwa/app-mode';
+import { ServerAccess } from '../server/server-access';
 
 /** Every few minutes, and whenever the tab is shown again, the deployed version is checked. */
 const CHECK_EVERY_MS = 5 * 60_000;
@@ -50,6 +51,7 @@ export function versionBanner(state: { updateAvailable: boolean; broken: boolean
 export class VersionService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly sw = inject(SwUpdate, { optional: true });
+  private readonly access = inject(ServerAccess);
   private readonly running = runningBundle();
   private started = false;
 
@@ -60,6 +62,8 @@ export class VersionService {
   readonly appUpdate = signal<string | null>(null);
   /** The Android app: switches to the web part its updater downloaded (NativeApp). */
   private nativeApply: (() => Promise<void>) | null = null;
+  /** The Android app: asks its updater for a later web part, resolved once it is downloaded (NativeApp). */
+  nativeCheck: (() => Promise<void>) | null = null;
 
   /**
    * The Android app's updater downloaded a new web part: shown and taken as the PWA's new version (on a safe screen
@@ -84,10 +88,12 @@ export class VersionService {
       });
     }
     if (!this.running && !this.sw?.isEnabled) return;
+    // The installed app playing without the server asks the site nothing either ("Jugar" checks first of all)
+    const check = () => this.access.allowed() && void this.check();
     // Right away too: an app opened after a deploy finds the new version now, not in five minutes
-    void this.check();
-    const timer = setInterval(() => void this.check(), CHECK_EVERY_MS);
-    const onVisible = () => document.visibilityState === 'visible' && void this.check();
+    check();
+    const timer = setInterval(check, CHECK_EVERY_MS);
+    const onVisible = () => document.visibilityState === 'visible' && check();
     document.addEventListener('visibilitychange', onVisible);
     this.destroyRef.onDestroy(() => {
       clearInterval(timer);
@@ -97,9 +103,10 @@ export class VersionService {
 
   async check(): Promise<void> {
     if (this.updateAvailable()) return;
+    if (this.nativeCheck) return this.nativeCheck().catch(() => undefined);
     if (this.controlled()) {
-      // The answer comes as VERSION_READY once the new version is downloaded
-      await this.sw?.checkForUpdate().catch(() => false);
+      // Resolved once the new version is downloaded (VERSION_READY says so too)
+      if (await this.sw?.checkForUpdate().catch(() => false)) this.updateAvailable.set(true);
       return;
     }
     if (!this.running) return;
@@ -122,6 +129,19 @@ export class VersionService {
     if (!(this.updateAvailable() || this.broken()) || !url || !safeToUpdate(url) || this.applying) return false;
     if (!claimAutoReload()) return false;
     this.applying = true;
+    await this.reload();
+    return true;
+  }
+
+  /**
+   * Before going into the game or into an online room: looks for a new version (waiting at most `timeoutMs`) and takes
+   * it at once. True when the page is about to reload with it. `before`: called just before.
+   */
+  async updateNow(timeoutMs: number, before?: () => void): Promise<boolean> {
+    await Promise.race([this.check(), new Promise((resolve) => setTimeout(resolve, timeoutMs))]);
+    if (!(this.updateAvailable() || this.broken()) || this.applying || !claimAutoReload()) return false;
+    this.applying = true;
+    before?.();
     await this.reload();
     return true;
   }

@@ -2,7 +2,6 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConnectionService } from '@core/server/connection.service';
-import { OnlineStatus } from '@core/server/online-status';
 import { routeNeedsServer, worksFromDevice } from '@core/server/server-access';
 import { IconComponent, IconName } from '@ui/primitives/icon/icon.component';
 import { SpinnerComponent } from '@ui/primitives/spinner/spinner.component';
@@ -19,7 +18,7 @@ export interface HubMenuItem {
 
 /** Whether an item needs the server: said by the item, or by its route. */
 export function itemNeedsServer(item: HubMenuItem): boolean {
-  return item.online ?? (item.route ? routeNeedsServer(item.route) : false);
+  return item.online ?? (item.route ? routeNeedsServer(item.route) && !worksFromDevice(item.route) : false);
 }
 
 /**
@@ -45,11 +44,8 @@ export class HubMenuComponent {
   readonly picked = output<HubMenuItem>();
 
   private readonly connection = inject(ConnectionService);
-  private readonly network = inject(OnlineStatus);
 
   protected needsConnect(item: HubMenuItem): boolean {
-    if (!this.connection.needsConnect() || !itemNeedsServer(item)) return false;
-    // Without internet these open with what the device keeps
-    return this.network.online() || !item.route || !worksFromDevice(item.route);
+    return this.connection.needsConnect() && itemNeedsServer(item);
   }
 }

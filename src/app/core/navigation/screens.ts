@@ -1,3 +1,5 @@
+import { ActivatedRoute } from '@angular/router';
+
 /** A screen the "back" button leads to. */
 export interface ScreenLink {
   route: string;
@@ -43,8 +45,13 @@ const PARENTS: [RegExp, ScreenLink | null][] = [
 ];
 
 /** Path of a router URL, without query or fragment. */
-function pathOf(url: string): string {
+export function pathOf(url: string): string {
   return url.split(/[?#]/)[0].replace(/\/+$/, '') || '/home';
+}
+
+/** The path of the screen a component is in (its own route, whatever the router is going to meanwhile). */
+export function screenPath(route: ActivatedRoute): string {
+  return '/' + route.snapshot.pathFromRoot.flatMap((r) => r.url.map((s) => s.path)).filter(Boolean).join('/');
 }
 
 /** The screen "back" leads to from `url`; null on the home (and outside the session). */

@@ -93,3 +93,9 @@ export async function endTurn(page: Page): Promise<void> {
   if (!(await final.count())) await page.getByRole('button', { name: /^Fase / }).click(quick).catch(() => undefined);
   await final.first().click(quick).catch(() => undefined);
 }
+
+/** The installed app's start screen: "Jugar sin conexión" (nothing is asked to the server). */
+export async function enterOffline(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Jugar sin conexión' }).click();
+  await page.locator('eras-start-page').waitFor({ state: 'detached' });
+}

@@ -20,7 +20,7 @@ import {
  * - The card pictures' service worker (eras-pictures-sw.js): the app's code is in the APK, the pictures come from the
  *   image host and are kept (OfflinePicturesAuto fills the same cache) for playing without the connection.
  * - Updates (app-update.ts): reads the site's /app/app-update.json (a static file on the CDN: it never wakes the
- *   backend) on start and, at most hourly, on coming back to the app; downloads the web part of a later deploy (the
+ *   backend) when the app asks ("Jugar", back on the menu…) and, at most hourly, on coming back to it while connected; downloads the web part of a later deploy (the
  *   updater checks its SHA-256) and hands it to VersionService, which switches to it on a safe screen (never during a
  *   game) or on the next start; a web part that does not start (no notifyAppReady) is rolled back by the updater. An
  *   APK too old for the published web part shows the notice to install the new one (the shell's banner).
@@ -38,21 +38,27 @@ export interface NativeHooks {
   nativeUpdateNeeded(apk: string): void;
   /** The current screen's URL (the router's). */
   url(): string;
+  /** The player is connected: coming back to the app may look for updates. */
+  mayCheck(): boolean;
+}
+
+export interface NativeBridge {
+  /** Looks for an update now; resolved once it is downloaded and handed over (or there is none). */
+  check(): Promise<void>;
 }
 
 const ATTEMPTS_KEY = 'eras-app-update-attempts';
 const LAST_CHECK_KEY = 'eras-app-update-checked';
 
-export async function startNativeBridge(hooks: NativeHooks): Promise<void> {
+export async function startNativeBridge(hooks: NativeHooks): Promise<NativeBridge> {
   // First of all: this web part started (without it the updater would roll back to the previous one)
   await CapacitorUpdater.notifyAppReady().catch(() => undefined);
   listenBackButton(hooks);
   void navigator.serviceWorker?.register(PICTURES_WORKER_URL).catch(() => undefined);
   writeAttempts(settleAttempts(readAttempts(), hooks.running));
   if (hooks.liveUpdates) await offerDownloaded(hooks);
-  const check = (opening: boolean) => void checkForUpdate(hooks, opening).catch(() => undefined);
-  check(true);
-  void App.addListener('resume', () => check(false));
+  void App.addListener('resume', () => hooks.mayCheck() && void checkForUpdate(hooks, false).catch(() => undefined));
+  return { check: () => checkForUpdate(hooks, true) };
 }
 
 function listenBackButton(hooks: NativeHooks): void {
@@ -83,36 +89,37 @@ async function offerDownloaded(hooks: NativeHooks, name?: string): Promise<boole
   return true;
 }
 
-let checking = false;
+let checking: Promise<void> | null = null;
 
-async function checkForUpdate(hooks: NativeHooks, opening: boolean): Promise<void> {
+/** One look at a time: asked again meanwhile, it waits for the one under way (its download included). */
+function checkForUpdate(hooks: NativeHooks, opening: boolean): Promise<void> {
+  checking ??= lookForUpdate(hooks, opening).finally(() => (checking = null));
+  return checking;
+}
+
+async function lookForUpdate(hooks: NativeHooks, opening: boolean): Promise<void> {
   const now = Date.now();
-  if (checking || !shouldCheck({ online: navigator.onLine !== false, lastCheck: readNumber(LAST_CHECK_KEY), now, opening })) return;
-  checking = true;
-  try {
-    // Native HTTP: the CDN's static file needs no CORS this way
-    const response = await CapacitorHttp.get({
-      url: `${hooks.siteUrl}/app/app-update.json?t=${now}`,
-      headers: { 'Cache-Control': 'no-cache' },
-      responseType: 'json',
-      connectTimeout: 10_000,
-      readTimeout: 10_000,
-    });
-    if (response.status !== 200) return;
-    writeNumber(LAST_CHECK_KEY, now);
-    const manifest = parseManifest(typeof response.data === 'string' ? JSON.parse(response.data) : response.data);
-    if (!manifest) return;
-    const info = await App.getInfo();
-    const plan = planUpdate(manifest, { web: hooks.running, nativeVersionCode: Number(info.build) || 0 });
-    if (plan.kind === 'native') hooks.nativeUpdateNeeded(plan.apk);
-    if (plan.kind !== 'web' || !hooks.liveUpdates || !mayTry(readAttempts(), plan.name)) return;
-    if (await offerDownloaded(hooks, plan.name)) return;
-    // Downloaded and checked natively (SHA-256 of the zip against the manifest's); kept until it is switched to
-    await CapacitorUpdater.download({ url: plan.url, version: plan.name, checksum: plan.sha256 });
-    await offerDownloaded(hooks, plan.name);
-  } finally {
-    checking = false;
-  }
+  if (!shouldCheck({ online: navigator.onLine !== false, lastCheck: readNumber(LAST_CHECK_KEY), now, opening })) return;
+  // Native HTTP: the CDN's static file needs no CORS this way
+  const response = await CapacitorHttp.get({
+    url: `${hooks.siteUrl}/app/app-update.json?t=${now}`,
+    headers: { 'Cache-Control': 'no-cache' },
+    responseType: 'json',
+    connectTimeout: 10_000,
+    readTimeout: 10_000,
+  });
+  if (response.status !== 200) return;
+  writeNumber(LAST_CHECK_KEY, now);
+  const manifest = parseManifest(typeof response.data === 'string' ? JSON.parse(response.data) : response.data);
+  if (!manifest) return;
+  const info = await App.getInfo();
+  const plan = planUpdate(manifest, { web: hooks.running, nativeVersionCode: Number(info.build) || 0 });
+  if (plan.kind === 'native') hooks.nativeUpdateNeeded(plan.apk);
+  if (plan.kind !== 'web' || !hooks.liveUpdates || !mayTry(readAttempts(), plan.name)) return;
+  if (await offerDownloaded(hooks, plan.name)) return;
+  // Downloaded and checked natively (SHA-256 of the zip against the manifest's); kept until it is switched to
+  await CapacitorUpdater.download({ url: plan.url, version: plan.name, checksum: plan.sha256 });
+  await offerDownloaded(hooks, plan.name);
 }
 
 function readAttempts(): UpdateAttempts | null {

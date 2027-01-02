@@ -1,7 +1,7 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { MissionsStore } from '../missions/missions.store';
@@ -10,7 +10,8 @@ import { WalletStore } from '../wallet/wallet.store';
 import { AppMode } from '../pwa/app-mode';
 import { ConnectionState, connectionView, nextConnectionState } from './connection';
 import { NOT_CONNECTED_MESSAGE, connectionGateInterceptor, isNotConnected } from './connection-gate.interceptor';
-import { ConnectionService } from './connection.service';
+import { ConnectionService, connectionGuard } from './connection.service';
+import { ModalService } from '@ui/surfaces/modal/modal.service';
 import { APP_MODE, ServerAccess, isServerRequest, routeNeedsServer, shouldWakeServerOnStart, worksFromDevice } from './server-access';
 import { WAKE_URL } from './server-warmup.service';
 import { apiErrorMessage } from '../http/api-error';
@@ -64,18 +65,17 @@ describe('the connection state machine', () => {
 });
 
 describe('local-first decisions', () => {
-  it('the browser wakes the server on start; the installed app only if connected in this visit or nobody is signed in', () => {
-    expect(shouldWakeServerOnStart({ mode: 'browser', connectedThisSession: false, signedIn: true })).toBe(true);
-    expect(shouldWakeServerOnStart({ mode: 'app', connectedThisSession: false, signedIn: true })).toBe(false);
-    expect(shouldWakeServerOnStart({ mode: 'app', connectedThisSession: true, signedIn: true })).toBe(true);
-    expect(shouldWakeServerOnStart({ mode: 'app', connectedThisSession: false, signedIn: false })).toBe(true);
+  it('the browser wakes the server on start; the installed app only if the player connected in this visit', () => {
+    expect(shouldWakeServerOnStart({ mode: 'browser', connectedThisSession: false })).toBe(true);
+    expect(shouldWakeServerOnStart({ mode: 'app', connectedThisSession: false })).toBe(false);
+    expect(shouldWakeServerOnStart({ mode: 'app', connectedThisSession: true })).toBe(true);
   });
 
   it('knows which screens work from the device and which need the server', () => {
-    for (const url of ['/', '/home', '/play', '/play?x=1', '/ruling', '/profile', '/my-decks', '/login?returnUrl=%2Fcards', '/simulator/local/board']) {
+    for (const url of ['/', '/home', '/play', '/play?x=1', '/social', '/ruling', '/profile', '/my-decks', '/login?returnUrl=%2Fcards', '/simulator/local/board']) {
       expect(routeNeedsServer(url)).toBe(false);
     }
-    for (const url of ['/simulator', '/simulator/abc', '/simulator/abc/board', '/missions', '/editions', '/editions/E1', '/cards', '/social', '/public-decks', '/ranking', '/tierlist', '/deck/1', '/deck-builder', '/admin', '/booster-result', '/validate']) {
+    for (const url of ['/simulator', '/simulator/abc', '/simulator/abc/board', '/missions', '/editions', '/editions/E1', '/cards', '/public-decks', '/ranking', '/tierlist', '/deck/1', '/deck-builder', '/admin', '/booster-result', '/validate']) {
       expect(routeNeedsServer(url)).toBe(true);
     }
   });
@@ -266,13 +266,50 @@ describe('ConnectionService', () => {
     expect(connection.warmupShown()).toBe(false);
   });
 
-  it('nobody signed in: the installed app connects on start (the login needs the server)', () => {
-    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)));
+  it('nobody signed in: the installed app does not connect on start either', () => {
+    vi.stubGlobal('fetch', vi.fn());
     setUp('app', '/wake');
     const connection = TestBed.inject(ConnectionService);
     connection.start();
+    expect(connection.needsConnect()).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('leaving it while the server wakes stops asking, and the internet coming back does not connect it', async () => {
+    signedIn();
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('', { status: 503 }))));
+      setUp('app', '/wake');
+      const connection = TestBed.inject(ConnectionService);
+      void connection.connect();
+      await vi.advanceTimersByTimeAsync(7000);
+      connection.leave();
+      const asked = vi.mocked(fetch).mock.calls.length;
+      expect(asked).toBeGreaterThan(1);
+      window.dispatchEvent(new Event('online'));
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(vi.mocked(fetch).mock.calls.length).toBe(asked);
+      expect(connection.needsConnect()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('what needs the server offers to connect, and only connects if the player accepts', async () => {
+    signedIn();
+    setUp('app');
+    const connection = TestBed.inject(ConnectionService);
+    const confirm = vi.spyOn(TestBed.inject(ModalService), 'confirm').mockResolvedValue(false);
+    const guard = (url: string) =>
+      TestBed.runInInjectionContext(() => connectionGuard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot));
+    for (const url of ['/home', '/cards', '/deck/1', '/deck-builder', '/social']) expect(await guard(url), url).toBe(true);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(await guard('/missions')).not.toBe(true);
+    expect(connection.needsConnect()).toBe(true);
+    confirm.mockResolvedValue(true);
+    expect(await guard('/missions')).toBe(true);
     expect(connection.needsConnect()).toBe(false);
-    expect(fetch).toHaveBeenCalledWith('/api/drive/health', expect.anything());
   });
 
   it('the browser is connected from the start and wakes the server on start', () => {

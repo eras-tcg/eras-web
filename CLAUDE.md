@@ -30,7 +30,8 @@ npm run e2e:pwa                      # Playwright contra los builds de producci�
 ## Modos de la app (`core/pwa/app-mode.ts`)
 
 - **`app`**: la PWA instalada (display-mode standalone o fullscreen), la app nativa (Capacitor) o la de Windows (Electron, `window.erasDesktop`).
-  - **Local primero**: no llama a `/api` ni a `/wake` hasta que el jugador pide algo online o toca "Conectar" (`core/server/connection*.ts` y el interceptor `connection-gate`). Lo que funciona sin servidor está en `routeNeedsServer`; lo que prefiere el servidor pero abre con la copia del dispositivo (cartas, mazo, constructor), en `worksFromDevice`.
+  - **Pantalla de inicio** (`core/start/app-start.ts`, `features/start`): «Jugar» actualiza, enciende el servidor, revisa la cuenta y pone al día las cartas; «Jugar sin conexión» entra sin pedir nada. En desarrollo, `?app=1` la muestra en una pestaña.
+  - **Local primero**: nada se conecta solo. No llama a `/api` ni a `/wake` hasta que el jugador toca «Jugar», «Conectar» o acepta conectarse (`core/server/connection*.ts`, `ConnectionService.ask` y el interceptor `connection-gate`). Lo que funciona sin servidor está en `routeNeedsServer`; lo que sin conectar abre con la copia del dispositivo (cartas, mazo, constructor), en `worksFromDevice`.
   - Siempre horizontal y en pantalla completa. Las barras del sistema nunca achican la vista: `--app-width`, `--app-height`, `--app-vw` y `--app-vh` en `core/pwa/app-screen.ts`.
   - Guarda solas las imágenes de las cartas al conectar (`offline-pictures-auto.ts`) y envía las partidas offline al conectar (`offline-games-upload.ts`).
 - **Sin conexión, en los dos modos**: los mazos se guardan en el dispositivo y se envían al volver (`data-access/decks/pending-decks*.ts`), y una partida contra el bot se retoma tras recargar (`offline-match.ts`). Un cambio del protocolo del worker debe mantener `progress` y `replaySteps`.
@@ -39,6 +40,7 @@ npm run e2e:pwa                      # Playwright contra los builds de producci�
 ## Versiones y actualizaciones
 
 - La versión vive en `package.json`, `package-lock.json` y `src/app/core/version/app-version.ts`. Sigue semver: fix → patch, funcionalidad → minor.
+- **Datos al día**: `data-access/freshness` consulta cartas, ediciones, efectos publicados y versión en momentos clave, solo conectado y nunca en una partida.
 - **PWA**: `VersionService` revisa al arrancar y se recarga sola en una pantalla segura, nunca en una partida, el constructor de mazos ni al abrir sobres.
 - **App Android**:
   - los cambios web llegan por live update (`@capgo/capacitor-updater` autoalojado con `/app/app-update.json` y el zip, con SHA-256 y rollback). Se comparan por `build` (la hora del commit desplegado), así que cada despliegue llega aunque no suba la versión; la app nunca vuelve sola a un despliegue anterior: para retirar un cambio, commit de revert;

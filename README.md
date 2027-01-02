@@ -135,16 +135,20 @@ conexión" (profile).
 app: `core/pwa/app-mode.ts`, decided once at start). The browser's tab keeps the site exactly as before.
 
 - **Local-first, the server on demand** (`core/server/server-access.ts`, `connection.ts`, `connection.service.ts`):
-  opening the app contacts nothing (no `/api`, no `/wake`: the backend that sleeps stays asleep). It needs the player
-  to have signed in once; without a session it connects at start, as the login needs the server.
+  opening the app contacts nothing (no `/api`, no `/wake`: the backend that sleeps stays asleep) and nothing connects by
+  itself: only the player does, on the start screen, with "Conectar" or accepting to.
+  - **The start screen** (2.28; `core/start/app-start.ts`, `features/start`): what the app opens with, once per visit;
+    `startGuard` holds the router meanwhile, so a link opens afterwards. "Jugar" ("Iniciar sesión" with no account): the
+    latest version (a reload goes on by itself), the server, the session (`SessionCheck`) and the cards, one bar on the
+    same screen, then the hub or the login. "Jugar sin conexión": goes in with the device's copy and asks nothing; with no
+    account on the device it says to sign in once. In development, `?app=1` shows the app in a tab (`?app=0` undoes it).
   - **Works before connecting:** the hub (with the editions' artwork kept from the last visit), Jugar, Modo solo sin
     conexión (the engine in a worker, the player's decks kept on the device), the tutorial, the player's decks kept
     on the device (Mazos), the profile's preferences.
-  - **Connects first:** Online, Modo solo with the server's bot, the Sala de pruebas, ranked/ranking, missions, the
-    shop and the gems, the card catalog, Social (public decks, tierlist), a deck's page, the deck builder,
-    administration: any screen not listed in `routeNeedsServer` (new screens need the server by default). They show a
-    small crossed-out cloud; the cards, a deck's page and the deck builder open with the device's copy if it cannot connect
-    (`worksFromDevice`, 2.27); tapping one connects (`connectionGuard` on the shell's screens), then opens it.
+  - **Opens with the device's copy, internet or not** (`worksFromDevice`): the cards, a deck's page, the deck builder.
+  - **Offers to connect** (`ConnectionService.ask`, `connectionGuard`): Online, Modo solo with the server's bot, the Sala
+    de pruebas, ranked/ranking, missions, the shop and the gems, public decks, tierlist, administration: any screen not
+    listed in `routeNeedsServer` (new screens need the server by default). They show a small crossed-out cloud.
   - **"Conectar"** (the quick buttons, top right): *Sin conectar* / *Conectando…* / *Conectado* / *Sin internet*.
   - **Connecting:** the existing warm-up (health check, `/wake`, waiting) shown over the app with "Seguir sin
     conexión"; then the stores load (wallet, missions, progression, rank, avatar, collection, the prefetch) and the
@@ -153,6 +157,11 @@ app: `core/pwa/app-mode.ts`, decided once at start). The browser's tab keeps the
   - **Nothing slips through:** `connectionGateInterceptor` (the first interceptor) answers any `/api` request at once
     with a "Conéctate…" error (status 0, as offline) without sending it; the stores that load by themselves wait for
     `ServerAccess.allowed`; the token's expiry never signs out before connecting.
+  - **Up to date** (`data-access/freshness`): while connected, back on the app or the menu, after a game, going online
+    and every 10 minutes it looks for a new version, newly published card effects (static files, at most once a minute)
+    and the catalog and editions (about 165 KB compressed, at most every 5 minutes), taken only if they changed. Never over
+    a game; it does not wake a server that sleeps nor keep it awake with nobody touching the app. Before the online rooms
+    the installed app takes a newer version first (`latestVersionGuard`).
   - Offline (no network) everything is as in 2.4: Jugar as landing, "Sin conexión", the decks kept on the device.
 - **Landscape and full screen** (`core/pwa/app-screen.ts`): the page asks for both, not the manifest (`display:
   standalone`, no `orientation`): on some Android phones (Xiaomi's HyperOS/MIUI, as reported) an installed app whose
@@ -170,7 +179,8 @@ app: `core/pwa/app-mode.ts`, decided once at start). The browser's tab keeps the
   moment by a swipe, the keyboard) keeps the height (`nextLayoutHeight`). The hub, the board, full-height pages and
   the warm-up use `var(--app-height, 100dvh)` (the browser keeps `100dvh`); `viewport-fit=cover` and
   `env(safe-area-inset-*)` keep content clear of notches.
-- **Tests:** `e2e/pwa/local-first.spec.ts` (in `npm run e2e:pwa`, against the AWS build in `dist/eras-web-aws`, which
+- **Tests:** `e2e/pwa/start.spec.ts` (the start screen; every screen gone through without the server and with internet:
+  zero requests) and `e2e/pwa/local-first.spec.ts` (in `npm run e2e:pwa`, against the AWS build in `dist/eras-web-aws`, which
   `e2e:pwa` builds too; `pwa-server.ts` counts every request reaching the backend and plays a backend that sleeps):
   zero backend requests until the shop or "Conectar" is tapped, then the warm-up and `/wake`; a game against the bot;
   no full screen button; "Gira el teléfono" upright; the layout box unchanged when the window is 48 px shorter; and the

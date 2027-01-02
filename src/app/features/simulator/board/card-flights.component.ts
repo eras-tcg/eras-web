@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ApplicationRef, ChangeDetectionStrategy, Component, EnvironmentInjector, afterRenderEffect, inject } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, EnvironmentInjector, afterRenderEffect, effect, inject, untracked } from '@angular/core';
 import { cardCreatureUrl } from '@data/cards/card-rules';
 import { CardsStore } from '@data/cards/cards.store';
 import { PILES, displayStrength, findSlot } from '@data/simulator/game-rules';
@@ -59,7 +59,7 @@ export class CardFlightsComponent {
   });
   private readonly motions = new CardMotions(this.document, this.animations, this.measure, (fn) => this.run(fn));
   private readonly lives = new LifeFlights(this.document, this.measure, this.flyer);
-  private readonly turnDraw = new TurnDraw(this.document, this.animations, this.measure, this.flyer);
+  private readonly turnDraw = new TurnDraw(this.document, this.animations, this.measure, this.flyer, () => this.game.ending());
   private readonly app = inject(ApplicationRef);
   private readonly timeline = new TimelineCursor();
   private readonly cards = inject(CardsStore);
@@ -110,6 +110,10 @@ export class CardFlightsComponent {
     this.choreography.register({
       shatter: (id) => this.shatterNow(id),
       showLife: (owner, lifeId, next) => this.lives.show(owner, lifeId, next, this.game.state()),
+    });
+    // The game ended with your turn's draw still to take: the result does not wait for it
+    effect(() => {
+      if (this.game.ending()) untracked(() => this.turnDraw.giveUp());
     });
     afterRenderEffect({
       read: () => {

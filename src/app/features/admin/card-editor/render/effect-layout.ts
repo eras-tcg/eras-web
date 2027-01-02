@@ -225,7 +225,7 @@ function rich(
 ): { keyword: string; value: string | null; label: string }[] {
   const found: { keyword: string; value: string | null; label: string }[] = [];
   let last = 0;
-  for (const m of text.matchAll(/\[\[([^\]:]+)(?::([^\]]*))?\]\]/g)) {
+  for (const m of text.matchAll(/\[\[([^\]:]+)(?::((?:\[[^\]]*\]|[^\]])*))?\]\]/g)) {
     if (m.index > last) quoted(text.slice(last, m.index), momentos, out);
     const label = fill(m[1], m[2]);
     out.push({ t: 'piece', kind: 'keyword', label });
@@ -486,14 +486,15 @@ function drawSlot(
   return lay;
 }
 
-function pieceStyle(pieces: PieceTable, kind: PieceKind, label: string, style?: string): PieceStyle | null {
+/** A keyword's look is its name's: its value ("3", "[caballero]") has no say. */
+export function pieceStyle(pieces: PieceTable, kind: PieceKind, label: string, style?: string): PieceStyle | null {
   const table = { timing: pieces.timings, condition: pieces.conditions, keyword: pieces.keywords }[
     kind
   ];
   return (
     (style ? table[pieceKey(style)] : undefined) ??
     table[pieceKey(label)] ??
-    table[pieceKey(label.replace(/\s*\d+$/, ''))] ??
+    table[pieceKey(label.replace(/\s*(?:\d+|\[[^\]]*\])$/, ''))] ??
     null
   );
 }

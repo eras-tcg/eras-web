@@ -90,6 +90,8 @@ describe('effect-text', () => {
     expect(keyOf('Protección [Dragón]')).toMatchObject({ key: 'Protección {condición}' });
     const l = splitPieces([{ t: 'text', text: 'gana [[Furia {gemas}: 1]] hoy' }], cat, true);
     expect(show(l)).toBe('gana <Furia> 1 hoy');
+    const b = splitPieces([{ t: 'text', text: 'gana [[Protección {condición}:[Dragón]]].' }], cat, true);
+    expect(show(b)).toBe('gana <Protección> [Dragón].');
     expect(linesToEffects([splitPieces([{ t: 'text', text: 'Furia 2' }], cat, true)])).toEqual({
       effects: [],
       keywords: [{ keyword: 'Furia {gemas}', number: '2' }],

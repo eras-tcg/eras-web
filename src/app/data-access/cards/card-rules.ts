@@ -170,7 +170,7 @@ const fill = (text: string, value: string | number | null | undefined, all = fal
 
 /** Splits "text [[Keyword:3]] more" into text and keyword segments; returns the keywords found. */
 function tokenize(text: string, out: EffectSegment[], found: { keyword: string; value: string | null; rendered: string }[]): void {
-  const token = /\[\[([^\]:]+)(?::([^\]]*))?\]\]/g;
+  const token = /\[\[([^\]:]+)(?::((?:\[[^\]]*\]|[^\]])*))?\]\]/g;
   let last = 0;
   for (const match of text.matchAll(token)) {
     if (match.index > last) out.push({ kind: 'text', text: text.slice(last, match.index) });

@@ -12,6 +12,11 @@ export function isTimeJump(before: number | null | undefined, next: GameState): 
   return next.event === 'TIME_STEP' && (before == null || Math.abs((next.timelineAt ?? 0) - before) !== 1);
 }
 
+/** The game is over in this update (a surrender, a defeat, the room closed). */
+function isOver(update: GameState): boolean {
+  return update.status === 'POST_GAME' || update.status === 'FINISHED';
+}
+
 /**
  * The room's updates in line: while the board plays an animation they wait and are shown one by one once it ends,
  * so what an effect does is seen after its chain link is shown, not under it. Each one is shown a frame after the one
@@ -25,6 +30,11 @@ export class UpdateQueue {
    * shown as it is, without animating each move in between.
    */
   readonly jumped = signal(false);
+  /**
+   * The end of the game waits in line: what the board keeps on hold until the player acts (the turn's draw) must let
+   * go by itself, or the result would not be seen.
+   */
+  readonly ending = signal(false);
   /** The updates waiting, oldest first. */
   readonly incoming: GameState[] = [];
   /** An update is on its way (its prelude playing, or the frame before the next one). */
@@ -46,6 +56,7 @@ export class UpdateQueue {
   /** An update arrives: in line, and shown at once when nothing waits. */
   push(update: GameState): void {
     this.incoming.push(update);
+    if (isOver(update)) this.ending.set(true);
     this.drain();
   }
 
@@ -62,12 +73,12 @@ export class UpdateQueue {
         .then(() => {
           this.draining = false;
           const next = this.incoming.shift();
-          if (next) this.show(next);
+          if (next) this.reveal(next);
           this.frame(() => this.frame(() => this.drain()));
         });
       return;
     }
-    this.show(this.incoming.shift()!);
+    this.reveal(this.incoming.shift()!);
     if (!this.incoming.length) return;
     this.draining = true;
     this.frame(() =>
@@ -78,9 +89,15 @@ export class UpdateQueue {
     );
   }
 
+  private reveal(update: GameState): void {
+    this.ending.set(this.incoming.some(isOver));
+    this.show(update);
+  }
+
   /** Forgets what waits (leaving the room). */
   clear(): void {
     this.incoming.length = 0;
+    this.ending.set(false);
     this.draining = false;
   }
 }

@@ -89,6 +89,8 @@ export class GameStore {
   readonly jumped = this.updates.jumped;
   /** While the board plays an animation, the updates that arrive wait in line (see UpdateQueue). Errors are shown at once. */
   readonly holdUpdates = this.updates.hold;
+  /** The end of the game waits in line (see UpdateQueue). */
+  readonly ending = this.updates.ending.asReadonly();
   /** A replay of a kept game: read only, watched move by move (the time line's controls). */
   readonly replayRoom = computed(() => !!this.state()?.replay);
   /** The simulator's administrators (simulator_admin) may have a bot play their own side in the Sala de pruebas. */
@@ -332,8 +334,7 @@ export class GameStore {
       this.apply(update);
       return;
     }
-    this.incoming.push(update);
-    this.drain();
+    this.updates.push(update);
   }
 
   /** At once, without waiting for the updates in line; the socket too, or it would go on trying to come back to a room that is gone. */

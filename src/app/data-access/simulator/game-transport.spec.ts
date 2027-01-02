@@ -88,6 +88,23 @@ describe('GameStore transports', () => {
     expect(JSON.parse(stomp.published[1]).type).toBe('JOIN_ROOM');
   });
 
+  it.each(['online', 'offline'])('%s: the end of the game is told while the board holds the updates', async (mode) => {
+    if (mode === 'online') await store.connect('abc');
+    else await store.connectLocal({ decks: {}, userId: 'u1' }, []);
+    const events = made[0].events!;
+    events.message(state({ status: 'IN_PROGRESS' }));
+    store.holdUpdates.set(true);
+    events.message(state({ status: 'POST_GAME', winnerId: 'bot' }));
+    expect(store.state()?.status).toBe('IN_PROGRESS');
+    expect(store.ending()).toBe(true);
+
+    // The board lets go: the result shows
+    store.holdUpdates.set(false);
+    TestBed.tick();
+    await vi.waitFor(() => expect(store.state()?.status).toBe('POST_GAME'));
+    expect(store.ending()).toBe(false);
+  });
+
   it('offline: the local transport takes the room "local" with the configuration and the decks; the same messages make the state', async () => {
     const decks = [{ id: 'deck-st1', deckName: 'ST1', cards: [] }];
     await store.connectLocal({ decks: {}, userId: 'u1' }, decks);

@@ -160,11 +160,13 @@ test('sin conexión, con internet disponible: se recorren todos los módulos y n
     await expect(page, url).toHaveURL(/\/home$/);
     expect(servers!.backendHits, url).toEqual([]);
   }
-  // The missions off the hub, and coming back to the app or to the internet
-  await open(page, '/cards');
-  await expect(page.locator('eras-cards-page')).toBeVisible();
-  await page.getByRole('button', { name: /Misiones/ }).click();
+  // The missions' link in the top bar, and coming back to the app or to the internet
+  await open(page, '/play');
+  await expect(page.locator('eras-play-page')).toBeVisible();
+  await page.getByRole('link', { name: /Misiones/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('Necesita conexión');
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page).toHaveURL(/\/play$/);
   await context.setOffline(true);
   await page.waitForTimeout(300);
   await context.setOffline(false);

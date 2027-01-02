@@ -1,8 +1,8 @@
 {
-  "commit": "ad7cf8397d6286db5c3c94df95e77dc650006289",
+  "commit": "c99c1794de2713fc9d0d2294fe3b17bcd6e0a6e2",
   "dirty": false,
-  "subject": "fix(cards): Cofre Mímico is summoned into the Retaguardia",
-  "copiedAt": "2027-01-01T21:47:01.511Z",
+  "subject": "feat(motor): cartas de T14 (armas, enanos y gnomos) con sus piezas nuevas",
+  "copiedAt": "2027-01-02T17:25:58.850Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

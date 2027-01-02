@@ -22,6 +22,8 @@ export interface ChoreographySteps {
   charge(attackerId: string, targetId: string | null, attackerOwner: string | null): Promise<void>;
   /** The combat shown big (a clash, or direct damage with the life lost) from the next update; done when it goes. */
   reveal(next: GameState, event: GameEvent): Promise<void>;
+  /** The cards excavated leave the deck one by one, face up; done when all of them have been seen. */
+  excavate(next: GameState, event: GameEvent): Promise<void>;
   /** A card breaks where it lies (destroyed); done when it is gone. */
   shatter(instanceId: string): Promise<void>;
   /** The life lost turns face up on top of the lives and stays there until the update is shown (then it flies). */
@@ -29,7 +31,7 @@ export interface ChoreographySteps {
 }
 
 /** Events that play before their update is shown. */
-const PLAYED = new Set(['ATTACK_DECLARED', 'BLOCK', 'CLASH', 'LIFE_DAMAGE', 'DESTROY', 'SACRIFICE', 'EFFECT_ACTIVATED']);
+const PLAYED = new Set(['ATTACK_DECLARED', 'BLOCK', 'CLASH', 'LIFE_DAMAGE', 'DESTROY', 'SACRIFICE', 'EFFECT_ACTIVATED', 'EXCAVATE']);
 
 /**
  * One animation at a time: what an update does is played on the table as it still is, step by step, before the update
@@ -38,7 +40,7 @@ const PLAYED = new Set(['ATTACK_DECLARED', 'BLOCK', 'CLASH', 'LIFE_DAMAGE', 'DES
  * when the combat reaches the clash or the direct damage (the attacker strikes, then the combat is shown big), then
  * what it destroys breaks where it lies, and the life it took turns face up on top of the lives; a moment later the
  * update is shown: the cards go to their zones (cards flying there) and the field settles. A card destroyed by an
- * effect breaks first the same way.
+ * effect breaks first the same way. The cards an effect excavates are seen one by one before anything that follows.
  */
 @Injectable()
 export class BoardChoreography {
@@ -96,8 +98,8 @@ export class BoardChoreography {
     const shattered = new Set<string>();
     // Attackers that already struck in a clash: the damage they carry through to the lives (Perforante) needs no second blow
     const struck = new Set<string>();
-    const breakAfter = async (seq: number) => {
-      const due = broken.filter((d) => d.seq > seq && !shattered.has(d.cardInstanceId!));
+    const breakAfter = async (seq: number, before = Infinity) => {
+      const due = broken.filter((d) => d.seq > seq && d.seq < before && !shattered.has(d.cardInstanceId!));
       due.forEach((d) => shattered.add(d.cardInstanceId!));
       await Promise.all(due.map((d) => this.steps.shatter?.(d.cardInstanceId!) ?? Promise.resolve()));
       due.forEach((d) => this.played.add(d.seq));
@@ -142,6 +144,11 @@ export class BoardChoreography {
             this.steps.showLife?.(defenderId, e.cardInstanceId, next);
           }
           await this.steps.reveal?.(next, e);
+        } else if (e.type === 'EXCAVATE') {
+          this.played.add(e.seq);
+          // What was sacrificed before it (Demoledor Kuwal) is gone first
+          await breakAfter(-1, e.seq);
+          await this.steps.excavate?.(next, e);
         }
       }
       // What an effect destroyed (no combat): it breaks where it lies

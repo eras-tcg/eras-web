@@ -262,6 +262,7 @@ export type GameEventType =
   | 'EFFECT_RESOLVED'
   | 'EFFECT_DECLINED'
   | 'LOOK_TOP'
+  | 'EXCAVATE'
   | 'ADD_TO_HAND'
   | 'TRIBUTE'
   | 'DRAW'
@@ -308,6 +309,8 @@ export interface GameEventData {
   sourceName?: string;
   label?: string;
   link?: number;
+  /** EXCAVATE: the cards revealed, in order (without their ids), and which one met what was looked for. */
+  cards?: { name: string | null; imageUrl: string | null; found: boolean }[];
   [key: string]: unknown;
 }
 

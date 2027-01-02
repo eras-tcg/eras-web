@@ -1,8 +1,8 @@
 {
-  "commit": "ad7cf8397d6286db5c3c94df95e77dc650006289",
+  "commit": "db848f24146a548f739d9625b873bfeacfbecba8",
   "dirty": false,
-  "subject": "fix(cards): Cofre Mímico is summoned into the Retaguardia",
-  "copiedAt": "2027-01-01T21:47:01.511Z",
+  "subject": "fix(cards): «esta carta» no pide elegir, rituales por coste o nivel y revisión de T1 a T13",
+  "copiedAt": "2027-01-02T16:52:58.372Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

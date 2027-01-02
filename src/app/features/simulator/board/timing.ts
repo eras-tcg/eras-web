@@ -72,6 +72,10 @@ const BASE = {
   phaseShow: 1700,
   /** The players face to face at the start. */
   matchStart: 2800,
+  /** An excavated card leaving the deck and turning face up; all of them seen for a moment; the table coming back. */
+  excavate: 420,
+  excavateHold: 900,
+  excavateOut: 180,
   /** A card revealed from a hand. */
   handReveal: HAND_REVEAL_MS,
 } as const;

@@ -899,6 +899,16 @@ function max(_this__u8e3s4) {
   }
   return max;
 }
+function first_0(_this__u8e3s4) {
+  if (_this__u8e3s4.m())
+    throw NoSuchElementException_init_$Create$_0('List is empty.');
+  return _this__u8e3s4.l(0);
+}
+function last(_this__u8e3s4) {
+  if (_this__u8e3s4.m())
+    throw NoSuchElementException_init_$Create$_0('List is empty.');
+  return _this__u8e3s4.l(get_lastIndex_2(_this__u8e3s4));
+}
 function indexOf_5(_this__u8e3s4, element) {
   return _this__u8e3s4.s(element);
 }
@@ -925,19 +935,19 @@ function drop(_this__u8e3s4, n) {
     if (resultSize <= 0)
       return emptyList();
     if (resultSize === 1)
-      return listOf(last(_this__u8e3s4));
+      return listOf(last_0(_this__u8e3s4));
     list = ArrayList_init_$Create$_0(resultSize);
     if (isInterface(_this__u8e3s4, KtList)) {
       if (isInterface(_this__u8e3s4, RandomAccess)) {
         var inductionVariable = n;
-        var last_0 = _this__u8e3s4.k();
-        if (inductionVariable < last_0)
+        var last = _this__u8e3s4.k();
+        if (inductionVariable < last)
           do {
             var index = inductionVariable;
             inductionVariable = inductionVariable + 1 | 0;
             list.f(_this__u8e3s4.l(index));
           }
-           while (inductionVariable < last_0);
+           while (inductionVariable < last);
       } else {
         // Inline function 'kotlin.collections.iterator' call
         var _iterator__ex2g4s = _this__u8e3s4.t(n);
@@ -1028,28 +1038,18 @@ function filterNotNullTo_0(_this__u8e3s4, destination) {
   }
   return destination;
 }
-function first_0(_this__u8e3s4) {
-  if (_this__u8e3s4.m())
-    throw NoSuchElementException_init_$Create$_0('List is empty.');
-  return _this__u8e3s4.l(0);
-}
-function last(_this__u8e3s4) {
+function last_0(_this__u8e3s4) {
   if (isInterface(_this__u8e3s4, KtList))
-    return last_0(_this__u8e3s4);
+    return last(_this__u8e3s4);
   else {
     var iterator = _this__u8e3s4.h();
     if (!iterator.i())
       throw NoSuchElementException_init_$Create$_0('Collection is empty.');
-    var last = iterator.j();
+    var last_0 = iterator.j();
     while (iterator.i())
-      last = iterator.j();
-    return last;
+      last_0 = iterator.j();
+    return last_0;
   }
-}
-function last_0(_this__u8e3s4) {
-  if (_this__u8e3s4.m())
-    throw NoSuchElementException_init_$Create$_0('List is empty.');
-  return _this__u8e3s4.l(get_lastIndex_2(_this__u8e3s4));
 }
 function single_0(_this__u8e3s4) {
   if (isInterface(_this__u8e3s4, KtList))
@@ -13619,6 +13619,7 @@ export {
   filterNotNull as filterNotNullhujglslymx1l,
   filterNotNull_0 as filterNotNull3qfgcwmxhwfxe,
   firstOrNull as firstOrNull1982767dljvdy,
+  first_0 as first58ocm7j58k3q,
   first as first28gmhyvs4kf06,
   getOrNull_0 as getOrNull1go7ef9ldk0df,
   getValue as getValue48kllevslyh6,
@@ -13629,7 +13630,7 @@ export {
   get_lastIndex_0 as get_lastIndex1y2f6o9u8hnf7,
   get_lastIndex_2 as get_lastIndex1yw0x4k50k51w,
   lastOrNull as lastOrNull1aq5oz189qoe1,
-  last_0 as last1vo29oleiqj36,
+  last as last1vo29oleiqj36,
   linkedMapOf as linkedMapOf1is69t4zkcfr3,
   listOfNotNull as listOfNotNull2woi2boe01ub4,
   listOf as listOfvhqybd2zx248,

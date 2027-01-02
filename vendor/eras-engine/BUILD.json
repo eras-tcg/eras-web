@@ -1,8 +1,8 @@
 {
-  "commit": "4200ff6148b33484cb6e83778e5861d2bb835f39",
+  "commit": "12980c67708627198c0e2903a74301f8fe169337",
   "dirty": false,
-  "subject": "Requerimientos de invocación especial revisados contra el texto de todas las cartas",
-  "copiedAt": "2027-01-02T19:39:56.440Z",
+  "subject": "Samael, Uriel y Fausto: requerimiento de invocación especial programado",
+  "copiedAt": "2027-01-02T19:53:30.663Z",
   "files": [
     "bot-resources.json",
     "card-bundle.json",

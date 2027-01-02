@@ -12,19 +12,27 @@ import { ServerWarmupService } from '@core/server/server-warmup.service';
 import { WarmupScreenComponent } from '@core/server/warmup-screen.component';
 import { CardBackService } from '@core/theme/card-back.service';
 import { ThemeService } from '@core/theme/theme.service';
+import { AppStart } from '@core/start/app-start';
+import { StartPage } from '@features/start/start.page';
 
 @Component({
   selector: 'eras-root',
-  imports: [RouterOutlet, WarmupScreenComponent, GameStartingComponent, RotateOverlayComponent],
+  imports: [RouterOutlet, StartPage, WarmupScreenComponent, GameStartingComponent, RotateOverlayComponent],
   // The browser with a backend that sleeps (AWS): nothing loads until it is up (unless there is no connection: then
-  // what works offline). The installed app is local-first: it always shows the site, and the warm-up only while it
-  // connects (over the site, which stays as it was)
+  // what works offline). The installed app is local-first: it opens on its start screen, which tells how connecting goes;
+  // then it always shows the site, and the warm-up only while it connects (over the site, which stays as it was)
   template: `@if (connection.siteShown()) {
       <router-outlet />
     } @else {
       <eras-warmup-screen />
     }
-    @if (connection.warmupShown()) {
+    @if (start.shown()) {
+      @defer (on immediate) {
+        <eras-start-page />
+      } @placeholder {
+        <div class="start"></div>
+      }
+    } @else if (connection.warmupShown()) {
       <eras-warmup-screen class="over" />
     }
     @if (gameServer.shown()) {
@@ -33,7 +41,8 @@ import { ThemeService } from '@core/theme/theme.service';
     @if (connection.notice(); as notice) {
       <p class="notice" role="status">{{ notice }}</p>
     }
-    @if (screen.installed) {
+    <!-- (The start screen is fine held either way) -->
+    @if (screen.installed && !start.shown()) {
       <eras-rotate-overlay />
     }`,
   styles: `
@@ -41,6 +50,12 @@ import { ThemeService } from '@core/theme/theme.service';
       position: fixed;
       inset: 0;
       z-index: 1110;
+    }
+    .start {
+      position: fixed;
+      inset: 0;
+      z-index: 1110;
+      background: var(--color-hub-scrim);
     }
     .notice {
       position: fixed;
@@ -66,6 +81,8 @@ export class App {
   protected readonly cardBack = inject(CardBackService);
   protected readonly warmup = inject(ServerWarmupService);
   protected readonly connection = inject(ConnectionService);
+  /** The installed app's start screen ("Jugar"). */
+  protected readonly start = inject(AppStart);
   protected readonly gameServer = inject(GameServerService);
   protected readonly screen = inject(AppScreen);
   /** The player's preferences kept with their account (read on signing in, saved as they change). */

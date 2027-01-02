@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SwUpdate, VersionEvent } from '@angular/service-worker';
 import { Subject } from 'rxjs';
+import { APP_MODE } from '../server/server-access';
 import { VersionService, inGame, safeToUpdate, versionBanner } from './version.service';
 
 describe('versionBanner', () => {
@@ -100,6 +101,30 @@ describe('VersionService with the service worker', () => {
     sw.checkForUpdate.mockClear();
     TestBed.inject(VersionService).start();
     expect(sw.checkForUpdate).toHaveBeenCalled();
+  });
+
+  it('the installed app without the server does not look for versions', () => {
+    sw.checkForUpdate.mockClear();
+    TestBed.overrideProvider(APP_MODE, { useValue: 'app' });
+    TestBed.inject(VersionService).start();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(sw.checkForUpdate).not.toHaveBeenCalled();
+  });
+
+  it('takes the latest version before going in, once; without one, or without an answer in time, it goes on', async () => {
+    sessionStorage.clear();
+    const version = TestBed.inject(VersionService);
+    sw.checkForUpdate.mockResolvedValueOnce(false);
+    expect(await version.updateNow(1000)).toBe(false);
+    sw.checkForUpdate.mockReturnValueOnce(new Promise(() => undefined));
+    expect(await version.updateNow(10)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    const before = vi.fn();
+    expect(await version.updateNow(1000, before)).toBe(true);
+    expect(before).toHaveBeenCalledTimes(1);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(await version.updateNow(1000)).toBe(false);
+    sessionStorage.clear();
   });
 
   it('asks the service worker (not index.html) when checking', async () => {

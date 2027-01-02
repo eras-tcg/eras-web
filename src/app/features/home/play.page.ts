@@ -166,8 +166,8 @@ export class PlayPage {
         await this.router.navigate(['/simulator', roomId, 'board']);
         return;
       }
-      // The installed app connects first (local-first): the warm-up shows while the server wakes up
-      const connected = await this.connection.connect('/play');
+      // The installed app without the server offers to connect first
+      const connected = await this.connection.ask('/play');
       if (connected !== 'connected') return;
       const { roomId } = await firstValueFrom(this.rooms.create(mode === 'tests', mode === 'bot'));
       await this.game.connect(roomId);

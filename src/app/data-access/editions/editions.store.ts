@@ -7,7 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { Edition, EditionSaveRequest } from './edition.model';
 import { isHiddenEdition, isTestEdition, sortEditions } from './edition-rules';
 import { EditionsApi } from './editions.api';
-import { SharedLoad } from '../shared/shared-load';
+import { SharedLoad, changed } from '../shared/shared-load';
 
 /** Where the last editions read are kept on the device (IndexedDB "eras"/kv): the installed app shows them before connecting. */
 const KEPT_KEY = 'editions';
@@ -56,15 +56,27 @@ export class EditionsStore {
     return this.loader.run(force);
   }
 
+  /** Reads them again behind the screen (Freshness) and takes them only if something changed. */
+  async refresh(): Promise<void> {
+    if (!untracked(this.loaded)) return this.load();
+    if (!this.access.allowed() || !this.network.online()) return;
+    const items = await firstValueFrom(this.api.list()).catch(() => null);
+    if (items && changed(this.items(), items)) this.keep(items);
+  }
+
+  private keep(items: Edition[]): void {
+    this.items.set(items);
+    void import('@core/storage/kv-store').then(({ erasStore }) => erasStore.set(KEPT_KEY, items)).catch(() => undefined);
+  }
+
   private async fetch(): Promise<void> {
     if (!this.access.allowed() || !this.network.online()) return this.loadKept();
     this.loading.set(true);
     this.error.set(null);
     try {
       const items = await firstValueFrom(this.api.list());
-      this.items.set(items);
+      this.keep(items);
       this.loaded.set(true);
-      void import('@core/storage/kv-store').then(({ erasStore }) => erasStore.set(KEPT_KEY, items)).catch(() => undefined);
     } catch (e) {
       if (isUnreachable(e)) await this.loadKept();
       if (!this.items().length) this.error.set(apiErrorMessage(e, 'No se pudieron cargar las ediciones'));

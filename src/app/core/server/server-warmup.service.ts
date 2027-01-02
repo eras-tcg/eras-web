@@ -1,5 +1,6 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { environment } from '@env';
+import { ServerAccess } from './server-access';
 
 /** Whether the backend can be used: always, or (a backend that sleeps) once it has started. */
 export type ServerState = 'checking' | 'waking' | 'ready' | 'failed' | 'offline';
@@ -21,6 +22,7 @@ const GIVE_UP_MS = 4 * 60_000;
 @Injectable({ providedIn: 'root' })
 export class ServerWarmupService {
   private readonly wakeUrl = inject(WAKE_URL);
+  private readonly access = inject(ServerAccess);
   private readonly stateSignal = signal<ServerState>(this.wakeUrl ? (isOffline() ? 'offline' : 'checking') : 'ready');
   readonly state = this.stateSignal.asReadonly();
   readonly ready = computed(() => this.stateSignal() === 'ready');
@@ -35,6 +37,8 @@ export class ServerWarmupService {
   /** Seconds since it started waiting for the backend. */
   readonly waited = signal(0);
   private running: Promise<void> | null = null;
+  /** Changes when the wait under way is given up (stop()). */
+  private generation = 0;
 
   /** Checks (and wakes) the backend once; later calls wait for the same check. */
   start(): Promise<void> {
@@ -43,8 +47,26 @@ export class ServerWarmupService {
       this.whenOnline();
       return Promise.resolve();
     }
-    this.running ??= this.run().finally(() => (this.running = null));
+    if (!this.running) {
+      const running = this.run().finally(() => {
+        if (this.running === running) this.running = null;
+      });
+      this.running = running;
+    }
     return this.running;
+  }
+
+  /** The installed app goes on without the server: it is not asked (nor woken up) any more. */
+  stop(): void {
+    if (!this.wakeUrl) return;
+    this.generation++;
+    this.running = null;
+    this.stateSignal.set(isOffline() ? 'offline' : 'checking');
+  }
+
+  /** Whether the backend answers now, without waking it up. */
+  answers(): Promise<boolean> {
+    return this.healthy();
   }
 
   /** The backend stopped answering while the site was open (it went to sleep): wake it up again. */
@@ -60,7 +82,11 @@ export class ServerWarmupService {
   }
 
   private async run(): Promise<void> {
-    if (await this.healthy()) {
+    const generation = this.generation;
+    const stopped = () => generation !== this.generation;
+    const healthy = await this.healthy();
+    if (stopped()) return;
+    if (healthy) {
       this.stateSignal.set('ready');
       return;
     }
@@ -70,8 +96,11 @@ export class ServerWarmupService {
     await this.wake();
     while (Date.now() - started < GIVE_UP_MS) {
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+      if (stopped()) return;
       this.waited.set(Math.round((Date.now() - started) / 1000));
-      if (await this.healthy()) {
+      const up = await this.healthy();
+      if (stopped()) return;
+      if (up) {
         this.stateSignal.set('ready');
         return;
       }
@@ -92,6 +121,8 @@ export class ServerWarmupService {
       () => {
         this.waitingForNetwork = false;
         this.stateSignal.set('checking');
+        // The installed app playing without the server: the internet coming back does not connect it
+        if (!this.access.allowed()) return;
         void this.start().finally(() => this.shownOffline.set(false));
       },
       { once: true },

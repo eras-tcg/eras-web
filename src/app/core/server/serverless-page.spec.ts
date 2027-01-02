@@ -69,8 +69,9 @@ describe('the download page without the server', () => {
     const { connection, calls, router } = openOn('/descargar', 'app');
     expect(calls).toEqual([]);
     expect(connection.warmupShown()).toBe(false);
+    // Nor does going on: the start screen is where it connects
     await router.navigateByUrl('/login');
-    expect(calls).toEqual(['/api/drive/health']);
+    expect(calls).toEqual([]);
   });
 
   it('opens without a session; the rest of the site still asks for one', () => {

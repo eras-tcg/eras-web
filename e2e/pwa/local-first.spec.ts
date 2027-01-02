@@ -1,7 +1,7 @@
 import { Browser, BrowserContext, Page, expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { E2E_USER, endTurn, signIn } from '../fixtures';
+import { E2E_USER, endTurn, enterOffline, signIn } from '../fixtures';
 import { AWS_ROOT, CORS_IMAGES_PORT, PWA_PORT, PwaServers, startPwaServers } from './pwa-server';
 
 /**
@@ -120,6 +120,7 @@ test('la app instalada abre sin despertar al servidor, juega sin conexión y con
 
   // 1. Opened: the hub, nothing asked to the backend (not even after the background prefetch's delay)
   await page.goto(`${BASE}/`);
+  await enterOffline(page);
   await expect(page).toHaveURL(/\/home$/);
   const connect = page.getByRole('button', { name: /Conectar con el servidor/ });
   await expect(connect).toBeVisible();
@@ -192,6 +193,11 @@ test('la app instalada abre sin despertar al servidor, juega sin conexión y con
   await expect(connect).toContainText('Sin conectar');
   expect(servers!.backendHits).toEqual([]);
   await page.getByRole('link', { name: /Tienda.*necesita conexión/ }).first().click();
+  // It is offered, never done by itself
+  await expect(page.getByRole('dialog')).toContainText('Necesita conexión');
+  await page.waitForTimeout(1000);
+  expect(servers!.backendHits).toEqual([]);
+  await page.getByRole('dialog').getByRole('button', { name: 'Conectar' }).click();
   await expect(page.getByText('Encendiendo el servidor…')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Seguir sin conexión' })).toBeVisible();
   await page.screenshot({ path: join(SHOTS, 'local-first-conectando.png') });
@@ -237,6 +243,7 @@ test('una partida sin conexión se guarda en el dispositivo y se envía al conec
   await installed(page);
   await keptFromAnEarlierVisit(page);
   await page.goto(`${BASE}/home`);
+  await enterOffline(page);
   const connect = page.getByRole('button', { name: /Conectar con el servidor/ });
   await expect(connect).toContainText('Sin conectar');
 
@@ -288,6 +295,7 @@ test('"Conectar" en la app instalada: el estado Conectando… y luego Conectado'
   await installed(page);
   await keptFromAnEarlierVisit(page);
   await page.goto(`${BASE}/home`);
+  await enterOffline(page);
   const connect = page.getByRole('button', { name: /Conectar con el servidor/ });
   await expect(connect).toBeVisible();
   await page.waitForTimeout(2000);

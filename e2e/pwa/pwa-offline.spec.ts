@@ -1,7 +1,7 @@
 import { Page, expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { E2E_USER, endTurn, signIn } from '../fixtures';
+import { E2E_USER, endTurn, enterOffline, signIn } from '../fixtures';
 import { PLAIN_IMAGES_PORT, PWA_PORT, PwaServers, startPwaServers } from './pwa-server';
 
 /**
@@ -100,6 +100,7 @@ test('la app instalada abre y juega contra el bot sin conexión, con el mazo pro
   await context.setOffline(true);
   await standalone(page);
   await page.goto(`${BASE}/`);
+  await enterOffline(page);
   await expect(page).toHaveURL(/\/play$/);
   await expect(page.getByText(/Sin conexión\. Puedes jugar contra el bot sin conexión/)).toBeVisible();
   // The server's modes are not offered without the connection

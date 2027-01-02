@@ -4,6 +4,8 @@ import { ShellComponent } from '@core/layout/shell.component';
 import { ADMIN_PERMISSIONS } from '@core/navigation/admin-tools';
 import { offlineLaunchGuard } from '@core/pwa/offline-launch';
 import { connectionGuard } from '@core/server/connection.service';
+import { startGuard } from '@core/start/app-start';
+import { latestVersionGuard } from '@core/version/latest-version.guard';
 
 /** Each feature is lazy-loaded. The whole site needs a session except login, validate and descargar (accounts are created privately). */
 export const routes: Routes = [
@@ -21,8 +23,8 @@ export const routes: Routes = [
   {
     path: '',
     component: ShellComponent,
-    // The installed app connects to the server before a screen that needs it (local-first, routeNeedsServer)
-    canActivateChild: [loginRequiredGuard, connectionGuard],
+    // The installed app: the start screen first; then a screen that needs the server offers to connect (routeNeedsServer)
+    canActivateChild: [startGuard, loginRequiredGuard, connectionGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'home' },
       {
@@ -238,12 +240,14 @@ export const routes: Routes = [
         path: 'simulator',
         title: 'Simulador · ERAS',
         canMatch: [authGuard],
+        canActivate: [latestVersionGuard],
         loadComponent: () => import('@features/simulator/lobby.page').then((m) => m.LobbyPage),
       },
       {
         path: 'simulator/:roomId',
         title: 'Simulador · ERAS',
         canMatch: [authGuard],
+        canActivate: [latestVersionGuard],
         loadComponent: () => import('@features/simulator/lobby.page').then((m) => m.LobbyPage),
       },
       {

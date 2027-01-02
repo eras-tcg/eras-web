@@ -93,7 +93,7 @@ export class AppToolsComponent {
 
   /** Off the hub menus the missions open over the screen, which stays where it was (their screen without the dialog). */
   protected async openMissions(): Promise<void> {
-    if ((await this.connection.connect('/missions')) !== 'connected') return;
+    if ((await this.connection.ask('/missions')) !== 'connected') return;
     if (this.missionsDialog) this.modal.open(await this.missionsDialog());
     else void this.router.navigateByUrl('/missions');
   }

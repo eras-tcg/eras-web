@@ -2,6 +2,7 @@ import { Location } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanActivateChildFn, NavigationStart, Router } from '@angular/router';
 import { filter, take } from 'rxjs';
+import { ModalService } from '@ui/surfaces/modal/modal.service';
 import { AuthService } from '../auth/auth.service';
 import { ConnectionEvent, ConnectionState, connectionView, nextConnectionState } from './connection';
 import { OnlineStatus } from './online-status';
@@ -16,8 +17,8 @@ const NOTICE_MS = 5000;
 const NO_INTERNET = 'Sin internet: conéctate a una red para usar lo que necesita el servidor. Puedes seguir jugando sin conexión.';
 
 /**
- * Connecting the installed app to the server (local-first, ServerAccess): on "Conectar" or when the player opens
- * something that needs the server. It wakes the server up (the warm-up screen shows only then), lets the site talk to
+ * Connecting the installed app to the server (local-first, ServerAccess), only when the player says so: "Jugar" on the
+ * start screen, "Conectar", or accepting it when something needs the server (ask()). It wakes the server up (the warm-up screen shows only then), lets the site talk to
  * it (the stores load, the decks kept for offline are synced: DataPrefetch) and checks the session (expired: the
  * login, as usual). Once connected it stays connected for the visit. In the browser everything is as it always was:
  * the server is checked (and woken up) on opening the site, and connect() resolves at once.
@@ -30,6 +31,7 @@ export class ConnectionService {
   private readonly network = inject(OnlineStatus);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+  private readonly modal = inject(ModalService);
   /** The backend sleeps (AWS): connecting shows the warm-up while it wakes up. */
   private readonly sleeps = !!inject(WAKE_URL);
 
@@ -39,7 +41,7 @@ export class ConnectionService {
   readonly state = this.stateSignal.asReadonly();
   /** What "Conectar" shows (Sin conectar / Conectando… / Conectado / Sin internet). */
   readonly view = computed(() => connectionView(this.stateSignal(), this.network.online()));
-  /** Not connected yet (the installed app only): what needs the server shows it, and opening it connects first. */
+  /** Not connected yet (the installed app only): what needs the server shows it, and opening it offers to connect. */
   readonly needsConnect = this.access.needsConnect;
   /** The visit opened on a page that needs nothing from the server (isServerlessPage): it has not been asked yet. */
   private readonly serverNotNeeded = signal(false);
@@ -86,14 +88,22 @@ export class ConnectionService {
 
   private wakeOnStart(): void {
     const connectedThisSession = this.access.connected() && this.installed;
-    const signedIn = this.auth.isAuthenticated();
-    if (!shouldWakeServerOnStart({ mode: this.access.mode, connectedThisSession, signedIn })) return;
-    if (this.installed && !this.access.connected()) {
-      // Nobody signed in: the login needs the server, so the app is connected as the browser is
-      this.access.markConnected();
-      this.stateSignal.set('connected');
-    }
-    void this.warmup.start();
+    if (shouldWakeServerOnStart({ mode: this.access.mode, connectedThisSession })) void this.warmup.start();
+  }
+
+  /**
+   * Something the player opened needs the server: says so and offers to connect, which is theirs to decide. Resolves at
+   * once when already connected (always in the browser). `target`: where they were going.
+   */
+  async ask(target?: string): Promise<ConnectResult> {
+    if (this.access.allowed()) return 'connected';
+    if (!this.network.online()) return this.connect(target);
+    const yes = await this.modal.confirm({
+      title: 'Necesita conexión',
+      message: 'Estás jugando sin conexión y esto necesita el servidor. Encenderlo puede tardar alrededor de un minuto.',
+      confirmLabel: 'Conectar',
+    });
+    return yes ? this.connect(target) : 'cancelled';
   }
 
   /**
@@ -128,16 +138,24 @@ export class ConnectionService {
   disconnect(): void {
     if (!this.installed || this.stateSignal() !== 'connected') return;
     this.generation++;
+    this.warmup.stop();
     this.running = null;
     this.target = null;
     this.access.markDisconnected();
     this.dispatch('disconnect');
   }
 
-  /** "Seguir sin conexión": back to the app without the server (the warm-up may go on behind; nothing waits for it). */
+  /** Without the server, whatever was going on: connecting or connected ("Jugar sin conexión" on the start screen). */
+  leave(): void {
+    this.disconnect();
+    this.cancel();
+  }
+
+  /** "Seguir sin conexión": back to the app without the server, which is not asked any more. */
   cancel(): void {
     this.generation++;
     this.stopWaiting?.();
+    this.warmup.stop();
     this.running = null;
     this.target = null;
     this.dispatch('cancel');
@@ -180,20 +198,17 @@ export class ConnectionService {
 }
 
 /**
- * On the shell's screens: in the installed app, a screen that needs the server (routeNeedsServer) connects first (the
- * warm-up shows), then opens. If it cannot connect, the ones with a copy on the device (worksFromDevice: the cards, the
- * player's decks and the deck builder) open with it; the others do not open (the first screen of a visit falls back to
- * the home). The browser, and the app once connected, go straight through.
+ * On the shell's screens: in the installed app without the server, the screens with a copy on the device
+ * (worksFromDevice: the cards, the player's decks and the deck builder) open with it, internet or not, and one that
+ * needs the server (routeNeedsServer) says so and offers to connect: nothing connects by itself. Not connected, it does
+ * not open (the first screen of a visit falls back to the home). The browser, and the app once connected, go straight through.
  */
 export const connectionGuard: CanActivateChildFn = async (_route, state) => {
   const connection = inject(ConnectionService);
-  if (!connection.needsConnect() || !routeNeedsServer(state.url)) return true;
+  if (!connection.needsConnect() || !routeNeedsServer(state.url) || worksFromDevice(state.url)) return true;
   const router = inject(Router);
-  const kept = worksFromDevice(state.url);
-  if (kept && !inject(OnlineStatus).online()) return true;
-  const result = await connection.connect(state.url);
+  const result = await connection.ask(state.url);
   if (result === 'connected') return true;
   if (result === 'login') return false;
-  if (kept) return true;
   return router.navigated ? false : router.createUrlTree(['/home']);
 };

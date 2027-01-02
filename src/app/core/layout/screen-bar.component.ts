@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SweepIconComponent } from '@ui/primitives/sweep-icon/sweep-icon.component';
-import { ScreenLink, isAdminScreen, parentScreen } from '../navigation/screens';
+import { ScreenLink, isAdminScreen, parentScreen, screenPath } from '../navigation/screens';
 import { AppToolsComponent } from './app-tools.component';
 
 /**
@@ -100,12 +100,7 @@ export class ScreenBarComponent {
   readonly back = input<ScreenLink>();
 
   // The page's own route (the bar lives inside it): a page is recreated for each screen, so reading it once is enough
-  private readonly path =
-    '/' +
-    inject(ActivatedRoute)
-      .snapshot.pathFromRoot.flatMap((r) => r.url.map((s) => s.path))
-      .filter(Boolean)
-      .join('/');
+  private readonly path = screenPath(inject(ActivatedRoute));
   private readonly routeParent = parentScreen(this.path);
   protected readonly admin = isAdminScreen(this.path);
   protected readonly parent = computed(() => this.back() ?? this.routeParent);

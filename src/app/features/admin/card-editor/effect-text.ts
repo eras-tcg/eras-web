@@ -70,7 +70,7 @@ function keywordKey(cat: PieceCatalog, label: string, after: string): string {
 function richSegs(text: string, cat: PieceCatalog): Seg[] {
   const out: Seg[] = [];
   let last = 0;
-  for (const m of text.matchAll(/\[\[([^\]:]+)(?::([^\]]*))?\]\]/g)) {
+  for (const m of text.matchAll(/\[\[([^\]:]+)(?::((?:\[[^\]]*\]|[^\]])*))?\]\]/g)) {
     if (m.index > last) out.push({ t: 'text', text: text.slice(last, m.index) });
     const key = m[1];
     const label = cat.keywords.find((k) => k.key === key)?.label ?? baseName(key);
@@ -225,7 +225,7 @@ export function splitPieces(line: Line, cat: PieceCatalog, final = false): Line 
       return `${before}${s.label}${after}`;
     })
     .join('')
-    .replace(/\[\[([^\]:]+)(?::\s*([^\]]*))?\]\]/g, (_, key: string, value?: string) =>
+    .replace(/\[\[([^\]:]+)(?::\s*((?:\[[^\]]*\]|[^\]])*))?\]\]/g, (_, key: string, value?: string) =>
       value?.trim() ? `${baseName(key)} ${value.trim()}` : baseName(key),
     );
   const out: Line = [];

@@ -6,6 +6,7 @@ import {
   layoutAt,
   layoutFit,
   pieceKey,
+  pieceStyle,
 } from './effect-layout';
 import { PieceTable } from './spec.model';
 
@@ -98,6 +99,17 @@ describe('effect-layout', () => {
       '<Provocar 4> (al entrar al paso de bloqueo: puedes elegir 1 enemigo nivel 4 o menor; debe declarar bloqueo si puede.) | ' +
         '<En Invocación> <por efecto> <Imbloqueable>. (Imbloqueable: esta carta no puede ser bloqueada.)',
     );
+  });
+
+  it('keeps the brackets of a value and the look of its keyword (Escudo De Primera Línea)', () => {
+    const t = tokens.effect({
+      effectBlocks: [
+        { activationCondition: '', cost: '', resolution: 'tiene [[Protección {condición}:[caballero]]].' },
+      ],
+    });
+    expect(text(t)).toBe('tiene <Protección [caballero]>.');
+    const shown = { ...pieces, keywords: { proteccion: style } };
+    expect(pieceStyle(shown, 'keyword', 'Protección [caballero]')).toBe(style);
   });
 
   it('keeps a condition that brings its colon and writes "1 vez"', () => {

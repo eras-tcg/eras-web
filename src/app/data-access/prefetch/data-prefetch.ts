@@ -48,5 +48,7 @@ export class DataPrefetch {
     void this.cards.load();
     // Its own chunk: what keeps the decks for offline is not part of the first screen's code
     void import('../simulator/offline-library-sync').then((m) => this.injector.get(m.OfflineLibrarySync));
+    // Likewise what keeps the cards and the app up to date while it is open
+    void import('../freshness/freshness').then((m) => this.injector.get(m.Freshness).watch());
   }
 }

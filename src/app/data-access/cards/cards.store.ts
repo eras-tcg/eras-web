@@ -7,7 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { CardMeta, CardRefData, CatalogCard, DriveCard } from './card.model';
 import { cardImageUrl, cardShineUrl, filterOptions, mergeCards } from './card-rules';
 import { CardsApi } from './cards.api';
-import { SharedLoad } from '../shared/shared-load';
+import { SharedLoad, changed } from '../shared/shared-load';
 
 /**
  * Whole card catalog (images + metadata + reference data), loaded once and shared. The installed app before connecting
@@ -89,10 +89,40 @@ export class CardsStore {
     this.ref.set(ref);
   }
 
+  private reachable(): boolean {
+    return this.access.allowed() && this.network.online();
+  }
+
   /** Loads it unless already loaded; a load already on its way is shared (a page opened during the prefetch waits for it). */
   load(force = false): Promise<void> {
-    if (!this.access.allowed() || !this.network.online()) return this.loadKept();
+    if (!this.reachable()) return this.loadKept();
     return this.loader.run(force);
+  }
+
+  /**
+   * Reads the catalog again behind the screen (Freshness) and takes it only if something changed: a new card, a text, a
+   * picture. Nothing shows meanwhile, and without an answer the one there was stays.
+   */
+  async refresh(): Promise<void> {
+    if (!this.loaded) return this.load();
+    if (!this.reachable()) return;
+    const user = this.auth.user()?.id;
+    try {
+      const [images, meta, ref, unprogrammed] = await Promise.all([
+        firstValueFrom(this.api.listImages()),
+        firstValueFrom(this.api.listMeta()),
+        firstValueFrom(this.api.getRef()).catch(() => this.ref()),
+        firstValueFrom(this.api.listUnprogrammed()).catch(() => this.unprogrammed()),
+      ]);
+      // Another user meanwhile: theirs is read apart
+      if (this.auth.user()?.id !== user) return;
+      if (changed(this.images(), images)) this.images.set(images);
+      if (changed(this.meta(), meta)) this.meta.set(meta);
+      if (changed(this.ref(), ref)) this.ref.set(ref);
+      if (changed(this.unprogrammed(), unprogrammed)) this.unprogrammed.set(unprogrammed);
+    } catch {
+      // Asked again at the next moment
+    }
   }
 
   /** Without the server: the catalog kept on the device (not marked as loaded). */
@@ -109,8 +139,8 @@ export class CardsStore {
         this.ref.set(kept.ref ?? null);
         this.unprogrammed.set(kept.unprogrammed ?? {});
         this.error.set(null);
-      } else if (!kept && !this.network.online() && !this.images().length) {
-        this.error.set('Sin internet: las cartas se guardan en este dispositivo la primera vez que te conectas.');
+      } else if (!kept && !this.reachable() && !this.images().length) {
+        this.error.set('Las cartas se guardan en este dispositivo la primera vez que te conectas.');
       }
     } catch {
       // Nothing kept (or no IndexedDB): no cards until connected

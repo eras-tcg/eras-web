@@ -4,6 +4,7 @@ import { environment } from '@env';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { BACKGROUND } from '../http/busy';
+import { ServerAccess } from './server-access';
 
 /** Whether the rooms are up; asked with the session while they are off, it also has them started (DriveManager's RoleFilter). */
 const HEALTH = `${environment.apiBaseUrl}/api/simulator/health`;
@@ -24,6 +25,7 @@ export function isGameOff(error: unknown): boolean {
 @Injectable({ providedIn: 'root' })
 export class GameServerService {
   private readonly auth = inject(AuthService);
+  private readonly access = inject(ServerAccess);
 
   /** It is being started. */
   readonly starting = signal(false);
@@ -59,7 +61,8 @@ export class GameServerService {
     this.waited.set(0);
     this.starting.set(true);
     try {
-      while (Date.now() - started < GIVE_UP_MS) {
+      // (Disconnected meanwhile, the installed app stops asking)
+      while (Date.now() - started < GIVE_UP_MS && this.access.allowed()) {
         if (await this.up()) return true;
         await new Promise((resolve) => setTimeout(resolve, POLL_MS));
         this.waited.set(Math.round((Date.now() - started) / 1000));

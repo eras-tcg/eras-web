@@ -1,0 +1,175 @@
+// The whole window, over the site (which is empty until the player goes in). Always dark, as a game's title screen:
+// the --color-hub-* tokens are the same in every theme.
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 1110;
+  display: grid;
+  overflow: hidden;
+  background: var(--color-hub-scrim);
+  color: var(--color-hub-text);
+  user-select: none;
+
+  // Its buttons and notices too, whatever the theme
+  --color-text: var(--color-hub-text);
+  --color-surface: var(--color-hub-panel);
+  --color-surface-muted: var(--color-hub-panel);
+  --color-border: var(--color-hub-line);
+}
+
+.vortex {
+  position: absolute;
+  inset-block-start: 42%;
+  inset-inline-start: 50%;
+  inline-size: 130vmax;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: url('/images/vortex.webp') center / contain no-repeat;
+  opacity: 0.55;
+  animation: turn 300s linear infinite;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  animation: appear 600ms ease both;
+}
+
+// Dark where the name and the buttons are
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-hub-scrim) 55%, transparent), transparent 35%),
+    linear-gradient(0deg, var(--color-hub-scrim) 8%, color-mix(in srgb, var(--color-hub-scrim) 70%, transparent) 38%, transparent 70%);
+}
+
+.content {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: max(var(--space-8), env(safe-area-inset-top)) max(var(--space-6), env(safe-area-inset-right))
+    max(var(--space-8), env(safe-area-inset-bottom)) max(var(--space-6), env(safe-area-inset-left));
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: clamp(3rem, 14vmin, 7rem);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.14em;
+  // The last letter's spacing would push it off the centre
+  text-indent: 0.14em;
+  line-height: 1;
+  text-shadow: 0 4px 24px var(--color-hub-scrim);
+}
+
+.logo {
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  filter: drop-shadow(0 0 1.5rem color-mix(in srgb, var(--color-hub-accent) 45%, transparent));
+}
+
+.actions {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  inline-size: min(100%, 26rem);
+}
+
+.main {
+  min-inline-size: min(100%, 18rem);
+  min-block-size: 3.5rem;
+  font-size: 1.25rem;
+}
+
+.offline {
+  min-block-size: 2.75rem;
+  color: var(--color-hub-text);
+  text-shadow: 0 1px 6px var(--color-hub-scrim);
+}
+.offline:hover {
+  --button-fill: var(--color-hub-panel);
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+  text-align: center;
+}
+.progress p {
+  margin: 0;
+}
+.label {
+  font-weight: var(--font-weight-medium);
+}
+.hint {
+  color: var(--color-hub-muted);
+  font-size: var(--font-size-sm);
+}
+.bar {
+  block-size: 0.5rem;
+  overflow: hidden;
+  background: var(--color-hub-line);
+}
+.bar span {
+  display: block;
+  block-size: 100%;
+  background: linear-gradient(90deg, var(--color-frame-gold-deep), var(--color-sim-gold), var(--color-frame-gold-pale));
+  transition: inline-size 1s linear;
+}
+
+.version {
+  position: absolute;
+  inset-block-end: max(var(--space-2), env(safe-area-inset-bottom));
+  inset-inline-end: max(var(--space-3), env(safe-area-inset-right));
+  color: var(--color-hub-muted);
+}
+
+// Phones held sideways
+@media (orientation: landscape) and (max-height: 30rem) {
+  // A wide slice of an upright picture: the characters' heads are in its upper part
+  .art {
+    object-position: 50% 8%;
+  }
+  .content {
+    gap: var(--space-2);
+    padding-block: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-bottom));
+  }
+  .brand {
+    gap: var(--space-2);
+  }
+  .main {
+    min-block-size: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vortex,
+  .art {
+    animation: none;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: -360deg;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -25,3 +25,8 @@ export class SharedLoad {
     return pending;
   }
 }
+
+/** Whether what was just read differs from what there was (plain data from the API). */
+export function changed(before: unknown, now: unknown): boolean {
+  return JSON.stringify(before) !== JSON.stringify(now);
+}

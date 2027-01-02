@@ -10,8 +10,8 @@ const CONNECTED_KEY = 'eras-connected';
 /**
  * Whether the site may talk to the server now. The browser's tab always may (as it always did). The installed app is
  * local-first: it opens without contacting the server (a backend that sleeps is not woken up by opening it) and may
- * only once the player connects (ConnectionService: "Conectar", or opening something that needs the server); then it
- * stays connected for the rest of the visit. Requests made before are refused at once (connectionGateInterceptor) and
+ * only once the player says so ("Jugar" on the start screen, "Conectar", or accepting to connect for something that
+ * needs it): nothing connects by itself. Then it stays connected for the rest of the visit. Requests made before are refused at once (connectionGateInterceptor) and
  * the stores that load by themselves wait for `allowed`.
  */
 @Injectable({ providedIn: 'root' })
@@ -40,21 +40,21 @@ export class ServerAccess {
 
 /**
  * Whether the server is checked (and woken up) as the site starts. The browser always does (its warm-up waits for the
- * connection by itself when there is none). The installed app only when it was already connected in this visit (a
- * reload), or when nobody is signed in (signing in needs the server); otherwise it waits for the player to connect.
+ * connection by itself when there is none). The installed app only when the player already connected in this visit (a
+ * reload); otherwise it waits for them ("Jugar" on the start screen), signed in or not.
  */
-export function shouldWakeServerOnStart(input: { mode: AppMode; connectedThisSession: boolean; signedIn: boolean }): boolean {
-  return input.mode === 'browser' || input.connectedThisSession || !input.signedIn;
+export function shouldWakeServerOnStart(input: { mode: AppMode; connectedThisSession: boolean }): boolean {
+  return input.mode === 'browser' || input.connectedThisSession;
 }
 
 /**
  * The screens that work without the server (from what the device keeps): the hub, Jugar, Modo solo sin conexión's
  * table, the tutorial, the player's decks kept on the device, the profile's preferences, the login and the download
  * page. Anything else
- * (Online, ranked, missions, the shop, the catalog, the community, editing decks, administration…) needs it: the
- * installed app connects before opening it. New screens need the server unless they are added here.
+ * (Online, ranked, missions, the shop, the community, administration…) needs it: the installed app offers to connect
+ * before opening it. New screens need the server unless they are added here.
  */
-const LOCAL_SCREENS = [/^$/, /^home$/, /^play$/, /^ruling$/, /^profile$/, /^my-decks$/, /^login$/, /^descargar$/, /^simulator\/local\/board$/, /^dev\//];
+const LOCAL_SCREENS = [/^$/, /^home$/, /^play$/, /^social$/, /^ruling$/, /^profile$/, /^my-decks$/, /^login$/, /^descargar$/, /^simulator\/local\/board$/, /^dev\//];
 
 export function routeNeedsServer(url: string): boolean {
   const path = pathOf(url);
@@ -62,7 +62,7 @@ export function routeNeedsServer(url: string): boolean {
 }
 
 /**
- * Screens that prefer the server but also open with what the device keeps (offline-library.ts): the cards, the editions'
+ * Screens that read the server when connected and otherwise open with what the device keeps, without offering to connect (offline-library.ts): the cards, the editions'
  * cards, the collection, a deck of the player and the deck builder (its changes wait on the device, pending-decks.ts).
  */
 const DEVICE_SCREENS = [/^library$/, /^cards(\/|$)/, /^deck\/[^/]+$/, /^deck-builder$/];

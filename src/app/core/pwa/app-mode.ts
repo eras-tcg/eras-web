@@ -41,5 +41,17 @@ export function isDesktopApp(win: object | undefined = typeof window === 'undefi
 
 /** Decided once, when the site starts: a tab put in full screen later is still the browser. */
 export function detectAppMode(win?: Pick<Window, 'matchMedia' | 'navigator'>): AppMode {
+  // Development only (the production build drops it): `?app=1` shows the installed app in a browser's tab
+  if (typeof ngDevMode !== 'undefined' && ngDevMode && !win && pretendsApp()) return 'app';
   return isNativeApp(win) || isDesktopApp(win) || isInstalledApp(win) ? 'app' : 'browser';
+}
+
+function pretendsApp(): boolean {
+  try {
+    const asked = new URLSearchParams(location.search).get('app');
+    if (asked) sessionStorage.setItem('eras-dev-app', asked);
+    return sessionStorage.getItem('eras-dev-app') === '1';
+  } catch {
+    return false;
+  }
 }

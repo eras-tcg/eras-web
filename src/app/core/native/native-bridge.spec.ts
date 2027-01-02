@@ -56,8 +56,14 @@ async function open() {
     webUpdateReady: vi.fn<(name: string, apply: () => Promise<void>) => void>(),
     nativeUpdateNeeded: vi.fn(),
     url: () => '/home',
+    mayCheck: () => true,
   };
-  await startNativeBridge(hooks);
+  // It looks for updates only when the app asks
+  const before = phone.downloads.length;
+  const bridge = await startNativeBridge(hooks);
+  expect(phone.downloads.length).toBe(before);
+  // Asked twice at once: both wait for the same look
+  await Promise.all([bridge.check(), bridge.check()]);
   await new Promise((resolve) => setTimeout(resolve, 20));
   return hooks;
 }

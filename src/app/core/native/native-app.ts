@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { environment } from '@env';
 import { siteOrigin } from '../http/api-config';
 import { isNativeApp } from '../pwa/app-mode';
+import { ServerAccess } from '../server/server-access';
 import { APP_BUILD } from '../version/app-build';
 import { APP_VERSION } from '../version/app-version';
 import { VersionService } from '../version/version.service';
@@ -18,12 +19,13 @@ export class NativeApp {
   readonly native = isNativeApp();
   private readonly version = inject(VersionService);
   private readonly router = inject(Router);
+  private readonly access = inject(ServerAccess);
   private started = false;
 
   start(): void {
     if (!this.native || this.started) return;
     this.started = true;
-    void import('./native-bridge')
+    const bridge = import('./native-bridge')
       .then(({ startNativeBridge }) =>
         startNativeBridge({
           siteUrl: siteOrigin(),
@@ -32,8 +34,13 @@ export class NativeApp {
           webUpdateReady: (_version, apply) => this.version.nativeUpdateReady(apply),
           nativeUpdateNeeded: (apk) => this.version.appUpdate.set(apk),
           url: () => this.router.url,
+          mayCheck: () => this.access.allowed(),
         }),
       )
-      .catch((e: unknown) => console.error('ERAS app', e));
+      .catch((e: unknown) => {
+        console.error('ERAS app', e);
+        return null;
+      });
+    this.version.nativeCheck = async () => (await bridge)?.check();
   }
 }

@@ -741,6 +741,9 @@ function toSet_0(_this__u8e3s4) {
   }
   return optimizeReadOnlySet(toCollection_0(_this__u8e3s4, LinkedHashSet_init_$Create$()));
 }
+function lastOrNull(_this__u8e3s4) {
+  return _this__u8e3s4.m() ? null : _this__u8e3s4.l(_this__u8e3s4.k() - 1 | 0);
+}
 function minWithOrNull(_this__u8e3s4, comparator) {
   var iterator = _this__u8e3s4.h();
   if (!iterator.i())
@@ -860,14 +863,29 @@ function plus(_this__u8e3s4, elements) {
     return result_0;
   }
 }
+function getOrNull_0(_this__u8e3s4, index) {
+  return (0 <= index ? index < _this__u8e3s4.k() : false) ? _this__u8e3s4.l(index) : null;
+}
+function sortedDescending(_this__u8e3s4) {
+  return sortedWith(_this__u8e3s4, reverseOrder());
+}
 function plus_0(_this__u8e3s4, element) {
   var result = ArrayList_init_$Create$_0(_this__u8e3s4.k() + 1 | 0);
   result.r(_this__u8e3s4);
   result.f(element);
   return result;
 }
-function getOrNull_0(_this__u8e3s4, index) {
-  return (0 <= index ? index < _this__u8e3s4.k() : false) ? _this__u8e3s4.l(index) : null;
+function minOrNull(_this__u8e3s4) {
+  var iterator = _this__u8e3s4.h();
+  if (!iterator.i())
+    return null;
+  var min = iterator.j();
+  while (iterator.i()) {
+    var e = iterator.j();
+    if (compareTo(min, e) > 0)
+      min = e;
+  }
+  return min;
 }
 function max(_this__u8e3s4) {
   var iterator = _this__u8e3s4.h();
@@ -892,12 +910,6 @@ function sum(_this__u8e3s4) {
     sum = sum + element | 0;
   }
   return sum;
-}
-function sortedDescending(_this__u8e3s4) {
-  return sortedWith(_this__u8e3s4, reverseOrder());
-}
-function lastOrNull(_this__u8e3s4) {
-  return _this__u8e3s4.m() ? null : _this__u8e3s4.l(_this__u8e3s4.k() - 1 | 0);
 }
 function drop(_this__u8e3s4, n) {
   // Inline function 'kotlin.require' call
@@ -1067,18 +1079,6 @@ function single_1(_this__u8e3s4) {
 }
 function singleOrNull(_this__u8e3s4) {
   return _this__u8e3s4.k() === 1 ? _this__u8e3s4.l(0) : null;
-}
-function minOrNull(_this__u8e3s4) {
-  var iterator = _this__u8e3s4.h();
-  if (!iterator.i())
-    return null;
-  var min = iterator.j();
-  while (iterator.i()) {
-    var e = iterator.j();
-    if (compareTo(min, e) > 0)
-      min = e;
-  }
-  return min;
 }
 function asSequence$$inlined$Sequence$1_0($this_asSequence) {
   this.u_1 = $this_asSequence;
@@ -13639,6 +13639,7 @@ export {
   maxWithOrNull as maxWithOrNullsohvqg0i6v8s,
   maxWith as maxWith39zjrwhhgo7y0,
   max as max2o8z1isrnjymo,
+  minOrNull as minOrNull1g8m0136x75mg,
   minWithOrNull as minWithOrNull30i4uakvje35v,
   min as minjeab1ybpajdx,
   plus as plus310ted5e4i90h,

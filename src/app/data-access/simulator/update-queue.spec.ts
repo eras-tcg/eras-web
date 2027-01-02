@@ -47,6 +47,30 @@ describe('UpdateQueue', () => {
     expect(shown).toEqual([1]);
   });
 
+  it('tells that the end of the game waits in line, until it is shown', () => {
+    const { queue, shown, runFrames } = setup();
+    queue.hold.set(true);
+    queue.push(update(1, { status: 'IN_PROGRESS' }));
+    expect(queue.ending()).toBe(false);
+    queue.push(update(2, { status: 'POST_GAME' }));
+    expect(queue.ending()).toBe(true);
+    queue.hold.set(false);
+    queue.drain();
+    expect(shown).toEqual([1]);
+    expect(queue.ending()).toBe(true);
+    runFrames();
+    expect(shown).toEqual([1, 2]);
+    expect(queue.ending()).toBe(false);
+  });
+
+  it('forgets the end of the game on leaving the room', () => {
+    const { queue } = setup();
+    queue.hold.set(true);
+    queue.push(update(1, { status: 'FINISHED' }));
+    queue.clear();
+    expect(queue.ending()).toBe(false);
+  });
+
   it('waits for the prelude before showing the update', async () => {
     const { queue, shown } = setup();
     queue.push(update(1));

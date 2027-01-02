@@ -31,14 +31,25 @@ const REVEAL_HOLD_MS = 350;
  * with the volume it has there, and glows until you click it; then the card drawn rises off it and turns over, and
  * once it is shown it flies to your hand while the deck goes back to its zone. The server has drawn already: only the
  * drawing waits (the hand does not show the card, nor room for it, until it is shown; the engine's next choices wait for it as for any animation).
+ * If the game ends meanwhile (a surrender, the rival's too) nobody has to take it: `giveUp` puts the deck back at once.
  */
 export class TurnDraw {
+  /** Ends the draw waiting for the player's click, if any. */
+  private abandon: (() => void) | null = null;
+
   constructor(
     private readonly document: Document,
     private readonly animations: BoardAnimations,
     private readonly measure: TableMeasure,
     private readonly flyer: CardFlyer,
+    /** The game's end waits to be shown: the draw does not wait for the player. */
+    private readonly ending: () => boolean,
   ) {}
+
+  /** The game ended: a draw not taken yet goes straight to the hand, and the board lets the result show. */
+  giveUp(): void {
+    this.abandon?.();
+  }
 
   /** Plays it for `cards` (drawn from `deck`, the deck pile), once what plays now has ended. */
   play(deck: HTMLElement, cards: TurnDrawCard[], takeIn: TakeIn): void {
@@ -51,6 +62,10 @@ export class TurnDraw {
   }
 
   private rise(deck: HTMLElement, cards: TurnDrawCard[], takeIn: TakeIn): void {
+    if (this.ending()) {
+      this.animations.toTake.set(new Set());
+      return;
+    }
     const top = deck.querySelector<HTMLElement>('eras-game-card');
     const view = this.document.defaultView;
     if (!top || !view) {
@@ -171,6 +186,7 @@ export class TurnDraw {
     let ready = false;
     let asked = false;
     setTimeout(() => {
+      if (taken) return;
       ready = true;
       if (asked) {
         take();
@@ -195,6 +211,7 @@ export class TurnDraw {
         return;
       }
       taken = true;
+      this.abandon = null;
       pulses.forEach((p) => p.cancel());
       screen.style.cursor = '';
       // The card drawn rises off the deck's top, face down, and turns over above it, standing up to you
@@ -238,6 +255,14 @@ export class TurnDraw {
             done();
           });
       }, REVEAL_MS + REVEAL_HOLD_MS);
+    };
+    this.abandon = () => {
+      taken = true;
+      this.abandon = null;
+      this.animations.toTake.set(new Set());
+      top.style.visibility = '';
+      screen.remove();
+      done();
     };
     // A click anywhere (the screen takes them all), or Enter / Space on the deck
     screen.addEventListener('click', (e) => {

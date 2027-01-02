@@ -38996,7 +38996,10 @@ function optionsByRule($this, room, effect, special) {
   }
   if (summoner == null || !('materialization' === ensureNotNull(req).j24_1))
     return frozenListOf([]);
-  return SpecialRequirements_getInstance().f3i(ensureNotNull(player), target_0, req, summoner);
+  var option = SpecialRequirements_getInstance().f3i(req, summoner);
+  if (!(option == null) && option.q24_1 === 0 && option.n24_1 === 0)
+    return frozenListOf([]);
+  return SpecialRequirements_getInstance().g3i(ensureNotNull(player), target_0, req, summoner);
 }
 function ritualOptions($this, room, effect, rule, stage, player) {
   if (equals_0(stage, Stage_CARD_getInstance()))
@@ -39101,7 +39104,7 @@ function remaining($this, player, target, req, summoner) {
 }
 function ritualInstruction($this, room, effect, rule, stage) {
   if (equals_0(stage, Stage_CARD_getInstance())) {
-    return 'Elige 1 criatura de tus ' + SpecialRequirements_getInstance().g3i(rule) + ' para invocarla por Ritual pagando su coste especial reducido en ' + rule.m3h_1 + '.';
+    return 'Elige 1 criatura de tus ' + SpecialRequirements_getInstance().h3i(rule) + ' para invocarla por Ritual pagando su coste especial reducido en ' + rule.m3h_1 + '.';
   }
   var target_0 = target($this, room, effect, rule);
   var req = Rituals_instance.b23(target_0);
@@ -39142,7 +39145,7 @@ protoOf(SpecialProcedure).z3h = function (room, effect, s) {
     filter = Companion_instance_11.x2r();
   }
   if (!(s.q3h_1 == null)) {
-    var other = ctx.v36(s.q3h_1.h3i_1);
+    var other = ctx.v36(s.q3h_1.i3i_1);
     filter = other == null || other.q1w() == null ? ensureNotNull(filter).c2s(-1) : ensureNotNull(filter).c2s(ensureNotNull(other.q1w())).d2s(other.o1c_1);
   }
   return new SpecialRule(kind, s.l3h_1, reduce, s.n3h_1, filter, null, null, s.r3h_1, s.s3h_1);
@@ -39292,7 +39295,9 @@ protoOf(SpecialProcedure).b34 = function (room, effect, special, available) {
       break;
     case 2:
       var rule_0 = this.z3h(room, effect, special.x3h_1);
-      var req = ensureNotNull(SpecialRequirements_getInstance().i24(target(this, room, effect, rule_0)));
+      var asked_0 = ensureNotNull(SpecialRequirements_getInstance().i24(target(this, room, effect, rule_0)));
+      var tmp5_elvis_lhs = SpecialRequirements_getInstance().f3i(asked_0, this.b3i(room, effect, rule_0));
+      var req = tmp5_elvis_lhs == null ? asked_0 : tmp5_elvis_lhs;
       var tmp_0;
       if (req.n24_1 > 0) {
         // Inline function 'kotlin.intArrayOf' call
@@ -39302,7 +39307,7 @@ protoOf(SpecialProcedure).b34 = function (room, effect, special, available) {
         var b_0 = req.q24_1;
         var tmp$ret$11 = Math.max(1, b_0);
         // Inline function 'kotlin.intArrayOf' call
-        tmp_0 = new Int32Array([tmp$ret$11, req.s3i(available), 0]);
+        tmp_0 = new Int32Array([tmp$ret$11, req.t3i(available), 0]);
       } else {
         // Inline function 'kotlin.math.max' call
         var b_1 = req.q24_1;
@@ -39327,14 +39332,14 @@ protoOf(SpecialProcedure).c34 = function (room, effect, special) {
   if (ritual_0(this, room, effect, special))
     return ritualInstruction(this, room, effect, rule, special.y3h_1);
   if (equals_0(special.y3h_1, Stage_CARD_getInstance())) {
-    return 'Puedes elegir 1 criatura de tu ' + SpecialRequirements_getInstance().g3i(rule) + ' para invocarla por ' + SpecialRequirements_getInstance().t3i(rule.k3h_1) + (rule.m3h_1 > 0 ? ' reduciendo su coste especial en ' + rule.m3h_1 : '') + ', o ninguna.';
+    return 'Puedes elegir 1 criatura de tu ' + SpecialRequirements_getInstance().h3i(rule) + ' para invocarla por ' + SpecialRequirements_getInstance().u3i(rule.k3h_1) + (rule.m3h_1 > 0 ? ' reduciendo su coste especial en ' + rule.m3h_1 : '') + ', o ninguna.';
   }
   var target_0 = target(this, room, effect, rule);
   var req = SpecialRequirements_getInstance().i24(target_0);
   if (equals_0(special.y3h_1, Stage_SUMMONER_getInstance())) {
-    return 'Elige el invocador: 1 criatura nivel ' + ensureNotNull(req).k24_1 + (req.o24_1 ? ' o mayor' : '') + '. ' + EffectEngine_getInstance().p2f(target_0) + ' ocupa su lugar y hereda su estado.';
+    return 'Elige el invocador: 1 criatura nivel ' + ensureNotNull(req).k24_1 + (req.o24_1 ? ' o mayor' : '') + (!(req.t24_1 == null) ? ' (o nivel ' + req.t24_1.k24_1 + ')' : '') + '. ' + EffectEngine_getInstance().p2f(target_0) + ' ocupa su lugar y hereda su estado.';
   }
-  return SpecialRequirements_getInstance().u3i(ensureNotNull(req), target_0, this.b3i(room, effect, rule));
+  return SpecialRequirements_getInstance().v3i(ensureNotNull(req), target_0, this.b3i(room, effect, rule));
 };
 protoOf(SpecialProcedure).d34 = function (room, effect, special, picks) {
   if (!equals_0(ensureNotNull(special).y3h_1, Stage_MATERIAL_getInstance()))
@@ -39436,7 +39441,7 @@ protoOf(SpecialProcedure).e34 = function (room, effect, raw) {
   }
   effect.p1v_1.h2('specialMaterials');
   if ('ritual' === rule.k3h_1 || ('any' === rule.k3h_1 && equals('ritual', target_0.r1c_1, true))) {
-    Summons_instance.v3i(room, effect, ensureNotNull(player), target_0, asRitual(this, rule), summoner, materials);
+    Summons_instance.w3i(room, effect, ensureNotNull(player), target_0, asRitual(this, rule), summoner, materials);
     effect.s1v_1 = null;
     return Unit_instance;
   }
@@ -39577,11 +39582,11 @@ protoOf(SpecialRequirement).k25 = function () {
   var tmp$ret$0 = Math.max(tmp0, b);
   return toList(numberRangeToNumber(this.n24_1, tmp$ret$0));
 };
-protoOf(SpecialRequirement).w3i = function () {
+protoOf(SpecialRequirement).x3i = function () {
   var sums = this.k25();
   return sums.k() > 2 ? 'entre ' + first_0(sums) + ' y ' + last_0(sums) : joinToString(sums, ' o ');
 };
-protoOf(SpecialRequirement).s3i = function (available) {
+protoOf(SpecialRequirement).t3i = function (available) {
   var tmp;
   if (this.i25_1 == null) {
     tmp = available;
@@ -39592,13 +39597,13 @@ protoOf(SpecialRequirement).s3i = function (available) {
   }
   return tmp;
 };
-protoOf(SpecialRequirement).x3i = function (summonerLevel) {
+protoOf(SpecialRequirement).y3i = function (summonerLevel) {
   return this.k24_1 === 0 || (this.o24_1 ? summonerLevel >= this.k24_1 : summonerLevel >= this.k24_1 && summonerLevel <= this.p24_1);
 };
-protoOf(SpecialRequirement).y3i = function (c) {
+protoOf(SpecialRequirement).z3i = function (c) {
   return this.c25_1 == null || this.c25_1.o2f(c);
 };
-protoOf(SpecialRequirement).z3i = function (c) {
+protoOf(SpecialRequirement).a3j = function (c) {
   if ('creature' === c.p1c_1)
     return true;
   var tmp0_elvis_lhs = this.c25_1;
@@ -39611,7 +39616,7 @@ protoOf(SpecialRequirement).z3i = function (c) {
   var f = tmp;
   return f.j2e_1 == c.p1c_1 || contains(f.b2s(), c.p1c_1);
 };
-protoOf(SpecialRequirement).a3j = function (c) {
+protoOf(SpecialRequirement).b3j = function (c) {
   var tmp;
   if (!(this.d25_1 == null)) {
     var tmp_0;
@@ -39669,14 +39674,14 @@ protoOf(SpecialRequirement).a3j = function (c) {
   var levelOk = tmp_1;
   return levelOk && (this.d25_1 == null || this.d25_1.o2f(c));
 };
-protoOf(SpecialRequirement).b3j = function () {
-  return SpecialRequirements_getInstance().c3j(this.m24_1) + (this.e25_1 && !(this.m24_1 === 0) ? ' o menor' : '');
+protoOf(SpecialRequirement).c3j = function () {
+  return SpecialRequirements_getInstance().d3j(this.m24_1) + (this.e25_1 && !(this.m24_1 === 0) ? ' o menor' : '');
 };
 protoOf(SpecialRequirement).x2k = function () {
   return !(this.w24_1 == null);
 };
-protoOf(SpecialRequirement).d3j = function (summonerLevel) {
-  return !this.s24_1 && this.x3i(summonerLevel);
+protoOf(SpecialRequirement).e3j = function (summonerLevel) {
+  return !this.s24_1 && this.y3i(summonerLevel);
 };
 protoOf(SpecialRequirement).toString = function () {
   return 'SpecialRequirement(kind=' + this.j24_1 + ', level=' + this.k24_1 + ', alliesSum=' + this.l24_1 + ', materialLevel=' + this.m24_1 + ', levelSum=' + this.n24_1 + ', atLeast=' + this.o24_1 + ', maxLevel=' + this.p24_1 + ', materialCount=' + this.q24_1 + ', materialZones=' + toString_0(this.r24_1) + ', noSummoner=' + this.s24_1 + ', alternative=' + toString_0(this.t24_1) + ', alone=' + this.u24_1 + ', strongest=' + this.v24_1 + ', summonerZones=' + toString_0(this.w24_1) + ', moreMaterials=' + this.x24_1 + ', alliesSumByCost=' + this.y24_1 + ', aloneAtLevel=' + this.z24_1 + ', formationSize=' + this.a25_1 + ', formationAtLeast=' + this.b25_1 + ', summonerFilter=' + toString_0(this.c25_1) + ', materialFilter=' + toString_0(this.d25_1) + ', materialOrLess=' + this.e25_1 + ', condition=' + toString_0(this.f25_1) + ', conditionText=' + this.g25_1 + ', sumInZones=' + this.h25_1 + ', maxMaterials=' + this.i25_1 + ', maxLevelSum=' + this.j25_1 + ')';
@@ -39773,17 +39778,17 @@ protoOf(SpecialRequirement).equals = function (other) {
   return true;
 };
 function wayText($this, way) {
-  return way.q24_1.toString() + ' ' + EffectEngine_getInstance().i2h(way.q24_1, 'criatura', 'criaturas') + way.b3j();
+  return way.q24_1.toString() + ' ' + EffectEngine_getInstance().i2h(way.q24_1, 'criatura', 'criaturas') + way.c3j();
 }
 function SpecialRequirements$checkWays$lambda(it) {
   return wayText(SpecialRequirements_getInstance(), it);
 }
 function SpecialRequirements$materialInstruction$lambda(it) {
-  return wayText(SpecialRequirements_getInstance(), it) + ' de ' + SpecialRequirements_getInstance().e3j(it.r24_1);
+  return wayText(SpecialRequirements_getInstance(), it) + ' de ' + SpecialRequirements_getInstance().f3j(it.r24_1);
 }
 function SpecialRequirements$canSpecial$lambda($room, $userId, $card) {
   return function () {
-    return SpecialRequirements_getInstance().f3j($room, $userId, $card);
+    return SpecialRequirements_getInstance().g3j($room, $userId, $card);
   };
 }
 function SpecialRequirements$specialTargets$lambda($c, $room, $player, $special, $effect) {
@@ -39805,11 +39810,11 @@ function SpecialRequirements$specialTargets$lambda($c, $room, $player, $special,
       return false;
     }
     var tmp_3;
-    if ('promotion' === req.j24_1 && !SpecialRequirements_getInstance().g3j($player, req)) {
+    if ('promotion' === req.j24_1 && !SpecialRequirements_getInstance().h3j($player, req)) {
       return false;
     }
     var tmp_4;
-    if (!SpecialRequirements_getInstance().h3j($room, $player, $c, req)) {
+    if (!SpecialRequirements_getInstance().i3j($room, $player, $c, req)) {
       return false;
     }
     var tmp0 = SpecialRequirements_getInstance().c3i($player, $c, req);
@@ -39845,7 +39850,7 @@ function SpecialRequirements() {
   this.g24_1 = 0;
   this.h24_1 = '-';
 }
-protoOf(SpecialRequirements).c3j = function (level) {
+protoOf(SpecialRequirements).d3j = function (level) {
   return level === 0 ? '' : ' nivel ' + level;
 };
 protoOf(SpecialRequirements).i24 = function (card) {
@@ -39868,9 +39873,9 @@ protoOf(SpecialRequirements).i24 = function (card) {
     tmp_0 = tmp0_elvis_lhs;
   }
   var programmed = tmp_0;
-  return programmed.w30_1 == null ? this.i3j(kind, programmed) : null;
+  return programmed.w30_1 == null ? this.j3j(kind, programmed) : null;
 };
-protoOf(SpecialRequirements).i3j = function (kind, spec) {
+protoOf(SpecialRequirements).j3j = function (kind, spec) {
   var s = spec.k30_1;
   var m = spec.l30_1;
   var tmp1_safe_receiver = s == null ? null : s.p3d_1;
@@ -39944,7 +39949,7 @@ protoOf(SpecialRequirements).i3j = function (kind, spec) {
     tmp_11 = null;
   } else {
     // Inline function 'kotlin.let' call
-    tmp_11 = SpecialRequirements_getInstance().i3j(kind, tmp15_safe_receiver);
+    tmp_11 = SpecialRequirements_getInstance().j3j(kind, tmp15_safe_receiver);
   }
   var tmp_12 = tmp_11;
   var tmp17_elvis_lhs = m == null ? null : m.s3d_1;
@@ -39966,29 +39971,29 @@ protoOf(SpecialRequirements).i3j = function (kind, spec) {
   var tmp_19 = m == null ? null : m.y3d_1;
   return new SpecialRequirement(kind, level, spec.m30_1, tmp_4, tmp_5, tmp_6, maxLevel, tmp_7, tmp_10, noSummoner, tmp_12, spec.o30_1, spec.q30_1, declared, tmp_13, spec.n30_1, spec.p30_1, spec.r30_1, spec.s30_1, tmp_14, tmp_15, tmp_16, spec.t30_1, spec.u30_1, tmp_18, tmp_19, m == null ? null : m.z3d_1);
 };
-protoOf(SpecialRequirements).h3j = function (room, player, card, req) {
+protoOf(SpecialRequirements).i3j = function (room, player, card, req) {
   return req.f25_1 == null || req.f25_1.o2j(room, null, card, player.g1e_1);
 };
-protoOf(SpecialRequirements).j3j = function (req, summoner) {
+protoOf(SpecialRequirements).f3i = function (req, summoner) {
   if (summoner == null)
     return ensureNotNull(req).s24_1 ? req : null;
   var _iterator__ex2g4s = EffectEngine_getInstance().p22(summoner).h();
   while (_iterator__ex2g4s.i()) {
     var level = _iterator__ex2g4s.j();
-    if (ensureNotNull(req).d3j(level) && req.y3i(summoner))
+    if (ensureNotNull(req).e3j(level) && req.z3i(summoner))
       return req;
   }
   if (!(ensureNotNull(req).t24_1 == null)) {
     var _iterator__ex2g4s_0 = EffectEngine_getInstance().p22(summoner).h();
     while (_iterator__ex2g4s_0.i()) {
       var level_0 = _iterator__ex2g4s_0.j();
-      if (ensureNotNull(req.t24_1).d3j(level_0) && req.t24_1.y3i(summoner))
+      if (ensureNotNull(req.t24_1).e3j(level_0) && req.t24_1.z3i(summoner))
         return req.t24_1;
     }
   }
   return null;
 };
-protoOf(SpecialRequirements).t3i = function (kind) {
+protoOf(SpecialRequirements).u3i = function (kind) {
   switch (ensureNotNull(kind)) {
     case 'evolution':
       return 'Evoluci\xF3n';
@@ -40018,8 +40023,8 @@ protoOf(SpecialRequirements).c3i = function (player, card, req) {
     var tmp_3;
     var tmp_4;
     if (!(element.q1w() == null) && Rituals_instance.j3h(element, card)) {
-      var tmp0_safe_receiver = SpecialRequirements_getInstance().j3j(req, element);
-      tmp_4 = (tmp0_safe_receiver == null ? null : tmp0_safe_receiver.z3i(element)) === true;
+      var tmp0_safe_receiver = SpecialRequirements_getInstance().f3i(req, element);
+      tmp_4 = (tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a3j(element)) === true;
     } else {
       tmp_4 = false;
     }
@@ -40131,7 +40136,7 @@ protoOf(SpecialRequirements).c3i = function (player, card, req) {
       tmp_0 = false;
     }
     if (tmp_0) {
-      tmp = SpecialRequirements_getInstance().k3j(player, element, ensureNotNull(SpecialRequirements_getInstance().j3j(req, element)));
+      tmp = SpecialRequirements_getInstance().k3j(player, element, ensureNotNull(SpecialRequirements_getInstance().f3i(req, element)));
     } else {
       tmp = false;
     }
@@ -40147,10 +40152,10 @@ protoOf(SpecialRequirements).k3j = function (player, summoner, req) {
   var size = Formations_instance.c39(player, summoner);
   return req.b25_1 ? size >= req.a25_1 : size === req.a25_1;
 };
-protoOf(SpecialRequirements).f3i = function (player, card, req, summoner) {
+protoOf(SpecialRequirements).g3i = function (player, card, req, summoner) {
   if (req.x2k() && !(summoner == null)) {
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = this.f3i(player, card, req, null);
+    var tmp0 = this.g3i(player, card, req, null);
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.h();
@@ -40162,7 +40167,7 @@ protoOf(SpecialRequirements).f3i = function (player, card, req, summoner) {
     }
     return destination;
   }
-  var tmp0_elvis_lhs = this.j3j(req, summoner);
+  var tmp0_elvis_lhs = this.f3i(req, summoner);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return frozenListOf([]);
@@ -40196,7 +40201,7 @@ protoOf(SpecialRequirements).f3i = function (player, card, req, summoner) {
   var _iterator__ex2g4s_2 = all.h();
   while (_iterator__ex2g4s_2.i()) {
     var element_1 = _iterator__ex2g4s_2.j();
-    if (!(element_1 === summoner) && !(element_1 === card) && option.a3j(element_1) && Rituals_instance.j3h(element_1, card)) {
+    if (!(element_1 === summoner) && !(element_1 === card) && option.b3j(element_1) && Rituals_instance.j3h(element_1, card)) {
       destination_1.f(element_1);
     }
   }
@@ -40219,7 +40224,7 @@ protoOf(SpecialRequirements).m3j = function (player, card, way) {
   var _iterator__ex2g4s_0 = all.h();
   while (_iterator__ex2g4s_0.i()) {
     var element = _iterator__ex2g4s_0.j();
-    if (!(element === card) && way.a3j(element) && Rituals_instance.j3h(element, card)) {
+    if (!(element === card) && way.b3j(element) && Rituals_instance.j3h(element, card)) {
       destination.f(element);
     }
   }
@@ -40276,7 +40281,7 @@ protoOf(SpecialRequirements).y2k = function (req, materials) {
           var _iterator__ex2g4s_0 = materials.h();
           while (_iterator__ex2g4s_0.i()) {
             var element_0 = _iterator__ex2g4s_0.j();
-            if (!element.a3j(element_0)) {
+            if (!element.b3j(element_0)) {
               tmp$ret$2 = false;
               break $l$block_1;
             }
@@ -40304,7 +40309,7 @@ protoOf(SpecialRequirements).y2k = function (req, materials) {
 protoOf(SpecialRequirements).e3i = function (player, card, req, summoner) {
   if (!('materialization' === req.j24_1))
     return true;
-  var tmp0_elvis_lhs = this.j3j(req, summoner);
+  var tmp0_elvis_lhs = this.f3i(req, summoner);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return false;
@@ -40312,7 +40317,7 @@ protoOf(SpecialRequirements).e3i = function (player, card, req, summoner) {
     tmp = tmp0_elvis_lhs;
   }
   var option = tmp;
-  var materials = this.f3i(player, card, req, summoner);
+  var materials = this.g3i(player, card, req, summoner);
   if (option.h25_1) {
     var tmp0 = option.k25();
     var tmp$ret$0;
@@ -40433,7 +40438,7 @@ protoOf(SpecialRequirements).o3j = function (player, card, req) {
         var _iterator__ex2g4s_1 = tmp0.h();
         while (_iterator__ex2g4s_1.i()) {
           var element_0 = _iterator__ex2g4s_1.j();
-          if (req.x3i(element_0)) {
+          if (req.y3i(element_0)) {
             tmp$ret$3 = true;
             break $l$block_0;
           }
@@ -40445,7 +40450,7 @@ protoOf(SpecialRequirements).o3j = function (player, card, req) {
       tmp_2 = false;
     }
     if (tmp_2) {
-      tmp_1 = req.y3i(element);
+      tmp_1 = req.z3i(element);
     } else {
       tmp_1 = false;
     }
@@ -40455,7 +40460,7 @@ protoOf(SpecialRequirements).o3j = function (player, card, req) {
       tmp_0 = false;
     }
     if (tmp_0) {
-      tmp = SpecialRequirements_getInstance().f3i(player, card, req, element).k() >= req.q24_1;
+      tmp = SpecialRequirements_getInstance().g3i(player, card, req, element).k() >= req.q24_1;
     } else {
       tmp = false;
     }
@@ -40478,7 +40483,7 @@ protoOf(SpecialRequirements).w2k = function (player, req, id) {
 protoOf(SpecialRequirements).z2k = function (req, summoner, materials) {
   if (!('materialization' === req.j24_1))
     return null;
-  var tmp0_elvis_lhs = this.j3j(req, summoner);
+  var tmp0_elvis_lhs = this.f3i(req, summoner);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return 'Ese invocador no cumple el Requerimiento';
@@ -40522,7 +40527,7 @@ protoOf(SpecialRequirements).z2k = function (req, summoner, materials) {
     if (tmp_1) {
       tmp_0 = null;
     } else {
-      var tmp_3 = 'Los niveles de los materiales deben sumar exactamente ' + option.w3i() + ' (suman ';
+      var tmp_3 = 'Los niveles de los materiales deben sumar exactamente ' + option.x3i() + ' (suman ';
       // Inline function 'kotlin.collections.sumOf' call
       var sum = 0;
       var _iterator__ex2g4s_0 = chosen.h();
@@ -40577,32 +40582,32 @@ protoOf(SpecialRequirements).z2k = function (req, summoner, materials) {
     if (tmp$ret$6) {
       tmp_6 = null;
     } else {
-      tmp_6 = 'Los niveles deben sumar exactamente ' + option.w3i() + ' con el invocador (suman ' + sum_1 + ')';
+      tmp_6 = 'Los niveles deben sumar exactamente ' + option.x3i() + ' con el invocador (suman ' + sum_1 + ')';
     }
     return tmp_6;
   }
   return materials.k() === option.q24_1 || (option.x24_1 && materials.k() > option.q24_1 && (option.i25_1 == null || materials.k() <= option.i25_1)) ? null : 'Elige ' + option.q24_1 + ' ' + EffectEngine_getInstance().i2h(option.q24_1, 'material', 'materiales');
 };
-protoOf(SpecialRequirements).u3i = function (req, card, summoner) {
-  var tmp0_elvis_lhs = this.j3j(req, summoner);
+protoOf(SpecialRequirements).v3i = function (req, card, summoner) {
+  var tmp0_elvis_lhs = this.f3i(req, summoner);
   var option = tmp0_elvis_lhs == null ? req : tmp0_elvis_lhs;
-  var zones = this.e3j(option.r24_1);
+  var zones = this.f3j(option.r24_1);
   if (req.x2k() && !(summoner == null)) {
-    return 'Elige ' + req.q24_1 + ' ' + EffectEngine_getInstance().i2h(req.q24_1, 'criatura', 'criaturas') + req.b3j() + ' de ' + zones + ': con ' + EffectEngine_getInstance().p2f(summoner) + ' (el invocador) se convierten en materiales de ' + EffectEngine_getInstance().p2f(card) + ', que entra en tu retaguardia.';
+    return 'Elige ' + req.q24_1 + ' ' + EffectEngine_getInstance().i2h(req.q24_1, 'criatura', 'criaturas') + req.c3j() + ' de ' + zones + ': con ' + EffectEngine_getInstance().p2f(summoner) + ' (el invocador) se convierten en materiales de ' + EffectEngine_getInstance().p2f(card) + ', que entra en tu retaguardia.';
   }
   if (summoner == null && this.l3j(req).k() > 1) {
     var tmp = this.l3j(req);
     return 'Elige ' + joinToString(tmp, ' o ', VOID, VOID, VOID, VOID, SpecialRequirements$materialInstruction$lambda) + ': se convierten en materiales de ' + EffectEngine_getInstance().p2f(card) + ', que entra en tu retaguardia.';
   }
   if (summoner == null) {
-    return 'Elige ' + option.q24_1 + ' criaturas' + option.b3j() + ' de ' + zones + ': se convierten en materiales de ' + EffectEngine_getInstance().p2f(card) + ', que entra en tu retaguardia.';
+    return 'Elige ' + option.q24_1 + ' criaturas' + option.c3j() + ' de ' + zones + ': se convierten en materiales de ' + EffectEngine_getInstance().p2f(card) + ', que entra en tu retaguardia.';
   }
   if (option.h25_1) {
-    return 'Elige los materiales de ' + EffectEngine_getInstance().p2f(card) + ' de ' + zones + ': sus niveles deben sumar exactamente ' + option.w3i() + '. Se convierten en materiales junto a ' + EffectEngine_getInstance().p2f(summoner) + '.';
+    return 'Elige los materiales de ' + EffectEngine_getInstance().p2f(card) + ' de ' + zones + ': sus niveles deben sumar exactamente ' + option.x3i() + '. Se convierten en materiales junto a ' + EffectEngine_getInstance().p2f(summoner) + '.';
   }
-  return option.n24_1 > 0 ? 'Elige los aliados que se convierten en materiales de ' + EffectEngine_getInstance().p2f(card) + ': con ' + EffectEngine_getInstance().p2f(summoner) + ' (nivel ' + summoner.q1w() + ') sus niveles deben sumar exactamente ' + option.w3i() + '.' : 'Elige el material: ' + option.q24_1 + ' criatura' + option.b3j() + ' de ' + zones + '. Se convierte en material de ' + EffectEngine_getInstance().p2f(card) + ' junto a ' + EffectEngine_getInstance().p2f(summoner) + '.';
+  return option.n24_1 > 0 ? 'Elige los aliados que se convierten en materiales de ' + EffectEngine_getInstance().p2f(card) + ': con ' + EffectEngine_getInstance().p2f(summoner) + ' (nivel ' + summoner.q1w() + ') sus niveles deben sumar exactamente ' + option.x3i() + '.' : 'Elige el material: ' + option.q24_1 + ' criatura' + option.c3j() + ' de ' + zones + '. Se convierte en material de ' + EffectEngine_getInstance().p2f(card) + ' junto a ' + EffectEngine_getInstance().p2f(summoner) + '.';
 };
-protoOf(SpecialRequirements).e3j = function (zones) {
+protoOf(SpecialRequirements).f3j = function (zones) {
   // Inline function 'kotlin.collections.map' call
   var this_0 = ensureNotNull(zones);
   // Inline function 'kotlin.collections.mapTo' call
@@ -40681,7 +40686,7 @@ protoOf(SpecialRequirements).u3b = function (room, userId) {
   var tmp = destination_1;
   return isInterface(tmp, KtMutableList) ? tmp : THROW_CCE();
 };
-protoOf(SpecialRequirements).g3j = function (player, req) {
+protoOf(SpecialRequirements).h3j = function (player, req) {
   var tmp;
   if (req.y24_1) {
     // Inline function 'kotlin.collections.sumOf' call
@@ -40712,7 +40717,7 @@ protoOf(SpecialRequirements).u3c = function (room, userId, card) {
   var tmp = EffectEngine_getInstance();
   return tmp.h2k(card, SpecialRequirements$canSpecial$lambda(room, userId, card));
 };
-protoOf(SpecialRequirements).f3j = function (room, userId, card) {
+protoOf(SpecialRequirements).g3j = function (room, userId, card) {
   if (equals('ritual', ensureNotNull(card).r1c_1, true))
     return Rituals_instance.e3h(room, userId, card);
   var player = room.b1e(userId);
@@ -40721,9 +40726,9 @@ protoOf(SpecialRequirements).f3j = function (room, userId, card) {
     return false;
   if (!EffectEngine_getInstance().r2k(room, userId, ensureNotNull(card.y1c_1) - CostModifiers_instance.b2l(room, player, Event_SPECIAL_SUMMON_getInstance(), req.j24_1, card, null) | 0))
     return false;
-  if ('promotion' === req.j24_1 && !this.g3j(player, req))
+  if ('promotion' === req.j24_1 && !this.h3j(player, req))
     return false;
-  if (!this.h3j(room, player, card, req))
+  if (!this.i3j(room, player, card, req))
     return false;
   if (req.x2k())
     return !this.o3j(player, card, req).m();
@@ -40760,7 +40765,7 @@ protoOf(SpecialRequirements).f3j = function (room, userId, card) {
   return tmp$ret$1;
 };
 protoOf(SpecialRequirements).q3j = function (room, player, card, req, summoner) {
-  var option = this.j3j(req, summoner);
+  var option = this.f3i(req, summoner);
   if ('materialization' === req.j24_1 && (ensureNotNull(option).q24_1 > 0 || option.n24_1 > 0))
     return true;
   return EffectEngine_getInstance().r2k(room, player.g1e_1, ensureNotNull(card.y1c_1) - CostModifiers_instance.b2l(room, player, Event_SPECIAL_SUMMON_getInstance(), req.j24_1, card, summoner) | 0);
@@ -40905,7 +40910,7 @@ protoOf(SpecialRequirements).w3h = function (player, special, effect) {
   }
   return all;
 };
-protoOf(SpecialRequirements).g3i = function (special) {
+protoOf(SpecialRequirements).h3i = function (special) {
   // Inline function 'kotlin.collections.map' call
   var this_0 = JavaText_instance.h1t(this.f24_1, ensureNotNull(special.l3h_1));
   // Inline function 'kotlin.collections.mapTo' call
@@ -40992,14 +40997,14 @@ protoOf(SpecialSummons).s3j = function (room, userId, instanceId, summonerId) {
   if (req == null || card.y1c_1 == null) {
     return !(card.r1c_1 == null) && !(card.y1c_1 == null) ? EffectEngine_getInstance().p2f(card) + ' no tiene su Requerimiento de invocaci\xF3n especial programado' : EffectEngine_getInstance().p2f(card) + ' no tiene una invocaci\xF3n especial que el motor conozca';
   }
-  var kind = SpecialRequirements_getInstance().t3i(req.j24_1);
+  var kind = SpecialRequirements_getInstance().u3i(req.j24_1);
   if (!EffectEngine_getInstance().r2k(room, userId, (ensureNotNull(card.y1c_1) - SpecialRequirements_getInstance().r3j(player, card) | 0) - CostModifiers_instance.b2l(room, player, Event_SPECIAL_SUMMON_getInstance(), req.j24_1, card, null) | 0))
     return 'No tienes gemas suficientes: tienes ' + EffectEngine_getInstance().p1s(room, userId) + ' y el coste especial es ' + card.y1c_1;
   if (Summons_instance.a3h(room, player, card, req.j24_1, summonerId))
     return null;
-  if ('promotion' === req.j24_1 && !SpecialRequirements_getInstance().g3j(player, req))
+  if ('promotion' === req.j24_1 && !SpecialRequirements_getInstance().h3j(player, req))
     return 'Para el Ascenso tus aliados deben sumar ' + req.l24_1 + ' o m\xE1s en ' + (req.y24_1 ? 'coste' : 'nivel');
-  if (!SpecialRequirements_getInstance().h3j(room, player, card, req)) {
+  if (!SpecialRequirements_getInstance().i3j(room, player, card, req)) {
     var tmp = 'Para invocar a ' + EffectEngine_getInstance().p2f(card) + ' debes ';
     var tmp0_elvis_lhs = req.g25_1;
     var tmp_0;
@@ -41075,7 +41080,7 @@ protoOf(SpecialSummons).s3j = function (room, userId, instanceId, summonerId) {
       }
       shown.y1(card);
       var then = req.q24_1 === 0 ? ' Se tributa y ' + EffectEngine_getInstance().p2f(card) + ' entra en tu retaguardia.' : ' Luego eliges ' + req.q24_1 + (req.x24_1 ? ' o m\xE1s ' : ' ') + EffectEngine_getInstance().i2h(req.q24_1, 'material', 'materiales') + '.';
-      EffectEngine_getInstance().r2u(room, userId, PromptPurpose_SPECIAL_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 ' + kind, 'Declara el invocador: 1 criatura' + SpecialRequirements_getInstance().c3j(req.k24_1) + (req.p24_1 > req.k24_1 ? ' o ' + req.p24_1 : '') + ' de ' + SpecialRequirements_getInstance().e3j(req.w24_1) + '.' + then + ' Si no eliges ninguna, no se invoca.', 'Invocador', summoners, shown);
+      EffectEngine_getInstance().r2u(room, userId, PromptPurpose_SPECIAL_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 ' + kind, 'Declara el invocador: 1 criatura' + SpecialRequirements_getInstance().d3j(req.k24_1) + (req.p24_1 > req.k24_1 ? ' o ' + req.p24_1 : '') + ' de ' + SpecialRequirements_getInstance().f3j(req.w24_1) + '.' + then + ' Si no eliges ninguna, no se invoca.', 'Invocador', summoners, shown);
       ensureNotNull(room.r18_1).k1n_1 = card.h1c_1;
       return null;
     }
@@ -41094,10 +41099,10 @@ protoOf(SpecialSummons).s3j = function (room, userId, instanceId, summonerId) {
     }
     shown_0.y1(card);
     shown_0.y1(summoner);
-    var materialOptions = SpecialRequirements_getInstance().f3i(player, card, req, summoner);
-    EffectEngine_getInstance().r2u(room, userId, PromptPurpose_SPECIAL_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 ' + kind, SpecialRequirements_getInstance().u3i(req, card, summoner), 'Material', materialOptions, shown_0);
+    var materialOptions = SpecialRequirements_getInstance().g3i(player, card, req, summoner);
+    EffectEngine_getInstance().r2u(room, userId, PromptPurpose_SPECIAL_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 ' + kind, SpecialRequirements_getInstance().v3i(req, card, summoner), 'Material', materialOptions, shown_0);
     ensureNotNull(room.r18_1).g1n_1 = req.q24_1;
-    ensureNotNull(room.r18_1).h1n_1 = req.x24_1 ? req.s3i(materialOptions.k()) : req.q24_1;
+    ensureNotNull(room.r18_1).h1n_1 = req.x24_1 ? req.t3i(materialOptions.k()) : req.q24_1;
     ensureNotNull(room.r18_1).k1n_1 = card.h1c_1;
     ensureNotNull(room.r18_1).l1n_1 = summoner.h1c_1;
     return null;
@@ -41131,7 +41136,7 @@ protoOf(SpecialSummons).s3j = function (room, userId, instanceId, summonerId) {
       var z_1 = _iterator__ex2g4s_3.j();
       shown_1.r(EffectEngine_getInstance().g2i(player, z_1));
     }
-    EffectEngine_getInstance().r2u(room, userId, PromptPurpose_SPECIAL_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 ' + kind, SpecialRequirements_getInstance().u3i(req, card, null), 'Material', materials, shown_1);
+    EffectEngine_getInstance().r2u(room, userId, PromptPurpose_SPECIAL_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 ' + kind, SpecialRequirements_getInstance().v3i(req, card, null), 'Material', materials, shown_1);
     var tmp_2 = ensureNotNull(room.r18_1);
     // Inline function 'kotlin.collections.minOf' call
     var iterator = ways.h();
@@ -41202,21 +41207,21 @@ protoOf(SpecialSummons).s3j = function (room, userId, instanceId, summonerId) {
   var summoner_0 = tmp_4;
   if (!possible.n(summoner_0))
     return Rituals_instance.j3h(summoner_0, card) ? missing : EffectEngine_getInstance().p2f(summoner_0) + ' no comparte tipo ni color con ' + EffectEngine_getInstance().p2f(card);
-  var option = SpecialRequirements_getInstance().j3j(req, summoner_0);
+  var option = SpecialRequirements_getInstance().f3i(req, summoner_0);
   if ('materialization' === req.j24_1 && (ensureNotNull(option).q24_1 > 0 || option.n24_1 > 0)) {
-    var materials_0 = SpecialRequirements_getInstance().f3i(player, card, req, summoner_0);
+    var materials_0 = SpecialRequirements_getInstance().g3i(player, card, req, summoner_0);
     var shown_2 = ArrayList_init_$Create$();
     var _iterator__ex2g4s_6 = ensureNotNull(option.r24_1).h();
     while (_iterator__ex2g4s_6.i()) {
       var z_2 = _iterator__ex2g4s_6.j();
       shown_2.r(EffectEngine_getInstance().g2i(player, z_2));
     }
-    EffectEngine_getInstance().r2u(room, userId, PromptPurpose_SPECIAL_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 ' + kind, SpecialRequirements_getInstance().u3i(req, card, summoner_0), 'Material', materials_0, shown_2);
+    EffectEngine_getInstance().r2u(room, userId, PromptPurpose_SPECIAL_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 ' + kind, SpecialRequirements_getInstance().v3i(req, card, summoner_0), 'Material', materials_0, shown_2);
     var tmp_5 = ensureNotNull(room.r18_1);
     // Inline function 'kotlin.math.max' call
     var b = option.q24_1;
     tmp_5.g1n_1 = Math.max(1, b);
-    ensureNotNull(room.r18_1).h1n_1 = option.n24_1 > 0 ? materials_0.k() : option.x24_1 ? option.s3i(materials_0.k()) : option.q24_1;
+    ensureNotNull(room.r18_1).h1n_1 = option.n24_1 > 0 ? materials_0.k() : option.x24_1 ? option.t3i(materials_0.k()) : option.q24_1;
     ensureNotNull(room.r18_1).k1n_1 = card.h1c_1;
     ensureNotNull(room.r18_1).l1n_1 = summoner_0.h1c_1;
     return null;
@@ -41396,7 +41401,7 @@ protoOf(SpecialSummons).j2m = function (room, player, card, req, summoner, mater
       break;
   }
   player.c1f_1.f(card);
-  EffectEngine_getInstance().j2h(room, 'SPECIAL_SUMMON', userId, card, fromZone, 'field', effect, frozenMapOf_2('summonType', req.j24_1, 'cost', cost, 'used', (summoner == null ? 0 : 1) + materials.k() | 0), plus(player.h1e_1, ' invoca por ') + SpecialRequirements_getInstance().t3i(req.j24_1) + ' a ' + EffectEngine_getInstance().p2f(card) + ' usando ' + used + ' y pagando ' + EffectEngine_getInstance().i2m(cost) + (!(effect == null) ? ' (' + effect.c1v_1 + ')' : ''));
+  EffectEngine_getInstance().j2h(room, 'SPECIAL_SUMMON', userId, card, fromZone, 'field', effect, frozenMapOf_2('summonType', req.j24_1, 'cost', cost, 'used', (summoner == null ? 0 : 1) + materials.k() | 0), plus(player.h1e_1, ' invoca por ') + SpecialRequirements_getInstance().u3i(req.j24_1) + ' a ' + EffectEngine_getInstance().p2f(card) + ' usando ' + used + ' y pagando ' + EffectEngine_getInstance().i2m(cost) + (!(effect == null) ? ' (' + effect.c1v_1 + ')' : ''));
   Summons_instance.u3j(room, player, card, effect);
 };
 protoOf(SpecialSummons).g3d = function (room, player, card, ally, reduce) {
@@ -41409,7 +41414,7 @@ protoOf(SpecialSummons).t3j = function (room, player, card, ally, reduce) {
     return false;
   if (!SpecialRequirements_getInstance().c3i(player, card, req).n(ally) || !SpecialRequirements_getInstance().e3i(player, card, req, ally))
     return false;
-  if ('promotion' === req.j24_1 && !SpecialRequirements_getInstance().g3j(player, req))
+  if ('promotion' === req.j24_1 && !SpecialRequirements_getInstance().h3j(player, req))
     return false;
   return EffectEngine_getInstance().r2k(room, player.g1e_1, (ensureNotNull(card.y1c_1) - reduce | 0) - CostModifiers_instance.b2l(room, player, Event_SPECIAL_SUMMON_getInstance(), req.j24_1, card, ally) | 0);
 };
@@ -41417,9 +41422,9 @@ protoOf(SpecialSummons).j3d = function (room, player, card, ally) {
   var req = SpecialRequirements_getInstance().i24(card);
   var s = CardEffects_getInstance().m2r(card);
   var from = !(EffectEngine_getInstance().r2f(player.w1e_1, card.h1c_1) == null) ? 'hand' : 'tributeZone';
-  var option = SpecialRequirements_getInstance().j3j(req, ally);
+  var option = SpecialRequirements_getInstance().f3i(req, ally);
   if ('materialization' === ensureNotNull(req).j24_1 && (ensureNotNull(option).q24_1 > 0 || option.n24_1 > 0)) {
-    var materials = SpecialRequirements_getInstance().f3i(player, card, req, ally);
+    var materials = SpecialRequirements_getInstance().g3i(player, card, req, ally);
     var shown = ArrayList_init_$Create$();
     var _iterator__ex2g4s = ensureNotNull(option.r24_1).h();
     while (_iterator__ex2g4s.i()) {
@@ -41428,12 +41433,12 @@ protoOf(SpecialSummons).j3d = function (room, player, card, ally) {
     }
     shown.y1(card);
     shown.y1(ally);
-    EffectEngine_getInstance().r2u(room, player.g1e_1, PromptPurpose_REPLACE_SUMMON_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 en lugar de que ' + EffectEngine_getInstance().p2f(ally) + ' sea removida', SpecialRequirements_getInstance().u3i(req, card, ally), 'Material', materials, shown);
+    EffectEngine_getInstance().r2u(room, player.g1e_1, PromptPurpose_REPLACE_SUMMON_getInstance().q2u(), EffectEngine_getInstance().p2f(card) + ' \xB7 en lugar de que ' + EffectEngine_getInstance().p2f(ally) + ' sea removida', SpecialRequirements_getInstance().v3i(req, card, ally), 'Material', materials, shown);
     var tmp = ensureNotNull(room.r18_1);
     // Inline function 'kotlin.math.max' call
     var b = option.q24_1;
     tmp.g1n_1 = Math.max(1, b);
-    ensureNotNull(room.r18_1).h1n_1 = option.n24_1 > 0 ? materials.k() : option.x24_1 ? option.s3i(materials.k()) : option.q24_1;
+    ensureNotNull(room.r18_1).h1n_1 = option.n24_1 > 0 ? materials.k() : option.x24_1 ? option.t3i(materials.k()) : option.q24_1;
     ensureNotNull(room.r18_1).k1n_1 = card.h1c_1;
     ensureNotNull(room.r18_1).l1n_1 = ally.h1c_1;
     return Unit_instance;
@@ -41511,7 +41516,7 @@ function canBeDeclared($this, req, c) {
       var _iterator__ex2g4s = tmp0.h();
       while (_iterator__ex2g4s.i()) {
         var element = _iterator__ex2g4s.j();
-        if (req.x3i(element)) {
+        if (req.y3i(element)) {
           tmp$ret$0 = true;
           break $l$block_0;
         }
@@ -41519,13 +41524,13 @@ function canBeDeclared($this, req, c) {
       tmp$ret$0 = false;
     }
     if (tmp$ret$0) {
-      tmp_0 = req.y3i(c);
+      tmp_0 = req.z3i(c);
     } else {
       tmp_0 = false;
     }
     tmp = tmp_0;
   } else {
-    tmp = !(SpecialRequirements_getInstance().j3j(req, c) == null);
+    tmp = !(SpecialRequirements_getInstance().f3i(req, c) == null);
   }
   return tmp;
 }
@@ -42475,7 +42480,7 @@ protoOf(SummonSteps).q2f = function (room, effect, step) {
     if (step instanceof SpecialSelfDeclaredSummoner) {
       var self_0 = EffectEngine_getInstance().r2f(player.w1e_1, effect.a1v_1);
       var req = self_0 == null ? null : SpecialRequirements_getInstance().i24(self_0);
-      tmp = (!(req == null) && !(ensureNotNull(self_0).y1c_1 == null) && (!('promotion' === req.j24_1) || SpecialRequirements_getInstance().g3j(player, req)) && SpecialRequirements_getInstance().h3j(room, player, self_0, req) && !StepHelpers_getInstance().e3k(player, self_0, req, step.c33_1).m() && EffectEngine_getInstance().r2k(room, player.g1e_1, ensureNotNull(self_0.y1c_1) - CostModifiers_instance.b2l(room, player, Event_SPECIAL_SUMMON_getInstance(), req.j24_1, self_0, null) | 0));
+      tmp = (!(req == null) && !(ensureNotNull(self_0).y1c_1 == null) && (!('promotion' === req.j24_1) || SpecialRequirements_getInstance().h3j(player, req)) && SpecialRequirements_getInstance().i3j(room, player, self_0, req) && !StepHelpers_getInstance().e3k(player, self_0, req, step.c33_1).m() && EffectEngine_getInstance().r2k(room, player.g1e_1, ensureNotNull(self_0.y1c_1) - CostModifiers_instance.b2l(room, player, Event_SPECIAL_SUMMON_getInstance(), req.j24_1, self_0, null) | 0));
     } else {
       if (step instanceof ChooseOpponentTribute) {
         var opponent = room.b1e(room.o1i(player.g1e_1));
@@ -42543,7 +42548,7 @@ protoOf(SummonSteps).n2g = function (room, effect, step) {
     }
     var summoner = EffectEngine_getInstance().o2h(room, userId, effect.s1v_1);
     var materials = StepHelpers_getInstance().w3j(player, self_0, req, summoner);
-    StepHelpers_getInstance().e2h(room, effect, 'Elige los materiales de ' + EffectEngine_getInstance().p2f(self_0) + (req.n24_1 > 0 ? ': deben sumar exactamente ' + req.w3i() + ' en nivel.' : '.'), 'Material', StepHelpers_getInstance().v2h(player, joinToString(ensureNotNull(req.r24_1), ',')), EffectEngine_getInstance().d2h(materials), materials.k());
+    StepHelpers_getInstance().e2h(room, effect, 'Elige los materiales de ' + EffectEngine_getInstance().p2f(self_0) + (req.n24_1 > 0 ? ': deben sumar exactamente ' + req.x3i() + ' en nivel.' : '.'), 'Material', StepHelpers_getInstance().v2h(player, joinToString(ensureNotNull(req.r24_1), ',')), EffectEngine_getInstance().d2h(materials), materials.k());
     ensureNotNull(room.r18_1).g1n_1 = 1;
     if (req.n24_1 > 0)
       ensureNotNull(room.r18_1).p1n_1 = last_0(req.k25());
@@ -42757,7 +42762,7 @@ protoOf(SummonSteps).y2h = function (room, effect, step, player, picks, order, r
       tmp_0 = tmp_2 < Math.max(1, b);
     }
     if (tmp_0)
-      return req.n24_1 > 0 ? 'Los materiales deben sumar exactamente ' + req.w3i() + ' en nivel' : 'Elige ' + req.q24_1 + ' materiales';
+      return req.n24_1 > 0 ? 'Los materiales deben sumar exactamente ' + req.x3i() + ' en nivel' : 'Elige ' + req.q24_1 + ' materiales';
     if (!EffectEngine_getInstance().r2k(room, userId, ensureNotNull(self_0.y1c_1) - CostModifiers_instance.b2l(room, player, Event_SPECIAL_SUMMON_getInstance(), req.j24_1, self_0, null) | 0))
       return 'No tienes gemas suficientes';
     var all = ArrayList_init_$Create$_0(frozenListOf([summoner]));
@@ -43454,7 +43459,7 @@ protoOf(Summons).j3k = function (room, player, card) {
   ensureNotNull(room.r18_1).v1m_1 = Kind_CONFIRM_getInstance();
   ensureNotNull(room.r18_1).k1n_1 = card.h1c_1;
 };
-protoOf(Summons).v3i = function (room, effect, player, target, ritual, summoner, others) {
+protoOf(Summons).w3i = function (room, effect, player, target, ritual, summoner, others) {
   // Inline function 'kotlin.math.max' call
   var b = ensureNotNull(target.y1c_1) - ritual.m3h_1 | 0;
   var cost = Math.max(0, b);
@@ -49612,33 +49617,33 @@ function Compare_0(name, ordinal) {
 function Relative(to, compareLevel, plus, compareStrength, differentName, sameName, sharesClass, level, maxLevel, maxStrength, compareCost) {
   maxStrength = maxStrength === VOID ? null : maxStrength;
   compareCost = compareCost === VOID ? null : compareCost;
-  this.h3i_1 = to;
-  this.i3i_1 = compareLevel;
-  this.j3i_1 = plus;
-  this.k3i_1 = compareStrength;
-  this.l3i_1 = differentName;
-  this.m3i_1 = sameName;
-  this.n3i_1 = sharesClass;
-  this.o3i_1 = level;
-  this.p3i_1 = maxLevel;
-  this.q3i_1 = maxStrength;
-  this.r3i_1 = compareCost;
+  this.i3i_1 = to;
+  this.j3i_1 = compareLevel;
+  this.k3i_1 = plus;
+  this.l3i_1 = compareStrength;
+  this.m3i_1 = differentName;
+  this.n3i_1 = sameName;
+  this.o3i_1 = sharesClass;
+  this.p3i_1 = level;
+  this.q3i_1 = maxLevel;
+  this.r3i_1 = maxStrength;
+  this.s3i_1 = compareCost;
 }
 protoOf(Relative).toString = function () {
-  return 'Relative(to=' + this.h3i_1 + ', compareLevel=' + toString_0(this.i3i_1) + ', plus=' + this.j3i_1 + ', compareStrength=' + toString_0(this.k3i_1) + ', differentName=' + this.l3i_1 + ', sameName=' + this.m3i_1 + ', sharesClass=' + this.n3i_1 + ', level=' + toString_0(this.o3i_1) + ', maxLevel=' + toString_0(this.p3i_1) + ', maxStrength=' + toString_0(this.q3i_1) + ', compareCost=' + toString_0(this.r3i_1) + ')';
+  return 'Relative(to=' + this.i3i_1 + ', compareLevel=' + toString_0(this.j3i_1) + ', plus=' + this.k3i_1 + ', compareStrength=' + toString_0(this.l3i_1) + ', differentName=' + this.m3i_1 + ', sameName=' + this.n3i_1 + ', sharesClass=' + this.o3i_1 + ', level=' + toString_0(this.p3i_1) + ', maxLevel=' + toString_0(this.q3i_1) + ', maxStrength=' + toString_0(this.r3i_1) + ', compareCost=' + toString_0(this.s3i_1) + ')';
 };
 protoOf(Relative).hashCode = function () {
-  var result = this.h3i_1 == null ? 0 : getStringHashCode(this.h3i_1);
-  result = imul(result, 31) + (this.i3i_1 == null ? 0 : this.i3i_1.hashCode()) | 0;
-  result = imul(result, 31) + this.j3i_1 | 0;
-  result = imul(result, 31) + (this.k3i_1 == null ? 0 : this.k3i_1.hashCode()) | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.l3i_1) | 0;
+  var result = this.i3i_1 == null ? 0 : getStringHashCode(this.i3i_1);
+  result = imul(result, 31) + (this.j3i_1 == null ? 0 : this.j3i_1.hashCode()) | 0;
+  result = imul(result, 31) + this.k3i_1 | 0;
+  result = imul(result, 31) + (this.l3i_1 == null ? 0 : this.l3i_1.hashCode()) | 0;
   result = imul(result, 31) + getBooleanHashCode(this.m3i_1) | 0;
   result = imul(result, 31) + getBooleanHashCode(this.n3i_1) | 0;
-  result = imul(result, 31) + (this.o3i_1 == null ? 0 : hashCode(this.o3i_1)) | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.o3i_1) | 0;
   result = imul(result, 31) + (this.p3i_1 == null ? 0 : hashCode(this.p3i_1)) | 0;
   result = imul(result, 31) + (this.q3i_1 == null ? 0 : hashCode(this.q3i_1)) | 0;
-  result = imul(result, 31) + (this.r3i_1 == null ? 0 : this.r3i_1.hashCode()) | 0;
+  result = imul(result, 31) + (this.r3i_1 == null ? 0 : hashCode(this.r3i_1)) | 0;
+  result = imul(result, 31) + (this.s3i_1 == null ? 0 : this.s3i_1.hashCode()) | 0;
   return result;
 };
 protoOf(Relative).equals = function (other) {
@@ -49646,27 +49651,27 @@ protoOf(Relative).equals = function (other) {
     return true;
   if (!(other instanceof Relative))
     return false;
-  if (!(this.h3i_1 == other.h3i_1))
+  if (!(this.i3i_1 == other.i3i_1))
     return false;
-  if (!equals_0(this.i3i_1, other.i3i_1))
+  if (!equals_0(this.j3i_1, other.j3i_1))
     return false;
-  if (!(this.j3i_1 === other.j3i_1))
+  if (!(this.k3i_1 === other.k3i_1))
     return false;
-  if (!equals_0(this.k3i_1, other.k3i_1))
-    return false;
-  if (!(this.l3i_1 === other.l3i_1))
+  if (!equals_0(this.l3i_1, other.l3i_1))
     return false;
   if (!(this.m3i_1 === other.m3i_1))
     return false;
   if (!(this.n3i_1 === other.n3i_1))
     return false;
-  if (!equals_0(this.o3i_1, other.o3i_1))
+  if (!(this.o3i_1 === other.o3i_1))
     return false;
   if (!equals_0(this.p3i_1, other.p3i_1))
     return false;
   if (!equals_0(this.q3i_1, other.q3i_1))
     return false;
   if (!equals_0(this.r3i_1, other.r3i_1))
+    return false;
+  if (!equals_0(this.s3i_1, other.s3i_1))
     return false;
   return true;
 };
@@ -49790,7 +49795,7 @@ protoOf(Selector).n3f = function () {
   return startsWith(ensureNotNull(this.d38_1), 'saved:') || startsWith(this.d38_1, 'savedOwn:') || startsWith(this.d38_1, 'savedOnField:');
 };
 protoOf(Selector).o3f = function (name) {
-  return contains_0(ensureNotNull(this.d38_1), ':' + name) || (!(this.k38_1 == null) && name === this.k38_1.h3i_1);
+  return contains_0(ensureNotNull(this.d38_1), ':' + name) || (!(this.k38_1 == null) && name === this.k38_1.i3i_1);
 };
 protoOf(Selector).equals = function (other) {
   if (this === other)
@@ -49939,18 +49944,18 @@ function Actions_getInstance() {
   return Actions_instance;
 }
 function relative($this, ctx, r, card) {
-  if (!(r.o3i_1 == null) && !(ctx.y37(r.o3i_1) === card.q1w()))
+  if (!(r.p3i_1 == null) && !(ctx.y37(r.p3i_1) === card.q1w()))
     return false;
-  if (!(r.p3i_1 == null)) {
+  if (!(r.q3i_1 == null)) {
     var level = card.q1w();
-    if (level == null || level > ctx.y37(r.p3i_1))
+    if (level == null || level > ctx.y37(r.q3i_1))
       return false;
   }
-  if (!(r.q3i_1 == null) && ctx.r1p(card) > ctx.y37(r.q3i_1))
+  if (!(r.r3i_1 == null) && ctx.r1p(card) > ctx.y37(r.r3i_1))
     return false;
-  if (r.h3i_1 == null)
+  if (r.i3i_1 == null)
     return true;
-  var tmp0_elvis_lhs = ctx.v36(r.h3i_1);
+  var tmp0_elvis_lhs = ctx.v36(r.i3i_1);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return false;
@@ -49958,7 +49963,7 @@ function relative($this, ctx, r, card) {
     tmp = tmp0_elvis_lhs;
   }
   var other = tmp;
-  if (!(r.i3i_1 == null)) {
+  if (!(r.j3i_1 == null)) {
     var tmp1_elvis_lhs = card.q1w();
     var tmp_0;
     if (tmp1_elvis_lhs == null) {
@@ -49967,9 +49972,9 @@ function relative($this, ctx, r, card) {
       tmp_0 = tmp1_elvis_lhs;
     }
     var cardLevel = tmp_0;
-    var level_0 = ctx.w36(other) + r.j3i_1 | 0;
+    var level_0 = ctx.w36(other) + r.k3i_1 | 0;
     var tmp_1;
-    switch (r.i3i_1.k2_1) {
+    switch (r.j3i_1.k2_1) {
       case 0:
         tmp_1 = cardLevel === level_0;
         break;
@@ -49990,7 +49995,7 @@ function relative($this, ctx, r, card) {
     if (!holds)
       return false;
   }
-  if (!(r.r3i_1 == null)) {
+  if (!(r.s3i_1 == null)) {
     var tmp3_elvis_lhs = card.u1c_1;
     var tmp_2;
     if (tmp3_elvis_lhs == null) {
@@ -50000,9 +50005,9 @@ function relative($this, ctx, r, card) {
     }
     var mine = tmp_2;
     var tmp4_elvis_lhs = other.u1c_1;
-    var theirs = (tmp4_elvis_lhs == null ? 0 : tmp4_elvis_lhs) + r.j3i_1 | 0;
+    var theirs = (tmp4_elvis_lhs == null ? 0 : tmp4_elvis_lhs) + r.k3i_1 | 0;
     var tmp_3;
-    switch (r.r3i_1.k2_1) {
+    switch (r.s3i_1.k2_1) {
       case 0:
         tmp_3 = mine === theirs;
         break;
@@ -50023,11 +50028,11 @@ function relative($this, ctx, r, card) {
     if (!holds_0)
       return false;
   }
-  if (!(r.k3i_1 == null)) {
+  if (!(r.l3i_1 == null)) {
     var mine_0 = ctx.r1p(card);
     var theirs_0 = ctx.r1p(other);
     var tmp_4;
-    switch (r.k3i_1.k2_1) {
+    switch (r.l3i_1.k2_1) {
       case 0:
         tmp_4 = mine_0 === theirs_0;
         break;
@@ -50050,11 +50055,11 @@ function relative($this, ctx, r, card) {
   }
   var name = NameChanges_instance.v2r(card);
   var otherName = NameChanges_instance.v2r(other);
-  if (r.l3i_1 && !(name == null) && equals(name, otherName, true))
+  if (r.m3i_1 && !(name == null) && equals(name, otherName, true))
     return false;
-  if (r.m3i_1 && (name == null || !equals(name, otherName, true)))
+  if (r.n3i_1 && (name == null || !equals(name, otherName, true)))
     return false;
-  if (r.n3i_1) {
+  if (r.o3i_1) {
     var theirs_1 = ClassChanges_instance.f2s(other);
     var classes = ClassChanges_instance.f2s(card);
     var tmp$ret$0;
